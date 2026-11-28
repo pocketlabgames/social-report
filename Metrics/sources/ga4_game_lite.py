@@ -586,8 +586,9 @@ def fetch(keys_dir, today):
         Q = {"older": ex.submit(quiet, [v for v in vers if (1, 3, 11) <= _ver(v) <= (1, 3, 17)], *QS_OLDER),
              "before": ex.submit(quiet, [v for v in vers if (1, 3, 20) <= _ver(v) < (1, 4, 0)], *QS_BEFORE),
              "after": ex.submit(quiet_after, [v for v in vers if (1, 3, 20) <= _ver(v) < (1, 4, 0)]),
-             "after140": ex.submit(quiet, [v for v in vers if (1, 4, 0) <= _ver(v) < (1, 5, 0)], QS_FROM, today),
-             "after150": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 5, 0)], QS_FROM, today)}   # Guy, Nov 26: 1.5.0+ row (0 until it is on the App Store)
+             "after140": ex.submit(quiet, [v for v in vers if (1, 4, 0) <= _ver(v) <= (1, 5, 0)], QS_FROM, today),   # Guy, Nov 28: 1.5.0 joins 1.4.0 to 1.4.2 ("1.4.0 to 1.5.0")
+             "after151": ex.submit(quiet, [v for v in vers if _ver(v) == (1, 5, 1)], QS_FROM, today),
+             "after152": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 5, 2)], QS_FROM, today)}   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
         F = {k: ex.submit(block, *v) for k, v in J.items()}
         TL = {"all": ex.submit(tiles, vers, True)}
         TL.update({k: ex.submit(tiles, v[0], False, START if k == "pre" else v[1], v[2]) for k, v in J.items()})
