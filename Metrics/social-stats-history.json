@@ -104468,11 +104468,11 @@
     }
   },
   {
-    "checked_at": "2026-11-28 15:04",
+    "checked_at": "2026-11-28 15:07",
     "source": "social_report.py",
     "instagram": {
       "posts": 262,
-      "views": 149435,
+      "views": 149447,
       "top_views": 2210,
       "likes": 244,
       "comments": 0,
@@ -104484,19 +104484,19 @@
     },
     "facebook": {
       "posts": 265,
-      "views": 51239,
+      "views": 51247,
       "top_views": 588,
       "likes": 133,
       "comments": 0,
       "avg_watch_s": 3.0,
       "watch_pct": 26.3,
       "likes_per_k": 2.6,
-      "views_3s": 10343,
+      "views_3s": 10347,
       "followers": 11
     },
     "youtube": {
       "posts": 263,
-      "views": 41040,
+      "views": 41044,
       "top_views": 3163,
       "likes": 167,
       "comments": 0,
@@ -104505,18 +104505,18 @@
       "likes_per_k": 4.1,
       "views_3s": 10766,
       "public_posts": 263,
-      "public_views": 41039,
+      "public_views": 41042,
       "followers": 10
     },
     "tiktok": {
       "posts": 262,
       "views": 9180,
       "top_views": 276,
-      "likes": 22,
+      "likes": 27,
       "comments": 1,
       "avg_watch_s": null,
       "watch_pct": null,
-      "likes_per_k": 2.6,
+      "likes_per_k": 2.9,
       "views_3s": null,
       "followers": 0
     }
