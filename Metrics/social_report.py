@@ -1149,7 +1149,7 @@ def sources_section():
   rows.forEach(s => { const d = X['dl_' + s.k][i]; h += `<div class="ctt-r"><i style="background:${s.c}"></i>${s.l}: ${n(d)} download${d === 1 ? '' : 's'} (${Math.round(d / dall * 100)}%)</div>`; });
   h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#1E9E55"></i>Ads (AdMob): ${usd(X.ads[i])}</div>`;
   h += `<div class="ctt-r"><i style="background:#2A78D6"></i>Purchases (App Store): ` + (X.posted[i] ? usd(X.iap[i]) + (X.n[i] ? ` · ${X.n[i]} purchase${X.n[i] === 1 ? '' : 's'}` : '') : 'not posted by Apple yet') + '</div>';
-  if (X.spend[i] != null) h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#E8A23A"></i>Google Ads spend: $${X.spend[i].toFixed(2)}` + (X.dl_ads[i] ? ` ($${(X.spend[i] / X.dl_ads[i]).toFixed(2)} per download)` : '') + '</div>';
+  if (X.spend[i] != null) h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#E8A23A"></i>Google Ads spend: $${X.spend[i].toFixed(2)}</div>` + (X.dl_ads[i] ? `<div class="ctt-r"><i style="background:#E8A23A"></i>Cost per install: $${(X.spend[i] / X.dl_ads[i]).toFixed(2)} (${X.dl_ads[i]} from ads)</div>` : '');   // Guy, Nov 29: cost per install on its own line at the bottom
   const M = X.meta[i]; if (M && (M.spend || M.clicks || M.installs)) h += `<div class="ctt-r"><i style="background:#1877F2"></i>Meta ads: $${M.spend.toFixed(2)} · ${n(M.clicks)} click${M.clicks === 1 ? '' : 's'} · ${n(M.installs)} install${M.installs === 1 ? '' : 's'} (Meta's count)</div>`;   // Guy, Nov 1
   return h; };
  const tt = ({chart: ch, tooltip: t}) => { let el = ch.canvas.parentNode.querySelector('.ctt');
