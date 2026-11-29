@@ -381,21 +381,23 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.same("Ads between levels", n1(tile("Ad views per player")[1], r"([\d,]+) between levels"), kind.get("interstitial", 0), wobble(kind.get("interstitial", 0)))
     # Guy, Nov 27: "change this card to all reward videos. clicking it shows a pop up with reward video by type, income earned" (own pulls, every placement)
     _rwt = {}
-    for (e_, pl_), (n_,) in run(d7, ["eventName", "customEvent:placement"], ["eventCount"], AND(wk, among("eventName", ["rewarded_watched", "rewarded_offer_shown"]))):
-        _rwt.setdefault(pl_, [0, 0, 0.0])[0 if e_ == "rewarded_watched" else 1] += int(n_)
+    for (e_, pl_), (n_,) in run(d7, ["eventName", "customEvent:placement"], ["eventCount"], AND(wk, among("eventName", ["rewarded_watched", "rewarded_offer_shown", "rewarded_unavailable"]))):
+        _rwt.setdefault(pl_, [0, 0, 0.0, 0])[0 if e_ == "rewarded_watched" else 1 if e_ == "rewarded_offer_shown" else 3] += int(n_)
     for (pl_,), (v_,) in run(d7, ["customEvent:placement"], ["eventValue"], AND(wk, has("eventName", "ad_revenue"), has("customEvent:kind", "rewarded"))):
-        _rwt.setdefault(pl_, [0, 0, 0.0])[2] += float(v_)
+        _rwt.setdefault(pl_, [0, 0, 0.0, 0])[2] += float(v_)
     mw, mo = sum(v[0] for v in _rwt.values()), sum(v[1] for v in _rwt.values())
     C.same("Reward videos watched (all types)", n1(tile("Reward videos watched")[0], r"([\d,]+)"), mw, wobble(mw))
     C.same("Reward video offers (all types)", n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers"), mo, wobble(mo))
+    _mm = sum(v[3] for v in _rwt.values())   # Guy, Nov 29: missed videos on the card
+    C.same("Missed reward videos (all types)", n1(tile("Reward videos watched")[1], r"([\d,]+) missed"), _mm, wobble(_mm))
     _rwp = one(d7, metrics=("totalUsers",), flt=AND(wk, has("eventName", "rewarded_watched")))
     C.same("Players who watched a reward video", n1(tile("Reward videos watched")[1], r"([\d,]+) player"), _rwp, max(1, wobble(_rwp)))
     _seg0 = seg("gst-all-d7-all"); _tp = re.search(r"<template class='rwt'>(.*?)</template>", _seg0, re.S)
     C.true("Reward videos card has its pop-up table", bool(_tp), "no template after the card")
     if _tp:
         _nm = lambda t: "Unknown" if t in ("", "(not set)") else t.replace("_", " ").capitalize()
-        _rows = {html.unescape(a): (int(b.replace(",", "")), int(c.replace(",", "")), d) for a, b, c, d in re.findall(r"<tr><td class='cmnm'>(.*?)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>(.*?)</td></tr>", _tp.group(1))}
-        _tot = re.search(r"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>(.*?)</td>", _tp.group(1))
+        _rows = {html.unescape(a): (int(b.replace(",", "")), int(c.replace(",", "")), d) for a, b, c, d in re.findall(r"<tr><td class='cmnm'>(.*?)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td></tr>", _tp.group(1))}
+        _tot = re.search(r"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td>", _tp.group(1))
         C.true("Reward pop-up: total = the card", bool(_tot) and (int(_tot[1].replace(",", "")), int(_tot[2].replace(",", ""))) == (n1(tile("Reward videos watched")[0], r"([\d,]+)"), n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers")), _tot.group(0)[-80:] if _tot else "no total row")
         C.true("Reward pop-up: rows add up to the total", bool(_tot) and sum(r[0] for r in _rows.values()) == int(_tot[1].replace(",", "")) and sum(r[1] for r in _rows.values()) == int(_tot[2].replace(",", "")), f"{len(_rows)} rows")
         _cents = lambda x: 0.0 if x.startswith(("<", "&lt;")) else float(x.replace("$", "").replace(",", ""))
