@@ -14,7 +14,7 @@ import os
 import re
 import time
 
-NO_CT = {"andGroup": {"expressions": [{"notExpression": {"filter": {"fieldName": "region", "stringFilter": {"value": "Connecticut"}}}}, {"notExpression": {"filter": {"fieldName": "region", "stringFilter": {"value": "California"}}}},   # Guy, Nov 25 2026 "yes, for now": California left out (looks like Apple review devices on normal models; 15 started level 1, 3 won, Nov 19-25)
+NO_CT = {"andGroup": {"expressions": [{"notExpression": {"filter": {"fieldName": "region", "stringFilter": {"value": "Connecticut"}}}}, {"notExpression": {"andGroup": {"expressions": [{"filter": {"fieldName": "region", "stringFilter": {"value": "California"}}}, {"filter": {"fieldName": "city", "inListFilter": {"values": ["Cupertino", "Santa Clara", "Sunnyvale", "San Jose", "Los Altos", "Saratoga", "Mountain View", "Palo Alto"]}}}]}}},   # Guy, Nov 30 2026 "include California but not test devices": only Apple HQ-area cities left out (Apple review devices: newest version on review day); rest of California counts again (was all of California since Nov 25)
                                      
                                       {"notExpression": {"filter": {"fieldName": "deviceModel", "stringFilter": {"matchType": "BEGINS_WITH", "value": "iPhone99,"}}}},   # Guy, Nov 24 "remove test devices": Apple test devices (model not sold)
                                       {"notExpression": {"filter": {"fieldName": "operatingSystemVersion", "stringFilter": {"matchType": "EXACT", "value": "27.1"}}}}]}}   # iOS 27.1: 0 App Store downloads ever (27.2 has 86), all US   # Guy, Nov 21: Connecticut = Guy testing, left out of game stats (own copy so the check stays independent)
