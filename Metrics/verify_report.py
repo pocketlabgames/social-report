@@ -188,7 +188,8 @@ def _check_game(C, page, keys, today, G, on_sale):
     ev = {r[0][0]: int(r[1][0]) for r in run(d7, ["eventName"], ["eventCount"], wk)}
     players = one(d7, flt=wk)
     outcome = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "level_end"))) if r[0][0] != "(not set)"}
-    kind = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:kind"], ["eventCount"], AND(wk, has("eventName", "ad_shown"))) if r[0][0] != "(not set)"}
+    kind = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:kind"], ["eventCount"], AND(wk, has("eventName", "ad_shown"))) if r[0][0] not in ("(not set)", "rewarded")}
+    kind["rewarded"] = one(d7, metrics=("eventCount",), flt=AND(wk, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
     parse = lambda blk: {html.unescape(l): (html.unescape(v), html.unescape(n)) for v, l, n in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>(?:<em class='gcmp[^']*'>.*?</em>)?</div>", blk)}
     def seg(i):   # one set of Game stats cards (view-period-players)
         x = page.find(f"id='{i}'"); y = page.find("<div class='gst'", x + 10); z = page.find("</div></div>", x)
@@ -370,7 +371,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.same("Super Stir uses (tutorial left out)", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) Stir"), _sup["super_stir"], wobble(_sup["super_stir"]))
     C.same("Super Solve uses (tutorial left out)", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) Solve"), _sup["super_solve"], wobble(_sup["super_solve"]))
     C.same("Players who used Super Stir / Solve", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) player"), _supu, max(1, wobble(_supu)))
-    C.same("Ad views per player", _num(r"([\d.]+)", tile("Ad views per player")[0]), round(ev.get("ad_shown", 0) / players, 1) if players else 0, 0.3)
+    C.same("Ad views per player", _num(r"([\d.]+)", tile("Ad views per player")[0]), round(sum(kind.values()) / players, 1) if players else 0, 0.3)
     # Guy, Nov 22 audit: the tile must equal its own listed counts / its own listed players (0.7 read as 160/260 = 0.6 before)
     _at = tile("Ad views per player")
     _ap = n1(tile("Active players")[0], r"([\d,]+)")
@@ -547,7 +548,8 @@ def _check_game(C, page, keys, today, G, on_sale):
                 return a, (0, 0, {}, {})
             fl = released_only(r0, r1, vs)
             o = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:outcome"], ["eventCount"], AND(fl, has("eventName", "level_end")))}
-            kd = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:kind"], ["eventCount"], AND(fl, has("eventName", "ad_shown")))}
+            kd = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:kind"], ["eventCount"], AND(fl, has("eventName", "ad_shown"))) if r[0][0] != "rewarded"}
+            kd["rewarded"] = one((r0, r1), metrics=("eventCount",), flt=AND(fl, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
             return a, (one((r0, r1), flt=fl), sum(int(r[1][0]) for r in run((r0, r1), ["firstSessionDate", "date"], flt=AND(fl, L1V)) if r[0][0] == r[0][1]), o, kd)   # Nov 27: new = played level 1
         with ThreadPoolExecutor(5) as _ex:
             _res = dict(_ex.map(_own, [(v, t) for v in _VW for t in (G.get("periods") or {})]))
