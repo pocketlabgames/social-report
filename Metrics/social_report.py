@@ -1523,12 +1523,13 @@ def game_section():
         vals = [v for v in roll if v is not None]
         lo = max(i for i, v in enumerate(roll) if v is not None and v == min(vals))
         nowv = roll[-1]
+        avgd = round(sum(back) / sum(base) * 100, 1) if sum(base) else None   # Guy, Dec 1: average line + number like the downloads chart (all complete start days on the chart)
         if ek:   # the estimate day: dotted line + bar only; the blue line (the D-1 badge) stays on complete days
             ks = ks + ek; base.append(de[ek[0]][0]); back.append(de[ek[0]][1]); roll.append(None); rn.append(None)
         D = lambda k: dt.date.fromisoformat(k)
         data = {"labels": [D(k).strftime("%-m/%-d (%a)") for k in ks], "full": [D(k).strftime("%a. %-m/%-d") for k in ks],
                 "first": [D(ks[max(0, i - 6)]).strftime("%-m/%-d") for i in range(len(ks))],
-                "roll": roll, "rn": rn, "day": [round(b2 / b * 100, 1) if b else None for b, b2 in zip(base, back)], "base": base, "back": back, "lo": lo, "est": len(ks) - 1 if ek else -1}
+                "roll": roll, "rn": rn, "day": [round(b2 / b * 100, 1) if b else None for b, b2 in zip(base, back)], "base": base, "back": back, "lo": lo, "est": len(ks) - 1 if ek else -1, "avg": avgd}
         js = """<script>window.D1TCHART = () => { const X = __DATA__, cv = document.getElementById('d1tc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', last = X.est >= 0 ? X.est - 1 : X.roll.length - 1;
  const ds = [
@@ -1552,7 +1553,10 @@ def game_section():
    plugins: {legend: {display: false}, tooltip: {enabled: false, external: tt}},
    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 12}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},
     y: {beginAtZero: true, suggestedMax: 25, grid: {color: grid}, ticks: {color: muted, callback: v => v + '%'}, title: {display: true, text: 'Came back next day', color: muted}},
-    y2: {beginAtZero: true, position: 'right', grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'New players', color: muted}}}}});
+    y2: {beginAtZero: true, position: 'right', grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'New players', color: muted}}}}, plugins: [{id: 'd1avg', afterDatasetsDraw: c => { if (X.avg == null) return; const y = c.scales.y.getPixelForValue(X.avg), a = c.chartArea, x = c.ctx, t = X.avg.toFixed(1) + '% avg';
+  x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5; x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke(); x.setLineDash([]);
+  x.font = '600 12px -apple-system, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom'; const tw = x.measureText(t).width;
+  x.fillStyle = dark ? 'rgba(31,31,29,.85)' : 'rgba(255,255,255,.85)'; x.fillRect(a.right - tw - 6, y - 17, tw + 6, 15); x.fillStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.fillText(t, a.right - 3, y - 3); x.restore(); }}]});
  document.addEventListener('touchstart', e => { if (e.target !== cv) { const el = cv.parentNode.querySelector('.ctt'); if (el) el.style.opacity = 0; ch.tooltip.setActiveElements([], {x: 0, y: 0}); ch.update('none'); } }, {passive: true}); }; </script>""".replace("__DATA__", json.dumps(data))
         sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
         legend = (f"<span class='lg'>{sw(chr(39).join(['stroke=', '#2a78d6', '']))}Day-1, last 7 start days (the D-1 badge)</span>"
