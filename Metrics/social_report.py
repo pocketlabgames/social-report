@@ -2674,7 +2674,18 @@ def main():
                week_html=week_html, installs=dict(INSTALLS) or None, today=today,
                day_base=base,
                money=money_bits(dict(MONEY), now), money_daily=dict(MONEY), est=dl_estimate(dict(INSTALLS), dict(RCNEW), now))
-    try:   # compare the finished page with the sources; results go to the build log only (Guy, Nov 7: not on the report)
+    later = False
+    if os.environ.get("CHECK_LATER") == "1":   # Guy, Dec 1: "speed up the YML": the site run saves the check's inputs and runs it after the page is live (run_check.py); same check, same inputs
+        import pickle
+        print(f"TIMING page built: {time.time() - T0:.0f}s", flush=True)
+        os.makedirs(os.path.join(HERE, "cache"), exist_ok=True)
+        try:
+            pickle.dump({"args": (OUT_HTML, KEYS, GAME, snap, prev, stale, list(errors), PLAT), "today": dt.date.today()}, open(os.path.join(HERE, "cache", "check-args.pkl"), "wb"))
+            later = True
+        except Exception as e:   # can't save the inputs: run the check here as before
+            print("DATA CHECK runs now (inputs could not be saved):", type(e).__name__, e); later = False
+    if not (os.environ.get("CHECK_LATER") == "1" and later):
+      try:   # compare the finished page with the sources; results go to the build log only (Guy, Nov 7: not on the report)
         import verify_report
         print(f"TIMING page built: {time.time() - T0:.0f}s", flush=True)
         chk = verify_report.run(OUT_HTML, KEYS, GAME, snap, prev, stale, errors, PLAT)
@@ -2682,7 +2693,7 @@ def main():
         print(f"DATA CHECK: {chk.ok} matched, {len(chk.fails)} failed")
         for x in chk.fails:
             print("DATA CHECK FAILED:", x)
-    except Exception as e:
+      except Exception as e:
         print("DATA CHECK COULD NOT RUN:", type(e).__name__, e)
     if not SITE:
         write_xlsx(stamp, rows, labels, series)

@@ -5,6 +5,7 @@ on:
     - cron: "4,34 * * * *"
   workflow_dispatch:
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -34,6 +35,7 @@ jobs:
         env:
           REPORT_SITE: "1"
           TZ: America/New_York
+          CHECK_LATER: "1"   # Guy, Dec 1: the data check runs after the page is live (last step), same check
         run: python social_report.py --no-open
       - name: Encrypt
         env:
@@ -53,6 +55,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # Guy, Dec 1: the first deploy nearly always failed ("No artifacts named github-pages") and cost a 30 s sleep: wait until GitHub lists the artifact (max 60 s)
+      - name: Wait for artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" -q '[.artifacts[] | select(.name == "github-pages")] | length' 2>/dev/null || echo 0)
+            [ "$n" -ge 1 ] && echo "artifact ready after $((i * 2)) s" && exit 0; sleep 2
+          done; echo "artifact not listed after 60 s; deploying anyway"
       # GitHub Pages sometimes hangs, then refuses new deploys for up to ~50 min (Nov 5): wait and try again instead of failing right away
       - id: deploy
         uses: actions/deploy-pages@v4
@@ -73,3 +84,10 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           timeout: 300000
+      # Guy, Dec 1: same data check as before, now after the page is live (build log only, never changes the page)
+      - name: Data check
+        if: always()
+        working-directory: Metrics
+        env:
+          TZ: America/New_York
+        run: python run_check.py
