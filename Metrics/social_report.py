@@ -38,6 +38,7 @@ INSTALLS = {}   # {date: first downloads} from App Store Connect (filled by fetc
 REVIEWS = {}    # {app_id, n, avg, top, reviews} App Store star ratings + written reviews (asc_reviews_lite; Guy, Oct 30)
 SRCC = os.path.join(HERE, "sources-cache.json")   # last good App Store sources (Guy, Nov 17: chart vanished on Apple 500s)
 SSPLIT = os.path.join(HERE, "search-split-cache.json")   # Guy, Nov 16: {day: {imp, dl}} App Store search impressions + search downloads (Search vs Social (est.))
+CDAY = {}       # {day: App Store first downloads, all countries} (Guy, Dec 1: downloads bar chart in the countries pop-up)
 CFIRST = {}     # {country code: day of its first App Store download} (Guy, Nov 16: "New countries" list)
 COUNTRIES = {}  # {country code: first downloads since launch} from App Store Connect (asc_lite; Guy, Oct 29)
 MONEY = {}      # {date: {"ads": usd, "iap": usd}} (filled by fetch(); empty if keys are missing)
@@ -147,6 +148,7 @@ def fetch():
             if "ASC Countries Lite" in got:
                 for r in got.pop("ASC Countries Lite").itertuples():
                     COUNTRIES[r.country] = COUNTRIES.get(r.country, 0) + int(r.installs)
+                    CDAY[str(r.date)] = CDAY.get(str(r.date), 0) + int(r.installs)
                     if int(r.installs) > 0 and (r.country not in CFIRST or str(r.date) < CFIRST[r.country]):
                         CFIRST[r.country] = str(r.date)
             if "GA4 Retention Lite" in got:
@@ -195,6 +197,7 @@ def fetch():
                 for d, cs in sorted(json.load(open(asc_lite.CCACHE)).items()):
                     for c, n in cs.items():
                         COUNTRIES[c] = COUNTRIES.get(c, 0) + int(n)
+                        CDAY[d] = CDAY.get(d, 0) + int(n)
                         if int(n) > 0 and c not in CFIRST:
                             CFIRST[c] = d
         if not MONEY and money_lite and os.path.exists(money_lite.CACHE):
@@ -1819,7 +1822,28 @@ CMAP_JS = """
       svg.addEventListener('click', e => { e.stopPropagation(); const d = e.target.dataset; d && d.n ? show(cTip(d), e.clientX, e.clientY) : hide(); });
     } catch (e) { svg.outerHTML = '<p style="color:var(--muted)">Map could not load (no connection?). The list below has every country.</p>'; }
   };
-  window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw(); };
+  // Guy, Dec 1: downloads by month / week / day (default month) with a dashed average line; the period still running is lighter and left out of the average
+  const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const grp = (w, d) => { const [y, m, dd] = d.split('-').map(Number); if (w === 'm') return d.slice(0, 7); if (w === 'd') return d;
+    const t = new Date(Date.UTC(y, m - 1, dd)); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return t.toISOString().slice(0, 10); };   // weeks start Monday
+  const lab = (w, k) => { const p = k.split('-').map(Number); return w === 'm' ? MO[p[1] - 1] + ' ' + p[0] : p[1] + '/' + p[2]; };
+  let dlc = null;
+  const dlDraw = w => { const cv = document.getElementById('cmdlc'); if (!cv || !window.Chart) return;
+    const ks = Object.keys(CM_DAY).sort(), S = {}; ks.forEach(d => { const k = grp(w, d); S[k] = (S[k] || 0) + CM_DAY[d]; });
+    const K = Object.keys(S).sort(), cur = grp(w, CM_TODAY), done = K.filter(k => k !== cur), avg = done.length ? done.reduce((a, k) => a + S[k], 0) / done.length : 0;
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches, muted = '#898781', grid = dark ? '#2c2c2a' : '#e1e0d9';
+    document.getElementById('cmdls').textContent = `average ${avg.toFixed(avg < 10 ? 1 : 0)} per ${w === 'm' ? 'month' : w === 'w' ? 'week' : 'day'}`;
+    if (dlc) dlc.destroy();
+    dlc = new Chart(cv, {data: {labels: K.map(k => lab(w, k)), datasets: [
+      {type: 'bar', label: 'Downloads', data: K.map(k => S[k]), backgroundColor: K.map(k => k === cur ? 'rgba(42,120,214,.35)' : '#2a78d6'), borderRadius: 3, order: 2},
+      {type: 'line', label: 'Average', data: K.map(() => Math.round(avg * 10) / 10), borderWidth: 0, pointRadius: 0, pointHoverRadius: 0, order: 1}]},
+      plugins: [{id: 'avgln', afterDatasetsDraw: c => { const y = c.scales.y.getPixelForValue(avg), a = c.chartArea, x = c.ctx; x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5;
+        x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke(); x.restore(); }}],   // full-width dashed average
+      options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+        plugins: {legend: {display: false}, tooltip: {callbacks: {title: it => (w === 'w' ? 'Week of ' : '') + it[0].label + (K[it[0].dataIndex] === cur ? ' (so far)' : ''), label: c => `${c.dataset.label}: ${c.parsed.y.toLocaleString()}`}}},
+        scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 11}}}, y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}}}}}); };
+  document.getElementById('cmdlp').addEventListener('change', e => dlDraw(e.target.value));
+  window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw(); if (!dlc) dlDraw(document.getElementById('cmdlp').value); };
   const close = () => { ov.hidden = true; hide(); document.body.style.overflow = ''; };
   document.getElementById('cmx').onclick = close;
   ov.addEventListener('click', e => { if (e.target === ov) close(); else hide(); });
@@ -1866,8 +1890,8 @@ def cmap_html():
             f"<div class='cmh'><h2>{len(COUNTRIES):,} countries</h2><small>{tot:,} App Store first downloads since launch</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
-            f"<div id='cmnew'></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
-            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)};{CMAP_JS}</script>")
+            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small> <select id='cmdlp' class='gsel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select></span><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
+            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())};{CMAP_JS}</script>")
 
 
 EARN_CSS = """
