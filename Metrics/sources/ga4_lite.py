@@ -73,6 +73,8 @@ def fetch(keys_dir, today):
     d7days = span(today - dt.timedelta(days=14), today - dt.timedelta(days=8))
     with ThreadPoolExecutor(6) as ex:
         one = dict(zip(d1days, ex.map(lambda d: _fun(s, d, [d + dt.timedelta(days=1)]), d1days)))
+        y = today - dt.timedelta(days=1)
+        est = ex.submit(_fun, s, y, [today])   # Guy, Nov 30: yesterday's start day, back so far today (estimate until midnight)
         seven = dict(zip(d7days, ex.map(lambda d: _fun(s, d, span(d + dt.timedelta(days=7), today)), d7days)))   # Guy, Nov 8: day 7 OR LATER
     last7 = [one[d] for d in d1days if d >= today - dt.timedelta(days=8)]
     n1, b1 = sum(x[0] for x in last7), sum(x[1] for x in last7)
@@ -80,4 +82,5 @@ def fetch(keys_dir, today):
     r1 = round(b1 / n1 * 100, 1) if n1 else None
     r7 = round(b7 / n7 * 100, 1) if n7 else None
     days = {d.isoformat(): [v[0], v[1]] for d, v in one.items()}
-    return {"GA4 Retention Lite": (pd.DataFrame([{"d1": r1, "d1_n": n1, "d7": r7, "d7_n": n7, "d1days": json.dumps(days, sort_keys=True)}]), None)}
+    e0 = est.result()
+    return {"GA4 Retention Lite": (pd.DataFrame([{"d1": r1, "d1_n": n1, "d7": r7, "d7_n": n7, "d1days": json.dumps(days, sort_keys=True), "d1est": json.dumps({y.isoformat(): [e0[0], e0[1]]})}]), None)}

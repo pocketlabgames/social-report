@@ -675,7 +675,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Day-1 chart low is not above its last point", float(_m.group(2)) <= float(_m.group(1)), f"low {_m.group(2)} > last {_m.group(1)}")
         _dd = re.search(r"window.D1TCHART = \(\) => \{ const X = (\{.*?\}), cv = ", page)
         _X = json.loads(_dd.group(1)) if _dd else {}
-        C.same("Day-1 chart start days (Nov 1 to 2 days ago)", len(_X.get("base", [])), (today - dt.timedelta(days=2) - dt.date(2026, 11, 1)).days + 1)
+        C.same("Day-1 chart start days (Nov 1 to 2 days ago)", len(_X.get("base", [])) - (1 if _X.get("est", -1) >= 0 else 0), (today - dt.timedelta(days=2) - dt.date(2026, 11, 1)).days + 1)   # Dec 1: + yesterday's so-far point
     # Guy, Nov 23: "Quit is 9+ days ago" in How far players get
     C.true("Levels chart says Quit (9+ days away)", "Quit (9+ days away)" in page and "3+ days away" not in page, "old 3-day wording or label missing")
 

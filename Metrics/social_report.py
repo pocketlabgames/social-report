@@ -1514,26 +1514,32 @@ def game_section():
         ks = sorted(dd)
         if len(ks) < 8:
             return ""
+        try: de = json.loads(RET.get("d1est") or "{}")   # Guy, Nov 30: "have the chart update throughout the day (even though it's an estimate until midnight)"
+        except Exception: de = {}
+        ek = [k for k in sorted(de) if k > ks[-1]][:1]
         base, back = [dd[k][0] for k in ks], [dd[k][1] for k in ks]
         roll = [None] * 6 + [round(sum(back[i - 6:i + 1]) / sum(base[i - 6:i + 1]) * 100, 1) if sum(base[i - 6:i + 1]) else None for i in range(6, len(ks))]
         rn = [None] * 6 + [sum(base[i - 6:i + 1]) for i in range(6, len(ks))]
         vals = [v for v in roll if v is not None]
         lo = max(i for i, v in enumerate(roll) if v is not None and v == min(vals))
+        nowv = roll[-1]
+        if ek:   # the estimate day: dotted line + bar only; the blue line (the D-1 badge) stays on complete days
+            ks = ks + ek; base.append(de[ek[0]][0]); back.append(de[ek[0]][1]); roll.append(None); rn.append(None)
         D = lambda k: dt.date.fromisoformat(k)
         data = {"labels": [D(k).strftime("%-m/%-d (%a)") for k in ks], "full": [D(k).strftime("%a. %-m/%-d") for k in ks],
                 "first": [D(ks[max(0, i - 6)]).strftime("%-m/%-d") for i in range(len(ks))],
-                "roll": roll, "rn": rn, "day": [round(b2 / b * 100, 1) if b else None for b, b2 in zip(base, back)], "base": base, "back": back, "lo": lo}
+                "roll": roll, "rn": rn, "day": [round(b2 / b * 100, 1) if b else None for b, b2 in zip(base, back)], "base": base, "back": back, "lo": lo, "est": len(ks) - 1 if ek else -1}
         js = """<script>window.D1TCHART = () => { const X = __DATA__, cv = document.getElementById('d1tc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
- const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', last = X.roll.length - 1;
+ const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', last = X.est >= 0 ? X.est - 1 : X.roll.length - 1;
  const ds = [
   {type: 'line', label: 'Day-1 (7 start days)', data: X.roll, yAxisID: 'y', borderColor: '#2a78d6', borderWidth: 2.5, backgroundColor: 'rgba(42,120,214,.15)', fill: true, tension: .3, spanGaps: false,
    pointRadius: X.roll.map((v, i) => i === X.lo || i === last ? 4 : 0), pointHoverRadius: 4, pointBackgroundColor: X.roll.map((v, i) => i === X.lo ? '#d0453a' : '#1e8e3e'), pointBorderWidth: 0, order: 1},
-  {type: 'line', label: 'Day-1 of that start day', data: X.day, yAxisID: 'y', borderColor: '#888780', borderDash: [2, 3], borderWidth: 2, pointRadius: 0, pointHoverRadius: 3, tension: .3, fill: false, order: 2},
-  {type: 'bar', label: 'New players', data: X.base, yAxisID: 'y2', backgroundColor: dark ? 'rgba(180,178,169,.18)' : 'rgba(180,178,169,.3)', barPercentage: .6, order: 3}];
+  {type: 'line', label: 'Day-1 of that start day', data: X.day, yAxisID: 'y', borderColor: '#888780', borderDash: [2, 3], borderWidth: 2, pointRadius: X.day.map((v, i) => i === X.est ? 4 : 0), pointStyle: 'circle', pointBackgroundColor: dark ? '#1f1f1d' : '#fff', pointBorderColor: '#888780', pointBorderWidth: 2, pointHoverRadius: 3, tension: .3, fill: false, order: 2},
+  {type: 'bar', label: 'New players', data: X.base, yAxisID: 'y2', backgroundColor: X.base.map((v, i) => i === X.est ? (dark ? 'rgba(180,178,169,.08)' : 'rgba(180,178,169,.14)') : (dark ? 'rgba(180,178,169,.18)' : 'rgba(180,178,169,.3)')), barPercentage: .6, order: 3}];
  const p = v => v == null ? '-' : v.toFixed(1) + '%';
  const html = i => `<div class="ctt-h">${X.full[i]}</div><div class="stt"><span></span><small>Day-1</small><small>Players</small>`
   + `<span><i style="background:#2a78d6"></i>${X.first[i]}-${X.labels[i].split(' ')[0]}</span><b>${p(X.roll[i])}</b><b>${X.rn[i] == null ? '-' : X.rn[i].toLocaleString()}</b>`
-  + `<span><i style="background:#c9c8c2"></i>That day</span><b>${p(X.day[i])}</b><b>${X.back[i]} of ${X.base[i]}</b></div>` + (i === X.lo ? '<div class="ctt-h" style="font-size:12px;margin-top:4px">Low point</div>' : '');
+  + `<span><i style="background:#c9c8c2"></i>That day</span><b>${p(X.day[i])}</b><b>${X.back[i]} of ${X.base[i]}</b></div>` + (i === X.lo ? '<div class="ctt-h" style="font-size:12px;margin-top:4px">Low point</div>' : '') + (i === X.est ? '<div class="ctt-h" style="font-size:12px;margin-top:4px">So far today · final at midnight</div>' : '');
  const tt = ({chart: c, tooltip: t}) => { let el = c.canvas.parentNode.querySelector('.ctt');
   if (!el) { el = document.createElement('div'); el.className = 'ctt'; c.canvas.parentNode.appendChild(el); }
   if (!t.opacity || !t.dataPoints.length) { el.style.opacity = 0; return; }
@@ -1553,8 +1559,8 @@ def game_section():
                   f"<span class='lg'>{sw(chr(39).join(['stroke=', '#888780', ' stroke-dasharray=', '2 3', '']))}Day-1 of each start day</span>"
                   "<span class='lg'><svg width='12' height='10'><rect width='12' height='10' fill='#c9c8c2'/></svg>New players (right)</span>")
         return (f"<h3 class='sh3' id='d1t'>Day-1 return</h3><div class='lgs' style='margin-top:6px'>{legend}</div>"
-                f"<div class='chart' style='height:280px'><canvas id='d1tc' data-last='{roll[-1]}' data-lo='{roll[lo]}' role='img' aria-label='Day-1 return by start day: 7-day line, each day, new players'></canvas></div>"
-                f"<p class='sub' style='margin:4px 0 14px'>Low {roll[lo]:.1f}% (start days {data['first'][lo]}-{D(ks[lo]).strftime('%-m/%-d')}) · now {roll[-1]:.1f}% ({'+' if roll[-1] >= roll[lo] else ''}{roll[-1] - roll[lo]:.1f} pts). Start day = the day a player first opened the game; days still in progress left out.</p>{js}")
+                f"<div class='chart' style='height:280px'><canvas id='d1tc' data-last='{nowv}' data-lo='{roll[lo]}' role='img' aria-label='Day-1 return by start day: 7-day line, each day, new players'></canvas></div>"
+                f"<p class='sub' style='margin:4px 0 14px'>Low {roll[lo]:.1f}% (start days {data['first'][lo]}-{D(ks[lo]).strftime('%-m/%-d')}) · now {nowv:.1f}% ({'+' if nowv >= roll[lo] else ''}{nowv - roll[lo]:.1f} pts). Start day = the day a player first opened the game; hollow dot = yesterday's players so far (final at midnight).</p>{js}")
     d1t_html = d1t_chart()
     psel_html = " <select id='psel' class='psel' aria-label='Players'><option value='all'>All players</option><option value='new'>New players</option></select>"
     tsel_html = " <select id='tsel' class='psel' aria-label='Time'>" + "".join(f"<option value='{k}'{' selected' if k == 'd7' else ''}>{v}</option>" for k, v in PERS) + "</select>"   # Guy, Nov 25
@@ -1832,15 +1838,17 @@ CMAP_JS = """
     const ks = Object.keys(CM_DAY).sort(), S = {}; ks.forEach(d => { const k = grp(w, d); S[k] = (S[k] || 0) + CM_DAY[d]; });
     const K = Object.keys(S).sort(), cur = grp(w, CM_TODAY), done = K.filter(k => k !== cur), avg = done.length ? done.reduce((a, k) => a + S[k], 0) / done.length : 0;
     const dark = matchMedia('(prefers-color-scheme: dark)').matches, muted = '#898781', grid = dark ? '#2c2c2a' : '#e1e0d9';
-    document.getElementById('cmdls').textContent = `average ${avg.toFixed(avg < 10 ? 1 : 0)} per ${w === 'm' ? 'month' : w === 'w' ? 'week' : 'day'}`;
     if (dlc) dlc.destroy();
     dlc = new Chart(cv, {data: {labels: K.map(k => lab(w, k)), datasets: [
       {type: 'bar', label: 'Downloads', data: K.map(k => S[k]), backgroundColor: K.map(k => k === cur ? 'rgba(42,120,214,.35)' : '#2a78d6'), borderRadius: 3, order: 2},
       {type: 'line', label: 'Average', data: K.map(() => Math.round(avg * 10) / 10), borderWidth: 0, pointRadius: 0, pointHoverRadius: 0, order: 1}]},
       plugins: [{id: 'avgln', afterDatasetsDraw: c => { const y = c.scales.y.getPixelForValue(avg), a = c.chartArea, x = c.ctx; x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5;
-        x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke(); x.restore(); }}],   // full-width dashed average
+        x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke();
+        const t = avg.toFixed(avg < 10 ? 1 : 0); x.setLineDash([]); x.font = '600 12px -apple-system, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom';
+        const tw = x.measureText(t).width; x.fillStyle = dark ? 'rgba(31,31,29,.85)' : 'rgba(255,255,255,.85)'; x.fillRect(a.right - tw - 6, y - 17, tw + 6, 15);
+        x.fillStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.fillText(t, a.right - 3, y - 3); x.restore(); }}],   // full-width dashed average, its number at the far right (Guy, Dec 1)
       options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-        plugins: {legend: {display: false}, tooltip: {callbacks: {title: it => (w === 'w' ? 'Week of ' : '') + it[0].label + (K[it[0].dataIndex] === cur ? ' (so far)' : ''), label: c => `${c.dataset.label}: ${c.parsed.y.toLocaleString()}`}}},
+        plugins: {legend: {display: false}, tooltip: {callbacks: {title: it => (w === 'w' ? 'Week of ' : '') + it[0].label + (K[it[0].dataIndex] === cur ? ' (so far)' : ''), label: c => `${c.dataset.label}: ${c.parsed.y.toLocaleString()}`}, filter: it => it.datasetIndex === 0}},
         scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 11}}}, y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}}}}}); };
   document.getElementById('cmdlp').addEventListener('change', e => dlDraw(e.target.value));
   window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw(); if (!dlc) dlDraw(document.getElementById('cmdlp').value); };
@@ -1890,7 +1898,7 @@ def cmap_html():
             f"<div class='cmh'><h2>{len(COUNTRIES):,} countries</h2><small>{tot:,} App Store first downloads since launch</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
-            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small> <select id='cmdlp' class='gsel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select></span><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
+            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <select id='cmdlp' class='gsel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select></span><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
             f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())};{CMAP_JS}</script>")
 
 
