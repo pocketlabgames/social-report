@@ -1835,14 +1835,18 @@ CMAP_JS = """
   const lab = (w, k) => { const p = k.split('-').map(Number); return w === 'm' ? MO[p[1] - 1] + ' ' + p[0] : p[1] + '/' + p[2]; };
   let dlc = null;
   const dlDraw = w => { const cv = document.getElementById('cmdlc'); if (!cv || !window.Chart) return;
-    const ks = Object.keys(CM_DAY).sort(), S = {}; ks.forEach(d => { const k = grp(w, d); S[k] = (S[k] || 0) + CM_DAY[d]; });
-    const K = Object.keys(S).sort(), cur = grp(w, CM_TODAY), done = K.filter(k => k !== cur), avg = done.length ? done.reduce((a, k) => a + S[k], 0) / done.length : 0;
+    // Guy, Dec 1: second drop-down for the dates (All, This year, Last year, This month, Last month, Last 3 months = this month and the 2 before)
+    const r = document.getElementById('cmdlr').value, [ty, tm] = CM_TODAY.split('-').map(Number), mk = (y, m) => { while (m < 1) { m += 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+    const inR = d => r === 'ty' ? d.slice(0, 4) === String(ty) : r === 'ly' ? d.slice(0, 4) === String(ty - 1) : r === 'tm' ? d.slice(0, 7) === mk(ty, tm) : r === 'lm' ? d.slice(0, 7) === mk(ty, tm - 1) : r === 'l3' ? d.slice(0, 7) >= mk(ty, tm - 2) : true;
+    const ks = Object.keys(CM_DAY).sort().filter(inR), S = {}; ks.forEach(d => { const k = grp(w, d); S[k] = (S[k] || 0) + CM_DAY[d]; });
+    const K = Object.keys(S).sort(), cur = grp(w, CM_TODAY), done = K.filter(k => k !== cur), use = done.length ? done : K, avg = use.length ? use.reduce((a, k) => a + S[k], 0) / use.length : 0;
+    document.getElementById('cmdls').textContent = K.length ? `average ${avg.toFixed(avg < 10 ? 1 : 0)} per ${w === 'm' ? 'month' : w === 'w' ? 'week' : 'day'}` : 'no downloads in these dates';
     const dark = matchMedia('(prefers-color-scheme: dark)').matches, muted = '#898781', grid = dark ? '#2c2c2a' : '#e1e0d9';
     if (dlc) dlc.destroy();
     dlc = new Chart(cv, {data: {labels: K.map(k => lab(w, k)), datasets: [
       {type: 'bar', label: 'Downloads', data: K.map(k => S[k]), backgroundColor: K.map(k => k === cur ? 'rgba(42,120,214,.35)' : '#2a78d6'), borderRadius: 3, order: 2},
       {type: 'line', label: 'Average', data: K.map(() => Math.round(avg * 10) / 10), borderWidth: 0, pointRadius: 0, pointHoverRadius: 0, order: 1}]},
-      plugins: [{id: 'avgln', afterDatasetsDraw: c => { const y = c.scales.y.getPixelForValue(avg), a = c.chartArea, x = c.ctx; x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5;
+      plugins: [{id: 'avgln', afterDatasetsDraw: c => { if (!K.length) return; const y = c.scales.y.getPixelForValue(avg), a = c.chartArea, x = c.ctx; x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5;
         x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke();
         const t = avg.toFixed(avg < 10 ? 1 : 0); x.setLineDash([]); x.font = '600 12px -apple-system, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom';
         const tw = x.measureText(t).width; x.fillStyle = dark ? 'rgba(31,31,29,.85)' : 'rgba(255,255,255,.85)'; x.fillRect(a.right - tw - 6, y - 17, tw + 6, 15);
@@ -1851,6 +1855,7 @@ CMAP_JS = """
         plugins: {legend: {display: false}, tooltip: {callbacks: {title: it => (w === 'w' ? 'Week of ' : '') + it[0].label + (K[it[0].dataIndex] === cur ? ' (so far)' : ''), label: c => `${c.dataset.label}: ${c.parsed.y.toLocaleString()}`}, filter: it => it.datasetIndex === 0}},
         scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 11}}}, y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}}}}}); };
   document.getElementById('cmdlp').addEventListener('change', e => dlDraw(e.target.value));
+  document.getElementById('cmdlr').addEventListener('change', () => dlDraw(document.getElementById('cmdlp').value));
   window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw(); if (!dlc) dlDraw(document.getElementById('cmdlp').value); };
   const close = () => { ov.hidden = true; hide(); document.body.style.overflow = ''; };
   document.getElementById('cmx').onclick = close;
@@ -1898,7 +1903,7 @@ def cmap_html():
             f"<div class='cmh'><h2>{len(COUNTRIES):,} countries</h2><small>{tot:,} App Store first downloads since launch</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
-            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <select id='cmdlp' class='gsel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select></span><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
+            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='gsel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='gsel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
             f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())};{CMAP_JS}</script>")
 
 
