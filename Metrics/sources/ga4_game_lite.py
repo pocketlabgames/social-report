@@ -84,6 +84,25 @@ def _run(s, body):
     return [([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in r.json().get("rows", [])]
 
 
+def _runs(s, bodies):
+    """Guy, Dec 1 ("fix the 2 failing data checks": 1,228 questions per refresh, limit 1,000): up to 5 of the same questions in one
+    batchRunReports call (GA4's batch limit). Every question and answer is the same as asking them one at a time with _run."""
+    if len(bodies) == 1:
+        return [_run(s, bodies[0])]
+    body = {"requests": [no_ct(b) for b in bodies]}
+    for wait in (2, 5, 10, 0):
+        r = _post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:batchRunReports", json=body, timeout=90)
+        if r.ok or r.status_code not in (429, 500, 503) or not wait:
+            break
+        time.sleep(wait)
+    if not r.ok:
+        raise RuntimeError(f"GA4 batch {r.status_code}: {r.text[:200]}")
+    reps = r.json().get("reports", [])
+    if len(reps) != len(bodies):
+        raise RuntimeError(f"GA4 batch: {len(reps)} answers for {len(bodies)} questions")
+    return [[([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in rep.get("rows", [])] for rep in reps]
+
+
 def _ff(x):
     """A Data API filter as a funnel filter (same fields, "filter" is called "funnelFieldFilter" there)."""
     if isinstance(x, dict):
@@ -352,7 +371,9 @@ def fetch(keys_dir, today):
         rgs = [{"startDate": a.isoformat(), "endDate": b.isoformat(), "name": k} for k, a, b in PER]
 
         def q(dims, mets, *f):   # rows as (first day, other dims..., period), values
-            return [(r[0], r[1]) if len(ch) > 1 else (r[0] + [ch[0]["name"]], r[1]) for ch in (rgs[i:i + 4] for i in range(0, len(rgs), 4)) for r in _run(s, {"dateRanges": ch, "dimensions": [{"name": d} for d in ["firstSessionDate"] + dims], "metrics": [{"name": m} for m in mets], "dimensionFilter": AND(fil, *f), "limit": 100000})]
+            chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]   # GA4: at most 4 date ranges per question; the questions go in one batch call (Dec 1)
+            ans = _runs(s, [{"dateRanges": ch, "dimensions": [{"name": d} for d in ["firstSessionDate"] + dims], "metrics": [{"name": m} for m in mets], "dimensionFilter": AND(fil, *f), "limit": 100000} for ch in chs])
+            return [(r[0], r[1]) if len(ch) > 1 else (r[0] + [ch[0]["name"]], r[1]) for ch, rows in zip(chs, ans) for r in rows]
 
         def add(rows, pick=lambda d: "n", i=0):   # {(period, who): {name: total}}
             o = {}

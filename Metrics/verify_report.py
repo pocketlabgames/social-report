@@ -566,7 +566,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             nw = n1(g(N, "New players")[0], r"([\d,]+)")
             _nset = {x for x in (n1(g(A, "Active players")[1], r"([\d,]+) new"), n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Reminders on")[1], r"of ([\d,]+) new"), n1(g(N, "Reminders on")[1], r"of ([\d,]+) new")) if x is not None}
             C.true(f"{nm}: one number of new players on every card", _nset <= {nw}, f"{_nset} vs {nw}")
-            if v == "vf" and t == "month" and _qd.get("1.3.11 to 1.3.17"):   # Guy reads both: the card and Quiet start must say the same
+            if v == "vf" and t == ("month" if G["periods"]["month"][0] <= "2026-11-15" else "last") and _qd.get("1.3.11 to 1.3.17"):   # Guy reads both: the card and Quiet start must say the same (Dec 1: compare in the period that holds Nov 15-23: This month in November, Last month from December)
                 C.same("1.3.11 to 1.3.17 level 10 card = Quiet start Earlier row", n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(_qd["1.3.11 to 1.3.17"][0], r"([\d,]+)"), 1)
             for T in (A, N):
                 for l, (x, y) in T.items():   # every percentage equals its own "a of b"
