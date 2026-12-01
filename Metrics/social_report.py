@@ -1835,10 +1835,11 @@ CMAP_JS = """
   const lab = (w, k) => { const p = k.split('-').map(Number); return w === 'm' ? MO[p[1] - 1] + ' ' + p[0] : p[1] + '/' + p[2]; };
   let dlc = null;
   const dlDraw = w => { const cv = document.getElementById('cmdlc'); if (!cv || !window.Chart) return;
-    // Guy, Dec 1: second drop-down for the dates (All, This year, Last year, This month, Last month, Last 3 months = the 3 full months before this one)
+    // Guy, Dec 1: second drop-down for the dates (All, This year, Last year, This month, Last month, Last 3 months = the 3 full months before this one + this month so far, lighter and out of the average)
     const r = document.getElementById('cmdlr').value, [ty, tm] = CM_TODAY.split('-').map(Number), mk = (y, m) => { while (m < 1) { m += 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
-    const inR = d => r === 'ty' ? d.slice(0, 4) === String(ty) : r === 'ly' ? d.slice(0, 4) === String(ty - 1) : r === 'tm' ? d.slice(0, 7) === mk(ty, tm) : r === 'lm' ? d.slice(0, 7) === mk(ty, tm - 1) : r === 'l3' ? d.slice(0, 7) >= mk(ty, tm - 3) && d.slice(0, 7) < mk(ty, tm) : true;
+    const inR = d => r === 'ty' ? d.slice(0, 4) === String(ty) : r === 'ly' ? d.slice(0, 4) === String(ty - 1) : r === 'tm' ? d.slice(0, 7) === mk(ty, tm) : r === 'lm' ? d.slice(0, 7) === mk(ty, tm - 1) : r === 'l3' ? d.slice(0, 7) >= mk(ty, tm - 3) : true;
     const ks = Object.keys(CM_DAY).sort().filter(inR), S = {}; ks.forEach(d => { const k = grp(w, d); S[k] = (S[k] || 0) + CM_DAY[d]; });
+    if (r === 'l3' && !(grp(w, CM_TODAY) in S)) S[grp(w, CM_TODAY)] = 0;   // this month / week / day shows even before Apple's first numbers for it
     const K = Object.keys(S).sort(), cur = grp(w, CM_TODAY), done = K.filter(k => k !== cur), use = done.length ? done : K, avg = use.length ? use.reduce((a, k) => a + S[k], 0) / use.length : 0;
     document.getElementById('cmdls').textContent = K.length ? `average ${avg.toFixed(avg < 10 ? 1 : 0)} per ${w === 'm' ? 'month' : w === 'w' ? 'week' : 'day'}` : 'no downloads in these dates';
     const dark = matchMedia('(prefers-color-scheme: dark)').matches, muted = '#898781', grid = dark ? '#2c2c2a' : '#e1e0d9';
