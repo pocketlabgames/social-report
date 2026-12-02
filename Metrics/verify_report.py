@@ -149,6 +149,21 @@ def _check_store(C, page, keys, today):
                            ("Earned last 7 days", r"yesterday · <b>\$([\d,.]+)</b> last 7 days · <b>\$", both(week)), ("Earned this month", r"last 7 days · <b>\$([\d,.]+)</b> in ", both(month)),
                            ("Earned from ads this month", r"\(ads \$([\d,.]+) \+ App Store", sum(ads.get(d, 0) for d in month)), ("Earned from App Store this month", r"App Store \$([\d,.]+)\)", sum(iap.get(d, 0) for d in month))):
         C.same(name, _num(pat, page), round(val, 2), 0.10)
+    # Guy, Dec 2: "Ads by type" and "Reward videos by type" income = AdMob (every network), all versions, all players; was the game's own late values ($0.01 vs AdMob)
+    af = _admob_all_sources(keys, today - dt.timedelta(days=40), today, by_format=True)
+    for per, ds in (("today", [td]), ("yest", [y]), ("d7", week)):
+        sec = re.search(r"id='gst-all-" + per + r"-all'.*?(?=<div class='gst' id=|$)", page, re.S)
+        if not sec:
+            C.true(f"Game stats {per}: all-players section found", False); continue
+        sec = sec.group(0)
+        rw = sum((af.get(d) or {}).get("rewarded", [0])[0] for d in ds); al = sum(sum(v[0] for v in (af.get(d) or {}).values()) for d in ds)
+        m1 = re.search(r"<template class='rwt'><table.*?class='rwtot'>(?:<td[^>]*>.*?</td>){4}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
+        m2 = re.search(r"data-t='Ads by type'><table.*?class='rwtot'>(?:<td[^>]*>.*?</td>){3}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
+        for nm, m, val in ((f"Reward videos by type income ({per})", m1, rw), (f"Ads by type income ({per})", m2, al)):
+            if m:
+                C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), 0.03)
+            else:
+                C.true(nm + ": total row found", False)
     # Earned pop-up (since launch): dollars only (Guy, Nov 9: it showed $390.99 because video and sale counts were added as dollars)
     m = re.search(r"const EM = (\{.*?\});", page)
     if m:
@@ -160,22 +175,26 @@ def _check_store(C, page, keys, today):
 
 
 
-def _admob_all_sources(keys, start, end):
-    """{date: usd} summed over every ad source (AdMob Network, Unity, ...), straight from AdMob's mediation report."""
+def _admob_all_sources(keys, start, end, by_format=False):
+    """{date: usd} summed over every ad source (AdMob Network, Unity, ...), straight from AdMob's mediation report; by_format: {date: {format: [usd, impressions]}}."""
     from google.oauth2.credentials import Credentials as _C
     from google.auth.transport.requests import AuthorizedSession as _S
     s = _S(_C.from_authorized_user_file(os.path.join(keys, "admob-token.json")))
     A = "https://admob.googleapis.com/v1/"
     acct = s.get(A + "accounts", timeout=60).json()["account"][0]["name"]
     dr = {"startDate": {"year": start.year, "month": start.month, "day": start.day}, "endDate": {"year": end.year, "month": end.month, "day": end.day}}
-    r = s.post(A + acct + "/mediationReport:generate", json={"reportSpec": {"dateRange": dr, "dimensions": ["DATE", "AD_SOURCE"], "metrics": ["ESTIMATED_EARNINGS"], "localizationSettings": {"currencyCode": "USD"}}}, timeout=120)
+    r = s.post(A + acct + "/mediationReport:generate", json={"reportSpec": {"dateRange": dr, "dimensions": ["DATE", "AD_SOURCE"] + (["FORMAT"] if by_format else []), "metrics": ["ESTIMATED_EARNINGS", "IMPRESSIONS"], "localizationSettings": {"currencyCode": "USD"}}}, timeout=120)
     r.raise_for_status()
     out = {}
     for it in r.json():
         row = it.get("row")
         if row:
             d = row["dimensionValues"]["DATE"]["value"]; d = f"{d[:4]}-{d[4:6]}-{d[6:]}"
-            out[d] = out.get(d, 0) + int(row["metricValues"]["ESTIMATED_EARNINGS"].get("microsValue", 0)) / 1e6
+            v = int(row["metricValues"]["ESTIMATED_EARNINGS"].get("microsValue", 0)) / 1e6
+            if by_format:
+                x = out.setdefault(d, {}).setdefault(row["dimensionValues"]["FORMAT"]["value"].lower(), [0.0, 0]); x[0] += v; x[1] += int(row["metricValues"].get("IMPRESSIONS", {}).get("integerValue", 0))
+            else:
+                out[d] = out.get(d, 0) + v
     return out
 
 def _check_game(C, page, keys, today, G, on_sale):
@@ -450,8 +469,12 @@ def _check_game(C, page, keys, today, G, on_sale):
     _rwt = {}
     for (e_, pl_), (n_,) in run(d7, ["eventName", "customEvent:placement"], ["eventCount"], AND(wk, among("eventName", ["rewarded_watched", "rewarded_offer_shown", "rewarded_unavailable"]))):
         _rwt.setdefault(pl_, [0, 0, 0.0, 0])[0 if e_ == "rewarded_watched" else 1 if e_ == "rewarded_offer_shown" else 3] += int(n_)
-    for (pl_,), (v_,) in run(d7, ["customEvent:placement"], ["eventValue"], AND(wk, has("eventName", "ad_revenue"), has("customEvent:kind", "rewarded"))):
-        _rwt.setdefault(pl_, [0, 0, 0.0, 0])[2] += float(v_)
+    for (pl_,), (v_,) in run(d7, ["customEvent:placement"], ["eventCount"], AND(wk, has("eventName", "ad_revenue"), has("customEvent:kind", "rewarded"))):   # Dec 2: videos shown per type; dollars from AdMob
+        _rwt.setdefault(pl_, [0, 0, 0, 0])[2] += int(v_)
+    _af = _admob_all_sources(keys, d7[0], d7[1], by_format=True)   # Guy, Dec 2: income = AdMob (every network), own pull
+    _afd = [(d7[0] + dt.timedelta(days=i)).isoformat() for i in range((d7[1] - d7[0]).days + 1)]
+    _afs = {f: [sum((_af.get(d) or {}).get(f, [0, 0])[0] for d in _afd), sum((_af.get(d) or {}).get(f, [0, 0])[1] for d in _afd)] for f in {f for d in _afd for f in (_af.get(d) or {})}}
+    _rwi = (_afs.get("rewarded") or [0.0, 0]); _ppa = _rwi[0] / _rwi[1] if _rwi[1] else None; _sh = sum(v[2] for v in _rwt.values())
     mw, mo = sum(v[0] for v in _rwt.values()), sum(v[1] for v in _rwt.values())
     C.same("Reward videos watched (all types)", n1(tile("Reward videos watched")[0], r"([\d,]+)"), mw, wobble(mw))
     C.same("Reward video offers (all types)", n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers"), mo, wobble(mo))
@@ -463,17 +486,20 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.true("Reward videos card has its pop-up table", bool(_tp), "no template after the card")
     if _tp:
         _nm = lambda t: "Unknown" if t in ("", "(not set)") else t.replace("_", " ").capitalize()
-        _rows = {html.unescape(a): (int(b.replace(",", "")), int(c.replace(",", "")), d) for a, b, c, d in re.findall(r"<tr><td class='cmnm'>(.*?)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td></tr>", _tp.group(1))}
+        _rows = {html.unescape(a): (int(b.replace(",", "")), int(c.replace(",", "")), d) for a, b, c, d in re.findall(r"<tr><td class='cmnm'>([^<]*)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td></tr>", _tp.group(1))}
         _tot = re.search(r"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td>", _tp.group(1))
         C.true("Reward pop-up: total = the card", bool(_tot) and (int(_tot[1].replace(",", "")), int(_tot[2].replace(",", ""))) == (n1(tile("Reward videos watched")[0], r"([\d,]+)"), n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers")), _tot.group(0)[-80:] if _tot else "no total row")
         C.true("Reward pop-up: rows add up to the total", bool(_tot) and sum(r[0] for r in _rows.values()) == int(_tot[1].replace(",", "")) and sum(r[1] for r in _rows.values()) == int(_tot[2].replace(",", "")), f"{len(_rows)} rows")
         _cents = lambda x: 0.0 if x.startswith(("<", "&lt;")) else float(x.replace("$", "").replace(",", ""))
-        C.true("Reward pop-up: income rows add up to the total (to the cent)", bool(_tot) and abs(sum(_cents(r[2]) for r in _rows.values()) - _cents(_tot[3])) <= 0.01 * max(1, len(_rows)), f"total {_tot[3] if _tot else '-'}")
+        _ns = re.search(r"<td class='cmnm'>Not sent by the game yet</td>(?:<td class='cmnn'>—</td>){3}<td class='cmnn'>(.*?)</td>", _tp.group(1))
+        C.true("Reward pop-up: income rows add up to the total (to the cent)", bool(_tot) and abs(sum(_cents(r[2]) for r in _rows.values()) + (_cents(_ns[1]) if _ns else 0) - _cents(_tot[3])) <= 0.01 * max(1, len(_rows) + 1), f"total {_tot[3] if _tot else '-'}")
+        C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), 0.03)
         for t_, v_ in _rwt.items():
             r_ = _rows.get(_nm(t_))
             C.same(f"Reward pop-up {_nm(t_)}: watched", r_[0] if r_ else 0, v_[0], wobble(v_[0]))
             C.same(f"Reward pop-up {_nm(t_)}: offers", r_[1] if r_ else 0, v_[1], wobble(v_[1]))
-            C.same(f"Reward pop-up {_nm(t_)}: income (cents)", round(_cents(r_[2]) * 100) if r_ else 0, round(v_[2] * 100), max(1, round(v_[2] * 100 * 0.05)))
+            _x = (min(_rwi[0] * v_[2] / _sh, _ppa * v_[2]) if _ppa is not None else _rwi[0] * v_[2] / _sh) if _sh else 0
+            C.same(f"Reward pop-up {_nm(t_)}: income (cents)", round(_cents(r_[2]) * 100) if r_ else 0, round(_x * 100), max(2, round(_x * 100 * 0.1)))
     C.same("Active players, last 7 days (1.3.1+, test days left out)", n1(tile("Active players")[0], r"([\d,]+)"), players, 2)
     try:   # Guy, Nov 21: All versions Day-7 tile, own pull (first days 8-14 days ago, back on day 7 or later)
         _b7 = _k7 = 0
@@ -551,9 +577,9 @@ def _check_game(C, page, keys, today, G, on_sale):
         # Ads by type: views = the card; income own pull (ad_revenue by kind)
         _r, _t = _pop("Ads by type")
         C.true("Ads pop-up: views add up to the card", bool(_t) and _i(_t[0]) == sum(kind.values()) or abs(_i(_t[0] if _t else 0) - sum(kind.values())) <= wobble(sum(kind.values())), f"{_t}")
-        for (k_,), (v_,) in run(d7, ["customEvent:kind"], ["eventValue"], AND(wk, has("eventName", "ad_revenue"))):
+        for k_, v_ in _afs.items():   # Guy, Dec 2: income per ad type = AdMob, every network
             nm_ = {"interstitial": "Between levels", "rewarded": "Reward videos"}.get(k_, k_.replace("_", " ").capitalize())
-            C.same(f"Ads pop-up {nm_}: income (cents)", round(_usd((_r or {}).get(nm_, ["0", "0", "0"])[2]) * 100), round(float(v_) * 100), max(1, round(float(v_) * 5)))
+            C.same(f"Ads pop-up {nm_}: income (cents) = AdMob", round(_usd((_r or {}).get(nm_, ["0", "0", "0"])[2]) * 100), round(v_[0] * 100), max(2, round(v_[0] * 5)))
         # Shares by type
         _r, _t = _pop("Shares by type")
         C.true("Shares pop-up: total = the card", (_t is None and n1(tile("Shares")[0], r"([\d,]+)") == 0) or (bool(_t) and _i(_t[0]) == n1(tile("Shares")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values())), f"{_t}")

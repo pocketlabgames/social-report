@@ -396,21 +396,15 @@ def fetch(keys_dir, today):
         # Guy, Nov 27: "change this card to all reward videos. clicking it shows a pop up with reward video by type, income earned"
         mv = add(q(["eventName", "customEvent:placement"], ["eventCount"], INN("eventName", ["rewarded_offer_shown", "rewarded_watched", "rewarded_unavailable"])), lambda d: d[1] + "|" + d[2])   # Guy, Nov 29: + missed videos (tapped, none could load or play)
         mvu = add(q([], ["totalUsers"], ev("rewarded_watched")))
-        def addf(rows):   # like add, money kept as dollars (ad_revenue value = what AdMob paid for that video, sent by 1.3.19+)
-            o = {}
-            for d, v in rows:
-                for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
-                    x = o.setdefault((d[-1], who), {}); x[d[1]] = x.get(d[1], 0) + float(v[0])
-            return o
-        mvd = addf(q(["customEvent:placement"], ["eventValue"], ev("ad_revenue"), {"filter": {"fieldName": "customEvent:kind", "stringFilter": {"value": "rewarded"}}}))
+        mvd = add(q(["customEvent:placement"], ["eventCount"], ev("ad_revenue"), {"filter": {"fieldName": "customEvent:kind", "stringFilter": {"value": "rewarded"}}}), lambda d: d[1])   # Guy, Dec 2: rewarded videos shown per type (counts); the dollars come from AdMob in the report
         sh, shu = add(q(["customEvent:kind"], ["eventCount"], ev("share_done")), lambda d: d[1]), add(q([], ["totalUsers"], ev("share_done")))
         # Guy, Nov 28: "make all the cards in that area clickable": breakdowns for the card pop-ups
         byv = add(q(["appVersion"], ["activeUsers"]), lambda d: d[1])   # players by version (a player on two versions counts in both)
         wlv = add(q(["customEvent:key", "customEvent:outcome"], ["eventCount"], ev("level_end")), lambda d: d[1] + "|" + d[2])   # level attempts by level and outcome
         adk = {}
-        for d, v in q(["customEvent:kind"], ["eventValue"], ev("ad_revenue")):   # AdMob income by ad type (1.3.19+)
+        for d, v in q(["customEvent:kind"], ["eventCount"], ev("ad_revenue")):   # ads shown by type (1.3.19+); Guy, Dec 2: dollars come from AdMob, the game's own values were late and partial ($0.07 vs $0.41)
             for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
-                x = adk.setdefault((d[-1], who), {}); x[d[1]] = x.get(d[1], 0) + float(v[0])
+                x = adk.setdefault((d[-1], who), {}); x[d[1]] = x.get(d[1], 0) + int(v[0])
         # furthest level of the middle player
         # Nov 27: the "new" side only counts players who played level 1 (L1), so a reinstall that came back on level 6 is not a new player on level 6
         lvl = {}
@@ -508,10 +502,10 @@ def fetch(keys_dir, today):
                 S[k + "|" + who] = {"players": g(players).get("n", 0) if who == "all" else NEWN[k], "other": NEWN[k] if who == "all" else players.get((k, "all"), {}).get("n", 0), "outcome": {x: n for x, n in g(outc).items() if x not in ("", "(not set)")},
                                     "kind": {**{x: n for x, n in g(kind).items() if x not in ("", "(not set)", "rewarded")}, "rewarded": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|"))}, "stir": g(sup).get("super_stir", 0), "solve": g(sup).get("super_solve", 0), "superu": g(supu).get("n", 0),
                                     "offers": sum(n for x, n in g(mv).items() if x.startswith("rewarded_offer_shown|")), "watched": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|")), "missed": sum(n for x, n in g(mv).items() if x.startswith("rewarded_unavailable|")), "watchu": g(mvu).get("n", 0),
-                                    "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), round(g(mvd).get(t, 0), 4), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
+                                    "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
                                     "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7),
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], roff[k]], "rfull": rfull[k],
-                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "adinc": {x: round(v, 4) for x, v in g(adk).items()}, "shkind": g(sh),
+                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "adcnt": dict(g(adk)), "shkind": g(sh),
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}

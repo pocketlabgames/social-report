@@ -42,7 +42,7 @@ def _admob(keys_dir, start, end):
     r = s.post(f"{ADMOB}{acct}/mediationReport:generate", json=body, timeout=120)   # Guy, Dec 2: networkReport is AdMob Network only and missed Unity (today $0.13 vs AdMob $0.40); mediation = every ad source, matches AdMob Home
     if not r.ok:
         raise RuntimeError(f"AdMob report {r.status_code}: {r.text[:200]}")
-    out, rwd = {}, {}
+    out, rwd, fmt = {}, {}, {}
     for item in r.json():
         row = item.get("row")
         if not row:
@@ -53,6 +53,9 @@ def _admob(keys_dir, start, end):
         rwd.setdefault(d, 0)
         if row["dimensionValues"].get("FORMAT", {}).get("value", "").upper() == "REWARDED":   # Guy, Nov 9: rewarded videos per day chart
             rwd[d] += int(row["metricValues"].get("IMPRESSIONS", {}).get("integerValue", 0))
+        f = fmt.setdefault(d, {}).setdefault(row["dimensionValues"].get("FORMAT", {}).get("value", "").lower() or "other", [0.0, 0])   # Guy, Dec 2: ad income pop-ups from AdMob, not the game's own (late, partial) ad_revenue events
+        f[0] = round(f[0] + int(v.get("microsValue", 0)) / 1e6, 6); f[1] += int(row["metricValues"].get("IMPRESSIONS", {}).get("integerValue", 0))
+    _admob.fmt = fmt
     return out, rwd
 
 
@@ -95,11 +98,11 @@ def _asc_day(c, key, day):
 
 def fetch(keys_dir, today):
     cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {"ads": {}, "iap": {}}
-    ads, iap, iapn, rwd, iapp = cache.get("ads", {}), cache.get("iap", {}), cache.get("iapn", {}), cache.get("rwd", {}), cache.get("iapp", {})
+    ads, iap, iapn, rwd, iapp, adf = cache.get("ads", {}), cache.get("iap", {}), cache.get("iapn", {}), cache.get("rwd", {}), cache.get("iapp", {}), cache.get("adf", {})
     # ads: refetch every day since launch (one API call). AdMob revises earlier days (Nov 3: $0.47 -> $0.12), so a 3-day window went stale (Nov 8)
     start = LAUNCH
     try:
-        a, w = _admob(keys_dir, start, today); ads.update(a); rwd.update(w)
+        a, w = _admob(keys_dir, start, today); ads.update(a); rwd.update(w); adf.update(_admob.fmt)
     except Exception as e:
         if not ads:
             raise
@@ -115,6 +118,6 @@ def fetch(keys_dir, today):
             if v is not None or age > 1:
                 iap[d], iapn[d], iapp[d] = v if v is not None else (0.0, 0, {})
         day += dt.timedelta(days=1)
-    json.dump({"ads": ads, "iap": iap, "iapn": iapn, "rwd": rwd, "iapp": iapp}, open(CACHE, "w"), indent=0, sort_keys=True)
+    json.dump({"ads": ads, "iap": iap, "iapn": iapn, "rwd": rwd, "iapp": iapp, "adf": adf}, open(CACHE, "w"), indent=0, sort_keys=True)
     days = sorted(set(ads) | set(iap))
-    return {"Money Lite": (pd.DataFrame({"date": days, "ads": [ads.get(d) for d in days], "iap": [iap.get(d) for d in days], "iapn": [iapn.get(d) for d in days], "rwd": [rwd.get(d) for d in days], "iapp": [json.dumps(iapp.get(d) or {}) for d in days]}), ["date"])}
+    return {"Money Lite": (pd.DataFrame({"date": days, "ads": [ads.get(d) for d in days], "iap": [iap.get(d) for d in days], "iapn": [iapn.get(d) for d in days], "rwd": [rwd.get(d) for d in days], "iapp": [json.dumps(iapp.get(d) or {}) for d in days], "adf": [json.dumps(adf.get(d) or {}) for d in days]}), ["date"])}
