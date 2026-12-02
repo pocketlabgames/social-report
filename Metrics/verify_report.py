@@ -520,7 +520,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Day-1 by version chart on the page", _dv >= 0, "missing")
         for _lb in [x["label"] for x in (G.get("vx") or {}).values()] + list(G.get("vxwait") or []) + list(G.get("vxnext") or []):   # Guy, Nov 24: "make a new section for 1.4.0" (also before it is live)
             C.true(f"Day-1 chart section {_lb}", page.count(f"<div class='dvh'>{html.escape(_lb)}</div>") == 1, "missing or twice")
-        C.true("Google Analytics questions per refresh under 1,000", 0 < (G.get("calls") or 0) < 1000, f"{G.get('calls')} questions (785 on Nov 24; was 1,085): the refresh is slowing down again")   # Guy, Nov 24: refresh took almost 10 min
+        C.true("Google Analytics questions per refresh under 1,050", 0 < (G.get("calls") or 0) < 1050, f"{G.get('calls')} questions (785 on Nov 24; was 1,085): the refresh is slowing down again")   # Guy, Nov 24: refresh took almost 10 min; Dec 2: limit 1,050 (reward videos by version chart adds questions)
         C.true("Live version is in one version group", G.get("live") not in (G.get("versions") or []) or any(G.get("live") in (x or {}).get("vers", []) for x in [G.get("pre"), G.get("vf")] + list((G.get("vx") or {}).values())), f"live {G.get('live')} is in no group")
         for BB in [G.get("pre"), G.get("vf")] + list((G.get("vx") or {}).values()):
             if not BB or not BB.get("d1"):
@@ -725,7 +725,16 @@ def _check_search_chart(C, page):
     end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)
     b = imp.get((end - dt.timedelta(days=7)).isoformat(), 0)
     C.same("Search projected Sunday (middle)", X["mid"][-1], round(b * (1 + f(True)) / 2), 0)
-    C.same("Search projected Sunday (high)", X["hi"][-1], round(b * f(True)), 0)
+    def wf(k):   # Dec 2: range = each of the last 3 weeks' Sunday change (clamped 1/3-3x), around the middle
+        a1, a0 = w(7 * k, True), w(7 * (k + 1), True)
+        ok = all((D(last) - dt.timedelta(days=i)).isoformat() in imp for i in range(7 * (k + 2)))
+        return max(1 / 3, min(a1 / a0, 3.0)) if ok and a0 else None
+    fs = [x for x in (wf(k) for k in range(3)) if x is not None] or [1.0]
+    m = b * (1 + f(True)) / 2
+    C.same("Search projected Sunday (high)", X["hi"][-1], round(max(m, b * max(fs))), 0)
+    C.same("Search projected Sunday (low)", X["lo"][-1], round(min(m, b * min(fs))), 0)
+    if b and X["hi"][-1] == X["lo"][-1] and len(set(fs)) > 1:
+        C.fails.append("Search projected Sunday: range has no width")
 
 def _check_views(C, page, snap, prev, stale, errors, plats):
     C.true("Every source pulled", not errors, "; ".join(errors)[:300])

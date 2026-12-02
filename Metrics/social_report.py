@@ -848,38 +848,38 @@ def posts_section(posts, phist, now):
         for k in ("watch", "likes", "comments"):
             if m[k] is not None and base[k]: r.append(min(m[k] / base[k], 5))
         return sum(r) / len(r) - 1
+    # Guy, Dec 2: one sortable table instead of a card per video (about 300 small tables); click a column name to sort
+    def cell(v, txt=None, cls=""):
+        return f"<td{(' class=' + chr(39) + cls + chr(39)) if cls else ''} data-v='{'' if v is None else v}'>{num(v) if txt is None else txt}</td>"
+    trs = []
     for g in groups:
         old = g["created"] < cutoff
         hidden += old
-        tv = sum(x["views"] for x in g["posts"])
+        tv = tot(g)
         gains = [x["views"] - bviews[x["id"]] for x in g["posts"] if x["id"] in bviews]
         tg = sum(gains) if gains else None
-        ln = next((x["length_s"] for x in g["posts"] if x["length_s"]), None)
-        top = max(g["posts"], key=lambda x: x["views"])
-        rows = ""
-        for x in g["posts"]:
-            gx = x["views"] - bviews[x["id"]] if x["id"] in bviews else None
-            lpk = round(x["likes"] / x["views"] * 1000, 1) if x["likes"] is not None and x["views"] else None
-            if x["likes"] is not None and x["views"] <= 1000:   # Guy, Oct 27 + Oct 28: the actual like count until the site passes 1,000 views, then likes per 1,000 views (restored Oct 28; lost in the 99e496d push)
-                lcell = f"<span style='color:#888'>{num(x['likes'])} like{'' if x['likes'] == 1 else 's'}</span>"
-            else:
-                lcell = num(lpk, 1)
-            link = f"<a class='tp' href='{e(x['url'])}' target='_blank' rel='noopener'>{NAME[x['site']]}</a>" if x["url"] else NAME[x["site"]]
-            rows += (f"<tr class='{'lead' if x is top and len(g['posts']) > 1 else ''}'><th class='rl'><span class='dot' style='background:{COLOR[x['site']]}'></span>{link}</th>"
-                     f"<td><b>{num(x['views'])}</b></td><td>{sg(gx)}</td><td>{lcell}</td>"
-                     f"<td class='aw'>{num(x['avg_watch_s'], 1) + ' s' if x['avg_watch_s'] is not None else '—'}</td><td>{num(x['watch_pct']) + '%' if x['watch_pct'] is not None else '—'}</td></tr>")
-        missing = [NAME[p] for p in PLAT if not any(x["site"] == p for x in g["posts"])]
         pc, pt = perf(g)
-        xh = age_h(g)   # Guy, Oct 27: one number = views vs a typical video at the same age (same measure as the dot)
+        xh = age_h(g)
         xv = (tot(g) / (M * (1 - math.exp(-xh / 18)))) if (M and xh >= 6) else None
-        dhtml = "" if xv is None else f"<span class='pdist' title='Views compared with a typical video of yours at the same age (1.0× = typical)'>{xv:.1f}×</span>"
-        cards.append(f"<div class='vc{' old' if old else ''}'><div class='vch'><div class='vcn'><b>{num(tv)}</b> <small>views{(' (' + sg(tg) + ')') if tg is not None else ''}</small></div>"
-                     f"<span class='pcol'><span class='pdot' style='background:{pc}' title='{pt}'></span>{dhtml}</span></div><div class='vct'>{e(g['name'][:90])}</div>"
-                     f"<div class='vcm'>{(e(g['ad']) + ' · ') if g.get('ad') else ''}{when(g['created'])}{(' · ' + num(ln) + ' s') if ln else ''}{(' · not on ' + ', '.join(missing)) if missing and len(missing) < 4 else ''}</div>"
-                     f"<table class='vt'><thead><tr><th class='rl'>Site</th><th>Views</th><th>{gain_label}</th><th>Likes / 1K</th><th class='aw'>Avg watch</th><th>Watched</th></tr></thead><tbody>{rows}</tbody></table></div>")
+        m = gm(g)
+        site = ""
+        for p in PLAT:
+            x = max((y for y in g["posts"] if y["site"] == p), key=lambda y: y["views"], default=None)
+            if x is None:
+                site += cell(None, "—")
+            else:
+                t = f"<a class='tp' href='{e(x['url'])}' target='_blank' rel='noopener'>{num(x['views'])}</a>" if x["url"] else num(x["views"])
+                site += cell(x["views"], t)
+        name = f"<div class='vct'>{e(g['name'][:90])}</div><small>{(e(g['ad']) + ' · ') if g.get('ad') else ''}{when(g['created'])}</small>"
+        trs.append(f"<tr class='{'old' if old else ''}'><th class='rl vtn' data-v='{e(g['created'])}'><span class='pdot' style='background:{pc}' title='{e(pt)}'></span>{name}</th>"
+                   + cell(tv, f"<b>{num(tv)}</b>") + cell(tg, sg(tg)) + cell(None if xv is None else round(xv, 2), "—" if xv is None else f"{xv:.1f}×")
+                   + site + cell(None if m["watch"] is None else round(m["watch"], 1), "—" if m["watch"] is None else f"{m['watch']:.1f} s")
+                   + cell(None if m["likes"] is None else round(m["likes"], 1), num(m["likes"], 1)) + "</tr>")
+    head = ("<tr><th class='rl' data-s='t'>Video</th><th data-s='n'>Views</th><th data-s='n'>" + gain_label + "</th><th data-s='n' title='Views compared with a typical video of yours at the same age (1.0× = typical)'>vs typical</th>"
+            + "".join(f"<th data-s='n'>{NAME[p]}</th>" for p in PLAT) + "<th data-s='n'>Avg watch</th><th data-s='n'>Likes / 1K</th></tr>")
     more = f"<button id='more' class='b gray' type='button'>Show {hidden} older video(s)</button>" if hidden else ""
-    return (f"<h2 class='sh' id='sec-videos'>Videos</h2><p class='sub'>Dot = views vs a typical video at the same age: <span style='color:#1E9E55'>●</span> 1.5× or more, <span style='color:#F5B400'>●</span> 0.5–1.5×, <span style='color:#E5484D'>●</span> under 0.5×, <span style='color:#B8B8B8'>●</span> first 6 hours.</p>"
-            f"<div class='vgrid'>{''.join(cards)}</div>{more}")
+    return (f"<h2 class='sh' id='sec-videos'>Videos</h2><p class='sub'>Dot = views vs a typical video at the same age: <span style='color:#1E9E55'>●</span> 1.5× or more, <span style='color:#F5B400'>●</span> 0.5–1.5×, <span style='color:#E5484D'>●</span> under 0.5×, <span style='color:#B8B8B8'>●</span> first 6 hours. Click a column name to sort.</p>"
+            f"<div class='vtw'><table class='vtab' id='vtab'><thead>{head}</thead><tbody>{''.join(trs)}</tbody></table></div>{more}")
 
 
 def level_at(hist, snap, when, now):
@@ -1220,9 +1220,18 @@ def search_section():
     end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)   # through the next Sunday
     proj = []
     x = D(last) + dt.timedelta(days=1)
+    # Guy, Dec 2: the range read "1,972-1,972" (low and high were both "no growth" whenever views had not grown). Range = the
+    # week-over-week change of each of the last 3 weeks (shrinking included), around the same middle line as before.
+    def wf(k, sun):
+        a1 = [day(last, -i - 7 * k) for i in range(7)]; a0 = [day(last, -i - 7 * (k + 1)) for i in range(7)]
+        if not all(d in imp for d in a0 + a1) or not g(a0, sun):
+            return None
+        return max(1 / 3, min(g(a1, sun) / g(a0, sun), 3.0))
+    spread = {sun: [f for f in (wf(k, sun) for k in range(3)) if f is not None] or [1.0] for sun in (False, True)}
     while x <= end:
-        b = imp.get((x - dt.timedelta(days=7)).isoformat(), 0); f = gs if x.weekday() == 6 else gw
-        proj.append((x.isoformat(), round(b), round(b * (1 + f) / 2), round(b * f)))
+        b = imp.get((x - dt.timedelta(days=7)).isoformat(), 0); f = gs if x.weekday() == 6 else gw; fs = spread[x.weekday() == 6]
+        m = b * (1 + f) / 2
+        proj.append((x.isoformat(), round(min(m, b * min(fs))), round(m), round(max(m, b * max(fs)))))
         x += dt.timedelta(days=1)
     days = sorted(imp)[-60:] + [p[0] for p in proj]
     n0 = len(days) - len(proj)
@@ -1604,6 +1613,19 @@ def game_section():
     show_cmp = cn >= CMIN and co > 0
     md = lambda d: dt.date.fromisoformat(d).strftime("%-m/%-d")   # Guy, Nov 16: 11/16 (weekday added under it in the chart)
     wk = lambda d: (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
+    def _rwv():   # Guy, Dec 2: reward videos by version: the 4 newest versions with offers on their own, the rest as "Older"
+        R = G.get("rwv") or {}
+        vs = sorted({v for d in days for v in (R.get(d) or {})}, key=lambda v: tuple(int(x) if x.isdigit() else 0 for x in v.split(".")))
+        top = vs[-4:][::-1]   # 4 newest: 1.5.3 vs 1.5.4+ was the gap Guy asked about
+        grp = lambda v: v if v in top else "Older"
+        names = top + (["Older"] if any(v not in top for v in vs) else [])
+        out = {k: {"w": [], "o": []} for k in names}
+        for d in days:
+            for k in names:
+                w = sum(n[0] for v, n in (R.get(d) or {}).items() if grp(v) == k); o = sum(n[1] for v, n in (R.get(d) or {}).items() if grp(v) == k)
+                out[k]["w"].append(w); out[k]["o"].append(o)
+        return {"names": names, "g": out}
+    RWV = _rwv()
     LV = G.get("lv") or {}   # Guy, Nov 8: win rate per level (1.3.4+ lv_start_N / lv_win_N)
     lvn = sorted(int(k) for k, v in LV.items() if v.get("start"))
     mklv = lambda L: (lambda ks: {"lvn": ks, "lvs": [L[str(k)].get("start", 0) for k in ks], "lvw": [min(L[str(k)].get("win", 0), L[str(k)].get("start", 0)) for k in ks], "lvt": [L[str(k)].get("starts", 0) for k in ks]})(sorted(int(k) for k, v in L.items() if v.get("start")))
@@ -1617,6 +1639,7 @@ def game_section():
     data = {"steps": steps, "reach": reach, "playing": playing, "mp": mp, "vfun": vfun, "pfun": pfun, "xfun": xfun, "cver": CM.get("version", ""), "cbase": CM.get("base", ""), "cn": cn, "co": co, "cnew": [round(cnew.get(str(s), 0) / cn * 100) for s in steps] if show_cmp else [], "cold": [round(cold.get(str(s), 0) / co * 100) for s in steps] if show_cmp else [], "labels": [md(d) for d in days], "full": [dt.date.fromisoformat(d).strftime("%a. %-m/%-d") for d in days],
             "players": [A.get("daily", {}).get(d, 0) for d in days], "newer": [D[d].get("players", 0) for d in days], **{k: [D[d].get(k, 0) for d in days] for k in ("level_end", "level_up", "ad_shown", "super_stir", "super_solve")}, "purchase_ok": [(MONEY.get(d) or {}).get("n") or 0 for d in days], **LVD,
             # Guy, Nov 9: rewarded videos per day (AdMob, all players) replaces "Did 1.3.4 help?"; dashed = same weekday one week earlier
+            "rwv": RWV,
             "rwd": [(MONEY.get(d) or {}).get("rwd") for d in days], "rwp": [(MONEY.get(wk(d)) or {}).get("rwd") for d in days], "pfull": [dt.date.fromisoformat(wk(d)).strftime("%a. %-m/%-d") for d in days]}
     funnel = ("<div class='chart' style='height:260px'><canvas id='gfun' role='img' aria-label='How far players get: players who reached each level, split into still playing and quit, with players lost between levels in red'></canvas></div>" if steps else
               f"<p class='sub gempty'>No furthest-level data yet. Bars show once players on released versions send it (Google Analytics needs up to a day).</p>")
@@ -1631,6 +1654,8 @@ def game_section():
         compare = ""
     rewarded = ("<h3 class='sh3'>Rewarded videos per day</h3>"
                 "<div class='chart' style='height:240px'><canvas id='grw' role='img' aria-label='Rewarded videos watched per day, with the same day one week earlier'></canvas></div>") if any(v is not None for v in data["rwd"]) else ""
+    rewarded += ("<h3 class='sh3'>Reward videos by version</h3>"
+                 "<div class='chart' style='height:240px'><canvas id='grwv' role='img' aria-label='Reward videos finished per day by app version, with videos offered'></canvas></div>") if RWV["names"] else ""
     js = """<script>window.GAMECHART = () => { const X = __DATA__; if (!window.Chart) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), pl = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
  const tip = f => ({chart: ch, tooltip: t}) => { let el = ch.canvas.parentNode.querySelector('.ctt');
@@ -1673,6 +1698,16 @@ def game_section():
    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: true, labels: {color: muted, boxWidth: 18, boxHeight: 2}}, tooltip: {enabled: false, external: tip(f)}},
     scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: innerWidth < 500 ? 9 : 11}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}, title: {display: true, text: 'Day', color: muted}},
      y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Rewarded videos', color: muted}}}}}); }
+ const gv = document.getElementById('grwv');   // Guy, Dec 2: reward videos by version (finished bars, offered line)
+ if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = ['#12A4A4', '#E8833A', '#6C7BD9', '#D45D9B', '#b4b2a9'];
+  const off = X.labels.map((_, i) => R.names.reduce((a, k) => a + R.g[k].o[i], 0));
+  const f = i => `<div class="ctt-h">${X.full[i]}</div>` + R.names.map(k => `<div class="ctt-r">${k}: ${n(R.g[k].w[i])} finished of ${n(R.g[k].o[i])} offered</div>`).join('');
+  new Chart(gv, {data: {labels: X.labels, datasets: [...R.names.map((k, j) => ({type: 'bar', label: k, data: R.g[k].w, backgroundColor: C[j], stack: 'w', yAxisID: 'y'})),
+   {type: 'line', label: 'Offered (right)', data: off, borderColor: muted, backgroundColor: muted, borderDash: [4, 3], borderWidth: 1.5, pointRadius: 0, tension: 0.2, yAxisID: 'y2'}]},
+   options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: true, labels: {color: muted, boxWidth: 12}}, tooltip: {enabled: false, external: tip(f)}},
+    scales: {x: {stacked: true, grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: innerWidth < 500 ? 9 : 11}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},
+     y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Finished', color: muted}},
+     y2: {position: 'right', beginAtZero: true, grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Offered', color: muted}}}}}); }
  const gc = document.getElementById('gcmp');   // Guy, Nov 16: "Did 1.3.11 help?" is back: new players on the new version vs before it
  if (gc && !Chart.getChart(gc) && X.cnew.length) { const f = i => `<div class="ctt-h">Reached level ${lbl(X.steps[i])}</div><div class="ctt-r">${X.cver}+: ${X.cnew[i]}% of ${n(X.cn)}</div><div class="ctt-r">${X.cbase ? X.cbase + '+' : 'Before'}: ${X.cold[i]}% of ${n(X.co)}</div>`;
   const line = (label, data, color, dash) => ({label, data, borderColor: color, backgroundColor: color, borderDash: dash, borderWidth: 2, pointRadius: 3, tension: 0.2});
@@ -2059,7 +2094,31 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         earn_series = [day_total((td - dt.timedelta(days=len(labels) - 1 - i)).isoformat()) for i in range(len(labels))]
         earn_partial = [i for i in range(len(labels)) if earn_series[i] is not None and (money_daily.get((td - dt.timedelta(days=len(labels) - 1 - i)).isoformat()) or {}).get("iap") is None]
     spend_series = [GADS.get((dt.date.today() - dt.timedelta(days=len(labels) - 1 - i)).isoformat()) for i in range(len(labels))] if GADS else None
-    data = json.dumps({"labels": labels, "series": {NAME[p]: series[p] for p in PLAT}, "ysame": YSAME, "installs": inst_series, "earned": earn_series, "earnPart": earn_partial, "spend": spend_series,
+    def _newold():   # Guy, Dec 2: "show total views but delineate new vs old reels": new = reels first seen today or yesterday
+        try:
+            H = json.load(open(POSTS_HIST)) if os.path.exists(POSTS_HIST) else []
+        except Exception:
+            return None
+        H = H + ([{"checked_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "posts": {r["id"]: r["views"] for r in POSTS}}] if POSTS else [])
+        last, first = {}, {}
+        for h in H:
+            d = h["checked_at"][:10]; last[d] = h["posts"]
+            for k, v in h["posts"].items():
+                if v and k not in first:
+                    first[k] = d
+        td = dt.date.today(); out = []
+        for i in range(len(labels)):
+            d = td - dt.timedelta(days=len(labels) - 1 - i); ds = d.isoformat(); y0 = (d - dt.timedelta(days=1)).isoformat()
+            prevd = max((x for x in last if x < ds), default=None)
+            if ds not in last or prevd is None:
+                out.append(None); continue
+            pv = last[prevd]
+            out.append(max(0, sum(v - pv.get(k, 0) for k, v in last[ds].items() if first.get(k, "") >= y0)))
+        tot = [None if any(series[p][i] is None for p in PLAT) else sum(max(0, series[p][i]) for p in PLAT) for i in range(len(labels))]
+        new = [None if t is None or n is None else min(n, t) for n, t in zip(out, tot)]
+        return {"New reels (posted today or yesterday)": new, "Older reels": [None if t is None or n is None else t - n for n, t in zip(new, tot)]}
+    NEWOLD = _newold()
+    data = json.dumps({"labels": labels, "series": {NAME[p]: series[p] for p in PLAT}, "ysame": YSAME, "newold": NEWOLD, "installs": inst_series, "earned": earn_series, "earnPart": earn_partial, "spend": spend_series,
                        "est": [i for i in range(len(labels)) if (est or {}).get((dt.date.today() - dt.timedelta(days=len(labels) - 1 - i)).isoformat()) is not None] if installs else []})
     if dry:
         return {"stamp": stamp, "table": {"cols": cols, "rows": trows}, "legend": legend,
@@ -2172,7 +2231,7 @@ th{{font-weight:500;color:var(--ink2)}} th.rl{{text-align:left}} thead th{{borde
 .dayp{{grid-column:1/-1;font-size:13px;color:var(--ink2)}} a.tp{{color:inherit;text-decoration:underline;text-decoration-color:#2A78D6;text-underline-offset:3px}}
 h2.sh{{font-size:18px;font-weight:500;margin:36px 0 10px}} .dot{{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}}
 .old{{display:none}} .showold .old{{display:revert}} .vgrid{{display:grid;grid-template-columns:1fr 1fr;gap:12px}} @media (max-width:900px){{.vgrid{{grid-template-columns:1fr}}}}
-.vc{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}} .vch{{display:flex;justify-content:space-between;gap:10px;align-items:baseline}}
+.vtw{{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}} .vtab{{border-collapse:collapse;width:100%;font-size:13px}} .vtab th,.vtab td{{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}} .vtab thead th{{position:sticky;top:0;background:var(--card);cursor:pointer;font-weight:600;color:var(--ink2);user-select:none}} .vtab thead th.asc:after{{content:' ▲';font-size:9px}} .vtab thead th.desc:after{{content:' ▼';font-size:9px}} .vtab .vtn{{text-align:left;white-space:normal;min-width:220px;font-weight:400}} .vtab .vtn .vct{{font-weight:600}} .vtab .vtn small{{color:var(--muted)}} .vtab .pdot{{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}} @media (max-width:700px){{.vtab{{font-size:12px}} .vtab .vtn{{min-width:170px}}}} .vc{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}} .vch{{display:flex;justify-content:space-between;gap:10px;align-items:baseline}}
 .rtt{{min-width:260px}} .rtt-bar{{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:2px 0 10px;gap:2px}} .rtt-bar i{{display:block;height:100%}} .rtt .ctt-r{{display:grid;column-gap:10px;align-items:center}} .rtt .ctt-r.rb{{grid-template-columns:13px minmax(84px,1fr) 100px 52px}} .rtt .ctt-r.rs{{grid-template-columns:13px minmax(84px,1fr) 60px 42px}} .rtt .ctt-r b{{text-align:right}} .rtt-n{{white-space:nowrap}} .rtt-t{{font-size:13px;opacity:.75;margin:-3px 0 6px 22px;white-space:nowrap}} .rtt .ctt-r b{{font-weight:600;font-variant-numeric:tabular-nums}} .rtt .ctt-r small{{width:42px;text-align:right;opacity:.75;font-variant-numeric:tabular-nums}} .rtt-m{{width:100px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}} .rtt-m em{{display:block;height:100%;border-radius:4px}} .ctt{{position:absolute;pointer-events:none;z-index:5;opacity:0;transition:opacity .15s,left .12s ease-out,top .12s ease-out;background:rgba(18,18,20,.62);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);color:#fff;border-radius:12px;padding:12px 16px 13px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:16px;line-height:1.5;white-space:nowrap}} .ctt-h{{font-size:19px;font-weight:700;margin-bottom:6px}} .ctt-y{{font-size:14px;font-weight:700;opacity:.85;margin:-2px 0 8px}} .ctt-r{{display:flex;align-items:center;gap:9px}} .ctt-r i{{width:13px;height:13px;border-radius:3px;flex:none}} .stt{{display:grid;grid-template-columns:auto auto auto;column-gap:22px;row-gap:2px;align-items:center}} .stt span{{display:flex;align-items:center;gap:9px}} .stt span i{{width:13px;height:13px;border-radius:3px;flex:none}} .stt small{{font-size:14px;opacity:.7;text-align:right}} .stt b{{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}} .ctt-sep{{height:1px;background:rgba(255,255,255,.7);margin:10px 0}} @media (max-width:700px){{.ctt{{font-size:14px;padding:10px 12px}} .ctt-h{{font-size:16px}} .ctt-y{{font-size:12.5px}}}} .ns{{display:none}} @media (max-width:700px){{.nf{{display:none}} .ns{{display:inline}}}} .vct{{font-weight:600;line-height:1.3;margin-top:2px}} .pcol{{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}} .pdist{{font-size:13px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}} .pdot{{width:14px;height:14px;border-radius:50%;flex:none;align-self:center;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}} .vcn{{white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}} .vcn small{{font-size:12px;color:var(--muted);font-weight:400}}
 .vcm{{color:var(--muted);font-size:12px;margin:2px 0 8px}} table.vt{{width:100%;background:transparent}} table.vt th,table.vt td{{padding:5px 6px;font-size:13px;border-bottom:1px solid var(--line)}}
 table.vt thead th{{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}} table.vt tbody tr:last-child th,table.vt tbody tr:last-child td{{border-bottom:0}}
@@ -2222,8 +2281,8 @@ body.editing #g{{display:none}} body:not(.editing) .tw{{display:none}} #m{{displ
 <div class="bar"><button id="refresh" class="b red" aria-label="Refresh"><span class="nf">Refresh</span><span class="ns"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span></button><a class="b gray jump" href="#sec-sources"><span class="nf">App Store Sources</span><span class="ns">Sources</span></a><a class="b gray jump" href="#sec-game"><span class="nf">Game Stats</span><span class="ns">Game</span></a><a class="b gray jump" href="#sec-videos">Videos</a><a class="b gray jump" href="#sec-history">History</a><button id="edit" class="b blue">Edit Layout</button>
 <span id="tools" hidden><select id="addc"></select><select id="addr"></select><button id="cancel" class="b gray">Cancel</button><button id="reset" class="b gray">Reset Layout</button></span>
 <span id="msg" class="note"></span></div>
-{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day</h2>
-<div class="lgs" style="margin-top:0">{legend}</div>
+{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day<select id="vsplit" class="gsel" aria-label="Split views"><option value="site">By site</option><option value="no">New vs older reels</option></select></h2>
+<div class="lgs" id="vlg" style="margin-top:0">{legend}</div>
 <div class="chart"><canvas id="c" role="img" aria-label="Views gained per day per platform"></canvas></div>
 <div class="rng" id="rng" hidden><canvas class="rng-c"></canvas><div class="rng-w"><i></i><i></i></div></div><div class="rng-l" id="rngl" hidden><span></span><span></span></div>
 {stale_html}<div id="g"></div>{asc_tpl}<div class="wrap tw"><table id="t"></table></div><div id="m"></div>
@@ -2470,6 +2529,7 @@ document.addEventListener('click', e => {{ const j = e.target.closest('a.jump');
   const t = document.querySelector(j.getAttribute('href')); if (!t) return; e.preventDefault();
   const pin = document.querySelector('.day'), off = (pin ? pin.offsetHeight + 8 : 0) + 14;
   scrollTo({{top: t.getBoundingClientRect().top + scrollY - off, behavior: 'smooth'}}); }});
+const vtab = $('vtab'); if (vtab) vtab.querySelectorAll('thead th').forEach((th, ci) => th.onclick = () => {{ const tb = vtab.tBodies[0], dir = th.classList.contains('desc') ? 1 : -1; vtab.querySelectorAll('thead th').forEach(h => h.classList.remove('asc', 'desc')); th.classList.add(dir > 0 ? 'asc' : 'desc'); const key = r => {{ const c = r.children[ci], v = c.dataset.v; return th.dataset.s === 't' ? v : (v === '' ? null : +v); }}; [...tb.rows].sort((a, b) => {{ const x = key(a), y = key(b); if (x === null) return 1; if (y === null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; }}).forEach(r => tb.appendChild(r)); }});   // Guy, Dec 2: sortable Videos table
 const moreBtn = $('more'); if (moreBtn) moreBtn.onclick = () => {{ document.body.classList.toggle('showold'); moreBtn.textContent = document.body.classList.contains('showold') ? 'Hide older videos' : moreBtn.dataset.t; }}; if (moreBtn) moreBtn.dataset.t = moreBtn.textContent;
 if (SITE) $('edit').hidden = true;
 if (served && !SITE) fetch('/layout').then(r => r.json()).then(l => {{ if (!editing && JSON.stringify(l) !== JSON.stringify(SAVED)) {{ L = load(l); render(); renderPrev(); renderM(); renderG(); }} }}).catch(() => {{}});
@@ -2478,7 +2538,7 @@ if (served && !SITE) fetch('/layout').then(r => r.json()).then(l => {{ if (!edit
 <script>
 const D = {data};
 const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';
-const C = {{Instagram:['#E87BA4','circle',[6,4]], Facebook:['#2A78D6','rect',[]], YouTube:['#E34948','triangle',[]], TikTok:['#14B8C6','circle',[]]}};
+const C = {{Instagram:['#E87BA4','circle',[6,4]], Facebook:['#2A78D6','rect',[]], YouTube:['#E34948','triangle',[]], TikTok:['#14B8C6','circle',[]], 'New reels (posted today or yesterday)':['#12A4A4','rect',[]], 'Older reels':['#b4b2a9','rect',[]]}};
 const fmt = v => Math.round(v).toLocaleString(), sg = v => (v < 0 ? '−' : '+') + fmt(Math.abs(v));
 const prevVal = (d, i) => {{ for(let j = i - 1; j >= 0; j--) if(d[j] != null) return [d[j], j]; return [null, -1]; }};
 function mk(canvas, D) {{ if (!canvas) return;
@@ -2518,6 +2578,7 @@ const YDL = {{id:'ysame', afterDatasetsDraw(ch) {{   // Guy, Oct 29: medium pale
    x.fillRect(Math.round(el.x - w / 2 - 3 - bw), Math.round(y), bw, Math.max(1, Math.round(y0 - y))); x.restore(); }}}};
  const chart = new Chart(canvas, {{type:'bar', plugins:[YDL],
  data:{{labels:D.labels, datasets:Object.entries(D.series).map(([n, d]) => ({{label:n, data:d.map(v => v == null ? v : Math.max(0, v)), backgroundColor:C[n][0], borderRadius:3, maxBarThickness:34, stack:'v', barPercentage:0.95, order:2}}))
+   .concat(Object.entries(D.newold || {{}}).map(([n, d]) => ({{label:n, data:d, backgroundColor:C[n][0], borderRadius:3, maxBarThickness:34, stack:'v', barPercentage:0.95, order:2, hidden:true, no:1}})))
    .concat(D.spend ? [{{label:'Google Ads', data:D.spend, backgroundColor:'#C9A227', borderRadius:3, maxBarThickness:17, stack:'s', barPercentage:0.475, yAxisID:D.installs ? 'y2' : 'y4', order:3}}] : [])
    .concat(D.installs ? [{{type:'line', label:'Installs', data:D.installs, borderColor:'#7B4FD6', backgroundColor:c => EST.has(c.dataIndex + O.v) ? '#fff' : '#7B4FD6', pointBorderWidth:2, yAxisID:'y2', pointRadius:c => EST.has(c.dataIndex + O.v) ? 4 : 3, segment:{{borderDash:c => EST.has(c.p1DataIndex + O.v) ? [4,3] : undefined}}, borderWidth:2, tension:0.2, spanGaps:true, order:1}}] : [])
    .concat(D.earned ? [{{type:'line', label:'Earned', data:D.earned, borderColor:'#1E9E55', backgroundColor:c => EP.has(c.dataIndex + O.v) ? '#fff' : '#1E9E55', pointBorderWidth:2, yAxisID:'y3', pointRadius:c => EP.has(c.dataIndex + O.v) ? 4 : 3, pointStyle:'rectRot', borderWidth:2, segment:{{borderDash:c => EP.has(c.p1DataIndex + O.v) ? [4,3] : undefined}}, tension:0.2, spanGaps:true, order:0}}] : [])}},
@@ -2531,6 +2592,14 @@ const YDL = {{id:'ysame', afterDatasetsDraw(ch) {{   // Guy, Oct 29: medium pale
    ...(D.earned ? {{y3:{{display:false, beginAtZero:true}}}} : {{}}),
    ...(D.spend && !D.installs ? {{y4:{{display:false, beginAtZero:true, stacked:false}}}} : {{}})}}}}}}); 
  rangeSlider(chart, D, O); 
+ const vsel = document.getElementById('vsplit');   // Guy, Dec 2: By site / New vs older reels
+ if (vsel && D.newold) {{ const lg = document.getElementById('vlg'), lg0 = lg ? lg.innerHTML : '';
+  const apply = () => {{ const no = vsel.value === 'no'; chart.data.datasets.forEach(d => {{ if (d.stack === 'v') d.hidden = no ? !d.no : !!d.no; }}); chart.update('none');
+   if (lg) lg.innerHTML = no ? Object.keys(D.newold).map(k => `<span class='lg'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:${{C[k][0]}}'></i>${{k}}</span>`).join('') : lg0;
+   try {{ localStorage.setItem('bl_vsplit', vsel.value); }} catch (e) {{}} }};
+  try {{ const v = localStorage.getItem('bl_vsplit'); if (v) vsel.value = v; }} catch (e) {{}}
+  vsel.onchange = apply; apply(); }} else if (vsel) vsel.hidden = true;
+ 
  const hide = () => {{ if (chart.tooltip.getActiveElements().length) {{ chart.tooltip.setActiveElements([], {{x:0, y:0}}); chart.setActiveElements([]); chart.update('none'); }} const el = canvas.parentNode.querySelector('.ctt'); if (el) el.style.opacity = 0; }};   // phones: no mouse-out, so tap outside the chart or scroll to close the pop-up
  document.addEventListener('touchstart', ev => {{ if (ev.target !== canvas) hide(); }}, {{passive:true}});
  addEventListener('scroll', () => {{ hide(); document.querySelectorAll('canvas').forEach(c => {{ const k = window.Chart && Chart.getChart(c); if (k && k.tooltip && k.tooltip.getActiveElements().length) {{ k.tooltip.setActiveElements([], {{x:0, y:0}}); k.setActiveElements([]); k.update('none'); }} }}); document.querySelectorAll('.ctt').forEach(el => el.style.opacity = 0); const m = document.getElementById('cmtt'); if (m) m.hidden = true; }}, {{passive:true}}); }}   // Guy, Nov 7: every pop-up closes on scroll

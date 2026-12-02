@@ -281,6 +281,12 @@ def fetch(keys_dir, today):
     one = lambda name: {"andGroup": {"expressions": [ev(name), newer]}}
     for (d, e), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}, {"name": "eventName"}], "metrics": [{"name": "eventCount"}], "dimensionFilter": evf}):
         out["daily"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {})[e] = int(n)
+    # Guy, Dec 2: reward videos per day by version, finished (rewarded_watched) and offered (rewarded_offer_shown); 1.5.4-1.5.6 had 0 of 72
+    out["rwv"] = {}
+    for (d, v, e), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}, {"name": "appVersion"}, {"name": "eventName"}], "metrics": [{"name": "eventCount"}],
+                                    "dimensionFilter": {"andGroup": {"expressions": [{"filter": {"fieldName": "eventName", "inListFilter": {"values": ["rewarded_watched", "rewarded_offer_shown"]}}}, newer]}}, "limit": 100000}):
+        r = out["rwv"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {}).setdefault(v, [0, 0])
+        r[0 if e == "rewarded_watched" else 1] += int(n)
     wk = _run(s, {"dateRanges": [d7], "metrics": [{"name": "activeUsers"}], "dimensionFilter": newer})
     out["week"]["players"] = int(wk[0][1][0]) if wk else 0
     for (e,), (n,) in _run(s, {"dateRanges": [d7], "dimensions": [{"name": "eventName"}], "metrics": [{"name": "eventCount"}], "dimensionFilter": evf}):
