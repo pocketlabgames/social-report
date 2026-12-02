@@ -332,6 +332,18 @@ def _check_game(C, page, keys, today, G, on_sale):
                 if _k == "after" and _n24:   # the row also holds the Nov 24 players from 10:13 AM (first open -> level 1 -> level 10+ that day)
                     _l10 += funnel(dt.date(2026, 11, 24), dt.date(2026, 11, 24), [_fo, _l24, AND(_m10, has("date", "20261124"))])[2]
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
+        # Guy, Dec 2: Day-1 by version: one plain, indented group per 1.5.3+ version right after the 1.5.3+ group, with its own numbers
+        _dvs = re.findall(r"<div class='dvg dvs'><div class='dvh'>(.*?)</div>", page)
+        _w153d = sorted((v for v in want if _ver(v) >= (1, 5, 3)), key=_ver)
+        C.true("Day-1 by version: a sub-group for each 1.5.3+ version, in order, after 1.5.3+", _dvs == _w153d and (not _dvs or page.find("<div class='dvh'>1.5.3+</div>") < page.find("<div class='dvg dvs'>")), f"{_dvs} vs {_w153d}")
+        C.true("Day-1 by version: version sub-groups indented and not bold", ".dvs .dvh{font-weight:400;padding-left:22px}" in page, "style missing")
+        for _v in _dvs:
+            _d = (G.get("d1v") or {}).get(_v) or {}
+            _blk = page[page.find(f"<div class='dvg dvs'><div class='dvh'>{_v}</div>"):]
+            _blk = _blk[:_blk.find("</div></div></div>", 1) + 30] if _blk else ""
+            _sh = re.search(r"All new players</span>.*?<span class='dvv'>(?:\d+%)?(?:—)?<small>([\d,]+) of ([\d,]+)</small>", _blk, re.S)
+            if _d.get("d1") and _d["d1"][1]:
+                C.true(f"Day-1 by version {_v}: All new players shows its own {_d['d1'][0]} of {_d['d1'][1]}", bool(_sh) and (int(_sh[1].replace(",", "")), int(_sh[2].replace(",", ""))) == (_d["d1"][0], _d["d1"][1]), _sh.group(0)[-60:] if _sh else "not found")
         # Guy, Dec 2: one plain, indented row per 1.5.3+ version under the 1.5.3+ total
         _sub = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr class='qv[^']*'><td>(.*?)</td>(.*?)</tr>", _qh)]
         _w153 = sorted((v for v in want if _ver(v) >= (1, 5, 3)), key=_ver)
