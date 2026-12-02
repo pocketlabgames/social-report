@@ -39,6 +39,7 @@ REVIEWS = {}    # {app_id, n, avg, top, reviews} App Store star ratings + writte
 SRCC = os.path.join(HERE, "sources-cache.json")   # last good App Store sources (Guy, Nov 17: chart vanished on Apple 500s)
 SSPLIT = os.path.join(HERE, "search-split-cache.json")   # Guy, Nov 16: {day: {imp, dl}} App Store search impressions + search downloads (Search vs Social (est.))
 CDAY = {}       # {day: App Store first downloads, all countries} (Guy, Dec 1: downloads bar chart in the countries pop-up)
+CDC = {}        # {day: {country: App Store downloads}} (Guy, Dec 2: downloads-by-country table in the world map pop-up)
 CFIRST = {}     # {country code: day of its first App Store download} (Guy, Nov 16: "New countries" list)
 COUNTRIES = {}  # {country code: first downloads since launch} from App Store Connect (asc_lite; Guy, Oct 29)
 MONEY = {}      # {date: {"ads": usd, "iap": usd}} (filled by fetch(); empty if keys are missing)
@@ -149,6 +150,8 @@ def fetch():
                 for r in got.pop("ASC Countries Lite").itertuples():
                     COUNTRIES[r.country] = COUNTRIES.get(r.country, 0) + int(r.installs)
                     CDAY[str(r.date)] = CDAY.get(str(r.date), 0) + int(r.installs)
+                    if int(r.installs):
+                        x = CDC.setdefault(str(r.date), {}); x[r.country] = x.get(r.country, 0) + int(r.installs)
                     if int(r.installs) > 0 and (r.country not in CFIRST or str(r.date) < CFIRST[r.country]):
                         CFIRST[r.country] = str(r.date)
             if "GA4 Retention Lite" in got:
@@ -198,6 +201,8 @@ def fetch():
                     for c, n in cs.items():
                         COUNTRIES[c] = COUNTRIES.get(c, 0) + int(n)
                         CDAY[d] = CDAY.get(d, 0) + int(n)
+                        if int(n):
+                            x = CDC.setdefault(d, {}); x[c] = x.get(c, 0) + int(n)
                         if int(n) > 0 and c not in CFIRST:
                             CFIRST[c] = d
         if not MONEY and money_lite and os.path.exists(money_lite.CACHE):
@@ -1839,6 +1844,24 @@ CMAP_JS = """
    document.getElementById('cmnewn').textContent = L.length; };
   document.getElementById('cmnew').innerHTML = `<div class="cmreg"><span class="cmrh">New countries <small>first download · <span id="cmnewn"></span></small> <select id="cmnews" class="psel" aria-label="Period"><option value="y">Yesterday</option><option value="w">Last 7 days</option></select></span><div id="cmnewb"></div></div>`;
   document.getElementById('cmnews').addEventListener('change', e => newDraw(e.target.value)); newDraw('y');
+  // Guy, Dec 2: downloads by country for a period (Today, Yesterday, Last 3 days, Last 7 days, Last month, This month) + Default button (saved in this browser)
+  { const sel = document.getElementById('cmctp'), db = document.getElementById('cmctd'), DK = 'bl_cmct_default';
+    const ds = (a, b) => { const o = []; for (let d = new Date(a + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= b; d.setUTCDate(d.getUTCDate() + 1)) o.push(d.toISOString().slice(0, 10)); return o; };
+    const back = n => { const d = new Date(CM_TODAY + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+    const ms = CM_TODAY.slice(0, 8) + '01', lme = back(+CM_TODAY.slice(8, 10)), lms = lme.slice(0, 8) + '01';
+    const R = {t: [CM_TODAY, CM_TODAY], y: [back(1), back(1)], '3': [back(2), CM_TODAY], '7': [back(6), CM_TODAY], lm: [lms, lme], tm: [ms, CM_TODAY]};
+    const NM = {t: 'today', y: 'yesterday', '3': 'in the last 3 days', '7': 'in the last 7 days', lm: 'last month', tm: 'this month'};
+    const last = Object.keys(CM_DC).sort().pop() || '';
+    const rd = () => { try { return localStorage.getItem(DK) || '7'; } catch (e) { return '7'; } };
+    const dmark = () => { const on = sel.value === rd(); db.textContent = on ? 'Default ✓' : 'Set as default'; db.disabled = on; };
+    const ctDraw = () => { const [a, b] = R[sel.value], S = {}; ds(a, b).forEach(d => Object.entries(CM_DC[d] || {}).forEach(([c, n]) => S[c] = (S[c] || 0) + n));
+      const L = Object.entries(S).sort((x, y) => y[1] - x[1] || nm(x[0]).localeCompare(nm(y[0]))), sum = L.reduce((t, x) => t + x[1], 0);
+      const late = b > last ? ` · Apple's numbers come a day late${last ? ', through ' + md(last) : ''}` : '';
+      document.getElementById('cmcts').textContent = `${fmt(sum)} download${sum === 1 ? '' : 's'} · ${L.length} ${L.length === 1 ? 'country' : 'countries'}${late}`;
+      document.getElementById('cmctb').innerHTML = L.length ? `<table class="cmnt">${L.map(([c, n]) => `<tr><td class="cmnf">${flag(c)}</td><td class="cmnm">${nm(c)}</td><td class="cmnn">${fmt(n)}</td></tr>`).join('')}</table>` : `<p class="cmne">No downloads ${NM[sel.value]} yet.</p>`; };
+    { const v = rd(); if ([...sel.options].some(o => o.value === v)) sel.value = v; }
+    db.addEventListener('click', () => { try { localStorage.setItem(DK, sel.value); } catch (e) {} dmark(); });
+    sel.addEventListener('change', () => { ctDraw(); dmark(); }); ctDraw(); dmark(); }
   // list by region (most downloads first), countries most to least
   const by = {}; Object.entries(CM).forEach(([c, n]) => { const r = (G[c] || {}).r || '?'; (by[r] = by[r] || []).push([c, n]); });
   const regs = Object.entries(by).map(([r, l]) => [r, l.sort((a, b) => b[1] - a[1] || nm(a[0]).localeCompare(nm(b[0]))), l.reduce((a, x) => a + x[1], 0)]).sort((a, b) => b[2] - a[2]);
@@ -1953,8 +1976,8 @@ def cmap_html():
             f"<div class='cmh'><h2>{len(COUNTRIES):,} countries</h2><small>{tot:,} App Store first downloads since launch</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
-            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
-            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())};{CMAP_JS}</script>")
+            f"<div id='cmnew'></div><div class='cmreg' id='cmct'><span class='cmrh'>Downloads by country <small id='cmcts'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px'><select id='cmctp' class='psel' style='margin-left:0' aria-label='Dates'><option value='t'>Today</option><option value='y'>Yesterday</option><option value='3'>Last 3 days</option><option value='7'>Last 7 days</option><option value='lm'>Last month</option><option value='tm'>This month</option></select><button id='cmctd' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div id='cmctb'></div></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
+            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())}; const CM_DC = {json.dumps({d: CDC[d] for d in sorted(CDC) if d >= (dt.date.today() - dt.timedelta(days=70)).isoformat()}, sort_keys=True)};{CMAP_JS}</script>")
 
 
 EARN_CSS = """

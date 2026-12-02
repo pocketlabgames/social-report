@@ -95,11 +95,31 @@ def _ver(v):
 
 
 def _check_store(C, page, keys, today):
+    # Guy, Dec 2: world map pop-up: Downloads by country table (period drop-down + Default button); its per-country days must add up to the daily downloads
+    _dc = re.search(r"const CM_DC = (\{.*?\});", page); _dd = re.search(r"const CM_DAY = (\{.*?\});", page)
+    C.true("Map pop-up: Downloads by country table with its 6 periods and a Default button", "id='cmct'" in page and re.findall(r"<option value='(\w+)'>", (re.findall(r"<select id='cmctp'.*?</select>", page) or [""])[0]) == ["t", "y", "3", "7", "lm", "tm"] and "id='cmctd'" in page, "missing")
+    C.true("Map pop-up: Downloads by country table sits right below New countries", page.find("<div id='cmnew'></div><div class='cmreg' id='cmct'>") >= 0, "moved")
+    if _dc and _dd:
+        _DC, _DD = json.loads(_dc.group(1)), json.loads(_dd.group(1))
+        _bad = [d for d, cs in _DC.items() if sum(cs.values()) != _DD.get(d, 0)]
+        C.true("Map pop-up: downloads by country add up to each day's downloads", not _bad and bool(_DC), f"{_bad[:5]}")
     sales, on_sale = _sales(keys)
     first = {"1", "1F", "1T"}
     per = {d: int(sum(float(x["Units"] or 0) for x in rows if x["Product Type Identifier"] in first)) for d, rows in sales.items()}
     ds = sorted(per)
     y = (today - dt.timedelta(days=1)).isoformat()
+    _dc = re.search(r"const CM_DC = (\{.*?\});", page)
+    if _dc:   # Guy, Dec 2: Downloads by country table = Apple's own country rows, last 7 days Apple has posted
+        _DC = json.loads(_dc.group(1)); _own = {}
+        for d in ds[-7:]:
+            for x in sales[d]:
+                if x["Product Type Identifier"] in first and float(x["Units"] or 0):
+                    _own[x["Country Code"]] = _own.get(x["Country Code"], 0) + int(float(x["Units"]))
+        _pg = {}
+        for d in ds[-7:]:
+            for c, n in (_DC.get(d) or {}).items():
+                _pg[c] = _pg.get(c, 0) + n
+        C.true("Map pop-up: downloads by country (last 7 days Apple posted) match Apple's sales report", _pg == _own, f"page {sorted(_pg.items())[:6]} vs Apple {sorted(_own.items())[:6]}")
     C.same("Total downloads", _num(r"([\d,]+)(?:<span class='ns'>.*?</span>)? <small><span class='nf'>total downloads", page, int), sum(per.values()))
     C.same("Installs, last 7 days Apple has posted", _num(r"<b>([\d,]+)</b> last 7 days", page, int), sum(per[d] for d in ds[-7:]))
     C.same("Installs this month", _num(r"last 7 days · <b>([\d,]+)</b> in ", page, int), sum(per[d] for d in ds if d[:7] == today.strftime("%Y-%m")))
