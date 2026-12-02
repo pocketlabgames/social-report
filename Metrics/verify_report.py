@@ -98,6 +98,7 @@ def _check_store(C, page, keys, today):
     # Guy, Dec 2: world map pop-up: Downloads by country table (period drop-down + Default button); its per-country days must add up to the daily downloads
     _dc = re.search(r"const CM_DC = (\{.*?\});", page); _dd = re.search(r"const CM_DAY = (\{.*?\});", page)
     C.true("Map pop-up: Downloads by country table with its 6 periods and a Default button", "id='cmct'" in page and re.findall(r"<option value='(\w+)'>", (re.findall(r"<select id='cmctp'.*?</select>", page) or [""])[0]) == ["t", "y", "3", "7", "lm", "tm"] and "id='cmctd'" in page, "missing")
+    C.true("Map pop-up: Downloads by country 4 wide on desktop, 3 on phones", ".cmcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))" in page and "@media (max-width:700px){.cmcg{grid-template-columns:repeat(3,minmax(0,1fr))" in page, "grid style missing")   # Guy, Dec 2
     C.true("Map pop-up: Downloads by country table sits right below New countries", page.find("<div id='cmnew'></div><div class='cmreg' id='cmct'>") >= 0, "moved")
     if _dc and _dd:
         _DC, _DD = json.loads(_dc.group(1)), json.loads(_dd.group(1))
