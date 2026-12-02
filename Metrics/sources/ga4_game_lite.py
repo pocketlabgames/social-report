@@ -615,10 +615,12 @@ def fetch(keys_dir, today):
              "after140": ex.submit(quiet, [v for v in vers if (1, 4, 0) <= _ver(v) <= (1, 5, 0)], QS_FROM, today),   # Guy, Nov 28: 1.5.0 joins 1.4.0 to 1.4.2 ("1.4.0 to 1.5.0")
              "after151": ex.submit(quiet, [v for v in vers if (1, 5, 1) <= _ver(v) <= (1, 5, 2)], QS_FROM, today),   # Guy, Nov 29: "Group 1.5.1/2"
              "after153": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 5, 3)], QS_FROM, today)}   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
+        QV = {v: ex.submit(quiet, [v], QS_FROM, today) for v in sorted((v for v in vers if _ver(v) >= (1, 5, 3)), key=_ver)}   # Guy, Dec 2: "list out each version 1.5.3, 1.5.4, etc" under 1.5.3+
         F = {k: ex.submit(block, *v) for k, v in J.items()}
         TL = {"all": ex.submit(tiles, vers, True)}
         TL.update({k: ex.submit(tiles, v[0], False, START if k == "pre" else v[1], v[2]) for k, v in J.items()})
     out["quiet"] = {k: f.result() for k, f in Q.items()}
+    out["quiet"]["after153v"] = {v: f.result() for v, f in QV.items()}   # Guy, Dec 2: each version under the 1.5.3+ total
     for k in ("vf", "pre"):
         if k in F:
             out[k] = F[k].result()

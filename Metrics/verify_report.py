@@ -332,6 +332,19 @@ def _check_game(C, page, keys, today, G, on_sale):
                 if _k == "after" and _n24:   # the row also holds the Nov 24 players from 10:13 AM (first open -> level 1 -> level 10+ that day)
                     _l10 += funnel(dt.date(2026, 11, 24), dt.date(2026, 11, 24), [_fo, _l24, AND(_m10, has("date", "20261124"))])[2]
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
+        # Guy, Dec 2: one plain, indented row per 1.5.3+ version under the 1.5.3+ total
+        _sub = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr class='qv[^']*'><td>(.*?)</td>(.*?)</tr>", _qh)]
+        _w153 = sorted((v for v in want if _ver(v) >= (1, 5, 3)), key=_ver)
+        C.true("First levels: a sub-row for each 1.5.3+ version, in order, right after the 1.5.3+ row", [v for v, _ in _sub] == _w153 and bool(re.search(r"<b>1\.5\.3\+</b>.*?</tr><tr class='qv", _qh)), f"{[v for v, _ in _sub]} vs {_w153}")
+        C.true("First levels: version sub-rows are indented and not bold", ".qs tr.qv td{font-weight:400" in page and ".qs tr.qv td:first-child{padding-left:22px}" in page, "style missing")
+        for _v, _cl in _sub:
+            _rv = [_v] if rel.get(_v) and rel[_v] <= today else []
+            _nv = 0
+            if _rv:
+                _a0 = dt.date(2026, 11, 25)
+                _flv = AND(released_only(_a0, today, _rv), among("firstSessionDate", [(_a0 + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((today - _a0).days + 1)]))
+                _nv = sum(int(r[1][0]) for r in run((_a0, today), ["firstSessionDate", "date"], flt=AND(_flv, L1V)) if r[0][0] == r[0][1])
+            C.same(f"First levels {_v}: new players", n1(_cl[0], r"([\d,]+)") if _cl else None, _nv, 1)
         C.same("Quiet start: new players since Nov 25", n1(_qh, r"<b>([\d,]+) of 200</b>") if _qh else None, sum((G.get("quiet", {}).get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153")), 0)
         C.true("1.3.11 to 1.3.17 label (only the newest option has a +)", VB.get("label") == "1.3.11 to 1.3.17", VB.get("label"))
         PB = G.get("pre")
@@ -520,7 +533,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Day-1 by version chart on the page", _dv >= 0, "missing")
         for _lb in [x["label"] for x in (G.get("vx") or {}).values()] + list(G.get("vxwait") or []) + list(G.get("vxnext") or []):   # Guy, Nov 24: "make a new section for 1.4.0" (also before it is live)
             C.true(f"Day-1 chart section {_lb}", page.count(f"<div class='dvh'>{html.escape(_lb)}</div>") == 1, "missing or twice")
-        C.true("Google Analytics questions per refresh under 1,050", 0 < (G.get("calls") or 0) < 1050, f"{G.get('calls')} questions (785 on Nov 24; was 1,085): the refresh is slowing down again")   # Guy, Nov 24: refresh took almost 10 min; Dec 2: limit 1,050 (reward videos by version chart adds questions)
+        C.true("Google Analytics questions per refresh under 1,150", 0 < (G.get("calls") or 0) < 1150, f"{G.get('calls')} questions (785 on Nov 24; was 1,085): the refresh is slowing down again")   # Guy, Nov 24: refresh took almost 10 min; Dec 2: limit 1,150 (reward videos by version chart + First levels rows per 1.5.3+ version add questions)
         C.true("Live version is in one version group", G.get("live") not in (G.get("versions") or []) or any(G.get("live") in (x or {}).get("vers", []) for x in [G.get("pre"), G.get("vf")] + list((G.get("vx") or {}).values())), f"live {G.get('live')} is in no group")
         for BB in [G.get("pre"), G.get("vf")] + list((G.get("vx") or {}).values()):
             if not BB or not BB.get("d1"):
