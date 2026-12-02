@@ -1799,7 +1799,7 @@ PG598O AU036O NZ554O FJ242O SB090O VU548O NC540O PF258O WS882O TO776O KI296O FM5
 CMAP_CSS = """
 .cmnt{width:100%;border-collapse:collapse;margin:6px 0 16px} .cmnt td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px} .cmnt td small{color:var(--muted);font-size:12px;margin-left:4px}
 .cmnt td.cmnf{width:34px;font-size:24px;line-height:1;text-align:left} .cmnt td.cmnm{text-align:left;width:auto} .cmnt td.cmnn{text-align:right;font-weight:600;font-variant-numeric:tabular-nums} .cmne{color:var(--muted);font-size:14px;margin:6px 0 16px}
-.cmcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;margin:6px 0 16px} .cmcg div{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0} .cmcg i{font-style:normal;font-size:20px;line-height:1;flex:none} .cmcg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cmcg b{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.cmcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;margin:6px 0 16px} .cmcg div{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0} .cmcg i{font-style:normal;font-size:20px;line-height:1;flex:none} .cmcg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cmcg span small{color:var(--muted);font-size:11px} .cmcg b{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
 @media (max-width:700px){.cmcg{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px} .cmcg div{gap:5px;font-size:12px} .cmcg i{font-size:16px}}   /* Guy, Dec 2: 4 countries wide on desktop, 3 on phones */
 .cclick{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .cmo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px}
@@ -1842,7 +1842,7 @@ CMAP_JS = """
   const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(ch => 127397 + ch.charCodeAt(0))) : '🏳️';
   const md = d => { const [, m, dd] = d.split('-').map(Number); return m + '/' + dd; };
   const newDraw = w => { const L = w === 'y' ? CM_NEW.filter(x => x[2] === CM_YDAY) : CM_NEW;   // Guy, Nov 16: Yesterday (default) / Last 7 days
-   document.getElementById('cmnewb').innerHTML = (L.length ? `<table class="cmnt">${L.map(([c, n, d]) => `<tr><td class="cmnf">${flag(c)}</td><td class="cmnm">${nm(c)} <small>${md(d)}</small></td><td class="cmnn">${fmt(n)}</td></tr>`).join('')}</table>` : `<p class="cmne">None ${w === 'y' ? 'yesterday' : 'in the last 7 days'}.</p>`);
+   document.getElementById('cmnewb').innerHTML = (L.length ? `<div class="cmcg">${L.map(([c, n, d]) => `<div><i>${flag(c)}</i><span title="${nm(c)}">${nm(c)} <small>${md(d)}</small></span><b>${fmt(n)}</b></div>`).join('')}</div>` : `<p class="cmne">None ${w === 'y' ? 'yesterday' : 'in the last 7 days'}.</p>`);
    document.getElementById('cmnewn').textContent = L.length; };
   document.getElementById('cmnew').innerHTML = `<div class="cmreg"><span class="cmrh">New countries <small>first download · <span id="cmnewn"></span></small> <select id="cmnews" class="psel" aria-label="Period"><option value="y">Yesterday</option><option value="w">Last 7 days</option></select></span><div id="cmnewb"></div></div>`;
   document.getElementById('cmnews').addEventListener('change', e => newDraw(e.target.value)); newDraw('y');
