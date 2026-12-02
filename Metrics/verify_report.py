@@ -131,7 +131,8 @@ def _check_store(C, page, keys, today):
     countries = {x["Country Code"] for rows in sales.values() for x in rows if x["Product Type Identifier"] in first and float(x["Units"] or 0) > 0}
     C.same("Countries", _num(r"([\d,]+) <small>countries</small>", page, int), len(countries))
     # money: every currency, not only US dollars
-    ads = money_lite._admob(keys, LAUNCH, today)[0]
+    ads = _admob_all_sources(keys, LAUNCH, today)   # Guy, Dec 2: own call summed by ad source, not the report's code (report missed Unity: $0.13 vs AdMob $0.40)
+    C.true("AdMob earnings include every ad source (Unity too)", all(abs(money_lite._admob(keys, LAUNCH, today)[0].get(d, 0) - v) < 0.01 for d, v in ads.items()))
     iap = {}
     for d, rows in sales.items():
         v = 0.0
@@ -157,6 +158,25 @@ def _check_store(C, page, keys, today):
         C.same("Earned from App Store since launch (pop-up)", round(sum(p for a, p in em), 2), round(sum(iap.values()), 2), 0.10)
     return on_sale
 
+
+
+def _admob_all_sources(keys, start, end):
+    """{date: usd} summed over every ad source (AdMob Network, Unity, ...), straight from AdMob's mediation report."""
+    from google.oauth2.credentials import Credentials as _C
+    from google.auth.transport.requests import AuthorizedSession as _S
+    s = _S(_C.from_authorized_user_file(os.path.join(keys, "admob-token.json")))
+    A = "https://admob.googleapis.com/v1/"
+    acct = s.get(A + "accounts", timeout=60).json()["account"][0]["name"]
+    dr = {"startDate": {"year": start.year, "month": start.month, "day": start.day}, "endDate": {"year": end.year, "month": end.month, "day": end.day}}
+    r = s.post(A + acct + "/mediationReport:generate", json={"reportSpec": {"dateRange": dr, "dimensions": ["DATE", "AD_SOURCE"], "metrics": ["ESTIMATED_EARNINGS"], "localizationSettings": {"currencyCode": "USD"}}}, timeout=120)
+    r.raise_for_status()
+    out = {}
+    for it in r.json():
+        row = it.get("row")
+        if row:
+            d = row["dimensionValues"]["DATE"]["value"]; d = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+            out[d] = out.get(d, 0) + int(row["metricValues"]["ESTIMATED_EARNINGS"].get("microsValue", 0)) / 1e6
+    return out
 
 def _check_game(C, page, keys, today, G, on_sale):
     creds = Credentials.from_authorized_user_file(os.path.join(keys, "ga4-token.json"), ["https://www.googleapis.com/auth/analytics.readonly"])

@@ -23,7 +23,7 @@ IAP_TYPES = {"IA1", "IA9", "IAY", "IAC", "FI1", "1", "1F", "1T"}   # in-app purc
 
 
 def _admob(keys_dir, start, end):
-    """({date: usd}, {date: rewarded videos shown}) from AdMob for start..end."""
+    """({date: usd}, {date: rewarded videos shown}) from AdMob for start..end, all ad sources (AdMob Network + Unity, ...)."""
     tok = os.path.join(keys_dir, "admob-token.json")
     creds = Credentials.from_authorized_user_file(tok, ["https://www.googleapis.com/auth/admob.readonly", "https://www.googleapis.com/auth/admob.report"])
     if creds.expired and creds.refresh_token:
@@ -39,7 +39,7 @@ def _admob(keys_dir, start, end):
                                          "endDate": {"year": end.year, "month": end.month, "day": end.day}},
                            "dimensions": ["DATE", "FORMAT"], "metrics": ["ESTIMATED_EARNINGS", "IMPRESSIONS"],
                            "localizationSettings": {"currencyCode": "USD"}}}
-    r = s.post(f"{ADMOB}{acct}/networkReport:generate", json=body, timeout=120)
+    r = s.post(f"{ADMOB}{acct}/mediationReport:generate", json=body, timeout=120)   # Guy, Dec 2: networkReport is AdMob Network only and missed Unity (today $0.13 vs AdMob $0.40); mediation = every ad source, matches AdMob Home
     if not r.ok:
         raise RuntimeError(f"AdMob report {r.status_code}: {r.text[:200]}")
     out, rwd = {}, {}
