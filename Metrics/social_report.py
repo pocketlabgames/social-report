@@ -1220,18 +1220,9 @@ def search_section():
     end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)   # through the next Sunday
     proj = []
     x = D(last) + dt.timedelta(days=1)
-    # Guy, Dec 2: the range read "1,972-1,972" (low and high were both "no growth" whenever views had not grown). Range = the
-    # week-over-week change of each of the last 3 weeks (shrinking included), around the same middle line as before.
-    def wf(k, sun):
-        a1 = [day(last, -i - 7 * k) for i in range(7)]; a0 = [day(last, -i - 7 * (k + 1)) for i in range(7)]
-        if not all(d in imp for d in a0 + a1) or not g(a0, sun):
-            return None
-        return max(1 / 3, min(g(a1, sun) / g(a0, sun), 3.0))
-    spread = {sun: [f for f in (wf(k, sun) for k in range(3)) if f is not None] or [1.0] for sun in (False, True)}
     while x <= end:
-        b = imp.get((x - dt.timedelta(days=7)).isoformat(), 0); f = gs if x.weekday() == 6 else gw; fs = spread[x.weekday() == 6]
-        m = b * (1 + f) / 2
-        proj.append((x.isoformat(), round(min(m, b * min(fs))), round(m), round(max(m, b * max(fs)))))
+        b = imp.get((x - dt.timedelta(days=7)).isoformat(), 0); f = gs if x.weekday() == 6 else gw
+        proj.append((x.isoformat(), round(b), round(b * (1 + f) / 2), round(b * f)))
         x += dt.timedelta(days=1)
     days = sorted(imp)[-60:] + [p[0] for p in proj]
     n0 = len(days) - len(proj)
@@ -1255,8 +1246,8 @@ def search_section():
             "dhi": pad() + [dl.get(last, 0)] + [round(p[3] * rate) for p in proj], "n0": n0,
             "eimp": [e[0] for e in ex] + [p[2] for p in proj], "edl": [e[1] for e in ex] + [round(p[2] * rate) for p in proj]}
     P = proj[-1]
-    note = (f"Projected {D(P[0]).strftime('%a %-m/%-d')}: about <b>{P[2]:,}</b> times shown ({P[1]:,}-{P[3]:,}) and "
-            f"<b>{round(P[2] * rate):,}</b> downloads ({round(P[1] * rate):,}-{round(P[3] * rate):,}).")
+    note = (f"Projected {D(P[0]).strftime('%a %-m/%-d')}: about <b>{P[2]:,}</b> times shown and "
+            f"<b>{round(P[2] * rate):,}</b> downloads.")   # Guy, Dec 2: range numbers removed
     js = """<script>window.SRCHCHART = () => { const X = __DATA__, cv = document.getElementById('srchc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';
  const L = (o) => Object.assign({pointRadius: 0, pointHoverRadius: 3, tension: .2, spanGaps: false}, o);
@@ -1291,7 +1282,7 @@ def search_section():
     sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
     s1, s2, s3 = sw("stroke='#888780' stroke-dasharray='2 3'"), sw("stroke='#2a78d6'"), sw("stroke='#2a78d6' stroke-dasharray='6 4' opacity='.7'")
     legend = (f"<span class='lg'>{s1}Times shown in search (left)</span><span class='lg'>{s2}Downloads from search (right)</span>"
-              f"<span class='lg'>{s3}Projected (shaded = range)</span>")
+              f"<span class='lg'>{s3}Projected</span>")
     return (f"<h2 class='sh' id='sec-search'>App Store search</h2><div class='lgs' style='margin-top:6px'>{legend}</div>"
             f"<div class='chart' style='height:300px'><canvas id='srchc' role='img' aria-label='App Store search: times shown and downloads per day, with a projection to next Sunday'></canvas></div>{RNG('rngh')}"
             f"<p class='sub' style='margin:4px 0 14px'>{note}</p>{js}")
@@ -1841,7 +1832,7 @@ CMAP_JS = """
   const newDraw = w => { const L = w === 'y' ? CM_NEW.filter(x => x[2] === CM_YDAY) : CM_NEW;   // Guy, Nov 16: Yesterday (default) / Last 7 days
    document.getElementById('cmnewb').innerHTML = (L.length ? `<table class="cmnt">${L.map(([c, n, d]) => `<tr><td class="cmnf">${flag(c)}</td><td class="cmnm">${nm(c)} <small>${md(d)}</small></td><td class="cmnn">${fmt(n)}</td></tr>`).join('')}</table>` : `<p class="cmne">None ${w === 'y' ? 'yesterday' : 'in the last 7 days'}.</p>`);
    document.getElementById('cmnewn').textContent = L.length; };
-  document.getElementById('cmnew').innerHTML = `<div class="cmreg"><span class="cmrh">New countries <small>first download · <span id="cmnewn"></span></small> <select id="cmnews" class="gsel" aria-label="Period"><option value="y">Yesterday</option><option value="w">Last 7 days</option></select></span><div id="cmnewb"></div></div>`;
+  document.getElementById('cmnew').innerHTML = `<div class="cmreg"><span class="cmrh">New countries <small>first download · <span id="cmnewn"></span></small> <select id="cmnews" class="psel" aria-label="Period"><option value="y">Yesterday</option><option value="w">Last 7 days</option></select></span><div id="cmnewb"></div></div>`;
   document.getElementById('cmnews').addEventListener('change', e => newDraw(e.target.value)); newDraw('y');
   // list by region (most downloads first), countries most to least
   const by = {}; Object.entries(CM).forEach(([c, n]) => { const r = (G[c] || {}).r || '?'; (by[r] = by[r] || []).push([c, n]); });
@@ -1957,7 +1948,7 @@ def cmap_html():
             f"<div class='cmh'><h2>{len(COUNTRIES):,} countries</h2><small>{tot:,} App Store first downloads since launch</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
-            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='gsel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='gsel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
+            f"<div id='cmnew'></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
             f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())};{CMAP_JS}</script>")
 
 
@@ -2281,7 +2272,7 @@ body.editing #g{{display:none}} body:not(.editing) .tw{{display:none}} #m{{displ
 <div class="bar"><button id="refresh" class="b red" aria-label="Refresh"><span class="nf">Refresh</span><span class="ns"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span></button><a class="b gray jump" href="#sec-sources"><span class="nf">App Store Sources</span><span class="ns">Sources</span></a><a class="b gray jump" href="#sec-game"><span class="nf">Game Stats</span><span class="ns">Game</span></a><a class="b gray jump" href="#sec-videos">Videos</a><a class="b gray jump" href="#sec-history">History</a><button id="edit" class="b blue">Edit Layout</button>
 <span id="tools" hidden><select id="addc"></select><select id="addr"></select><button id="cancel" class="b gray">Cancel</button><button id="reset" class="b gray">Reset Layout</button></span>
 <span id="msg" class="note"></span></div>
-{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day<select id="vsplit" class="gsel" aria-label="Split views"><option value="site">By site</option><option value="no">New vs older reels</option></select></h2>
+{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day<select id="vsplit" class="psel" aria-label="Split views"><option value="site">By site</option><option value="no">New vs older reels</option></select></h2>
 <div class="lgs" id="vlg" style="margin-top:0">{legend}</div>
 <div class="chart"><canvas id="c" role="img" aria-label="Views gained per day per platform"></canvas></div>
 <div class="rng" id="rng" hidden><canvas class="rng-c"></canvas><div class="rng-w"><i></i><i></i></div></div><div class="rng-l" id="rngl" hidden><span></span><span></span></div>

@@ -725,16 +725,7 @@ def _check_search_chart(C, page):
     end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)
     b = imp.get((end - dt.timedelta(days=7)).isoformat(), 0)
     C.same("Search projected Sunday (middle)", X["mid"][-1], round(b * (1 + f(True)) / 2), 0)
-    def wf(k):   # Dec 2: range = each of the last 3 weeks' Sunday change (clamped 1/3-3x), around the middle
-        a1, a0 = w(7 * k, True), w(7 * (k + 1), True)
-        ok = all((D(last) - dt.timedelta(days=i)).isoformat() in imp for i in range(7 * (k + 2)))
-        return max(1 / 3, min(a1 / a0, 3.0)) if ok and a0 else None
-    fs = [x for x in (wf(k) for k in range(3)) if x is not None] or [1.0]
-    m = b * (1 + f(True)) / 2
-    C.same("Search projected Sunday (high)", X["hi"][-1], round(max(m, b * max(fs))), 0)
-    C.same("Search projected Sunday (low)", X["lo"][-1], round(min(m, b * min(fs))), 0)
-    if b and X["hi"][-1] == X["lo"][-1] and len(set(fs)) > 1:
-        C.fails.append("Search projected Sunday: range has no width")
+    C.same("Search projected Sunday (high)", X["hi"][-1], round(b * f(True)), 0)
 
 def _check_views(C, page, snap, prev, stale, errors, plats):
     C.true("Every source pulled", not errors, "; ".join(errors)[:300])
@@ -802,5 +793,9 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
         C.true("Video cards use the ad-log title (no raw captions)", bool(cards) and not bad, "; ".join(bad[:3]))
     except Exception as e:
         C.fails.append(f"Video card title check could not run: {type(e).__name__}"[:240])
+    # Guy, Dec 2: the game filters find their dropdowns by class gsel; a new dropdown with that class hid every game card
+    _static = re.sub(r"<script.*?</script>", "", page, flags=re.S)
+    _gs = re.findall(r"<select[^>]*class=['\"][^'\"]*\bgsel\b[^>]*>", _static)
+    C.true("Only the game's version dropdowns use class gsel", bool(_gs) and all("aria-label='App versions'" in x or 'aria-label="App versions"' in x for x in _gs), "; ".join(x[:80] for x in _gs if "App versions" not in x)[:240])
     # Guy, Nov 7: the data check is a build step, not part of the report; results go to the build log only, nothing on the page
     return C
