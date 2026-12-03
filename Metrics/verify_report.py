@@ -400,9 +400,15 @@ def _check_game(C, page, keys, today, G, on_sale):
                     _l10 += funnel(dt.date(2026, 11, 24), dt.date(2026, 11, 24), [_fo, _l24, AND(_m10, has("date", "20261124"))])[2]
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
         # Guy, Dec 3: Day-1 by version shows the 1.5.3+ total only, no per-version sub-groups
-        C.true("Day-1 by version: no per-version rows under 1.5.3+", "<div class='dvg dvs'>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0+</div>" in page, "sub-groups still on the page")
+        _dvs = re.findall(r"<div class='dvg dvs'><div class='dvh'>(.*?)</div>", page)
+        C.true("Day-1 by version: only 1.6.0+ has sub-groups (Group A, Group B, right after it)", _dvs == ["Group A", "Group B"] and page.find("<div class='dvh'>1.6.0+</div>") < page.find("<div class='dvg dvs'>"), f"{_dvs}")   # Guy, Dec 3: A/B split for 1.6.0
+        C.true("Day-1 by version: no per-version rows under 1.5.3", "<div class='dvh'>1.5.3</div>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0+</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
-        C.true("First levels: no per-version rows under 1.5.3+", "<tr class='qv" not in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0+</b>" in _qh, "sub-rows still on the page")
+        _qab = re.findall(r"<tr class='qv[^']*'><td>(.*?)</td>", _qh)
+        C.true("First levels: only 1.6.0+ has sub-rows (Group A, Group B, right after it)", _qab == ["Group A", "Group B"] and bool(re.search(r"<b>1\.6\.0\+</b>.*?</tr><tr class='qv", _qh)), f"{_qab}")   # Guy, Dec 3: A/B split for 1.6.0
+        _Q = G.get("quiet") or {}
+        C.true("First levels: Group A + Group B new players = 1.6.0+ new players", sum((_Q.get("after160" + g) or {}).get("n", 0) for g in "AB") == (_Q.get("after160") or {}).get("n", 0), f"A {(_Q.get('after160A') or {}).get('n')} + B {(_Q.get('after160B') or {}).get('n')} vs {(_Q.get('after160') or {}).get('n')}")
+        C.true("First levels: no per-version rows under 1.5.3", "<td>1.5.3</td>" not in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0+</b>" in _qh, "sub-rows still on the page")
         C.same("Quiet start: new players since Nov 25", n1(_qh, r"<b>([\d,]+) of 200</b>") if _qh else None, sum((G.get("quiet", {}).get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160")), 0)
         C.true("1.3.11 to 1.3.17 label (only the newest option has a +)", VB.get("label") == "1.3.11 to 1.3.17", VB.get("label"))
         PB = G.get("pre")

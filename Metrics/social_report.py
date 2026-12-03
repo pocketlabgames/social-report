@@ -1485,6 +1485,8 @@ def game_section():
         GR = ([PB] if PB else []) + ([VB] if VB else [])
         for _xk, _xb in XB.items():
             GR.append(_xb)
+            if _xk == "v1_6_0":   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"
+                GR += [{**((G.get("d1ab") or {}).get(g) or {}), "label": f"Group {g}", "sub": 1} for g in "AB"]
             # Guy, Dec 3: "remove the sub-items that break out 1.5.3": 1.5.3+ total only, no per-version rows
         if not GR:
             return ""
@@ -1513,9 +1515,11 @@ def game_section():
                         f"<span class='dvv'>{p:.0f}%<small>{kn[0]:,} of {kn[1]:,}</small></span></div>")   # Guy, Dec 1: "this still looks wrong" (· too early wrapped rows to 2 lines; faded = too early, see the note)
             out += "</div>"
         for lab in G.get("vxwait") or []:   # Guy, Nov 28: on the App Store, no new players in Google Analytics yet
-            out += f"<div class='dvg'><div class='dvh'>{e(lab)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+            for cls, hd in [("dvg", lab)] + ([("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0+" else []):   # Guy, Dec 3: 1.6.0+ A/B groups
+                out += f"<div class='{cls}'><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         for lab in G.get("vxnext") or []:   # Guy, Nov 24: "make a new section for 1.4.0"; empty rows until it is on the App Store
-            out += f"<div class='dvg'><div class='dvh'>{e(lab)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+            for cls, hd in [("dvg", lab)] + ([("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0+" else []):   # Guy, Dec 3: 1.6.0+ A/B groups
+                out += f"<div class='{cls}'><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         ax = "".join(f"<span class='{'dvo' if MX > 50 and t % 20 else ''}' style='left:{t / MX * 100:.0f}%'>{t}%</span>" for t in range(0, MX + 1, 10))   # phone: every 20% when the axis is long
         return (f"<h3 class='sh3'>Day-1 return by version</h3><div class='dv'>{out}<div class='dvx'>{ax}</div>"
                 "<p class='dvk'>Black line = likely range; overlapping ranges = no real difference yet. Faded = under 100 players (too early). Same new players and days as each version's Day-1 tile.</p></div>")
@@ -1534,7 +1538,7 @@ def game_section():
             w = q["w"]; pc = lambda k, m, c="": f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
             return f"<td>{n:,}</td>" + pc(w["1"], n) + pc(w["2"], n) + pc(w["3"], n) + pc(w["7"], n, " class='m'") + pc(q["l10"], n) + pc(*q["back"])
         rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0+", "from its App Store day", Q.get("after160") or {})]   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
-        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}><td><b>{a}</b><small>{b}</small></td>{cells(q)}</tr>" for a, b, q in rows)
+        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}><td><b>{a}</b><small>{b}</small></td>{cells(q)}</tr>" + ("".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}'><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB") if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
