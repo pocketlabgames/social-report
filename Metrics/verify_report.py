@@ -162,7 +162,7 @@ def _check_store(C, page, keys, today):
         m2 = re.search(r"data-t='Ads by type'><table.*?class='rwtot'>(?:<td[^>]*>.*?</td>){3}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
         for nm, m, val in ((f"Reward videos by type income ({per})", m1, rw), (f"Ads by type income ({per})", m2, al)):
             if m:
-                C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), 0.03)
+                C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), max(0.03, 0.2 * sum(v[0] for v in (af.get(td) or {}).values()) if td in ds else 0))   # Dec 3: AdMob keeps adding to today between build and check ($0.44 -> $0.51 in 7 min)
             else:
                 C.true(nm + ": total row found", False)
     # Earned pop-up (since launch): dollars only (Guy, Nov 9: it showed $390.99 because video and sale counts were added as dollars)
@@ -499,7 +499,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _cents = lambda x: 0.0 if x.startswith(("<", "&lt;")) else float(x.replace("$", "").replace(",", ""))
         _ns = re.search(r"<td class='cmnm'>Not sent by the game yet</td>(?:<td class='cmnn'>—</td>){3}<td class='cmnn'>(.*?)</td>", _tp.group(1))
         C.true("Reward pop-up: income rows add up to the total (to the cent)", bool(_tot) and abs(sum(_cents(r[2]) for r in _rows.values()) + (_cents(_ns[1]) if _ns else 0) - _cents(_tot[3])) <= 0.01 * max(1, len(_rows) + 1), f"total {_tot[3] if _tot else '-'}")
-        C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), 0.03)
+        C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), max(0.03, 0.2 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0]))   # Dec 3: today still filling in AdMob
         for t_, v_ in _rwt.items():
             r_ = _rows.get(_nm(t_))
             C.same(f"Reward pop-up {_nm(t_)}: watched", r_[0] if r_ else 0, v_[0], wobble(v_[0]))
