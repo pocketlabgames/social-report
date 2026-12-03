@@ -346,7 +346,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Quiet start table has no background of its own", ".qs .qsw table{width:100%;border-collapse:collapse;background:none}" in page, "white box behind the table")   # Guy, Nov 24
         _qn = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         _qd = dict(_qn); _qsum = 0
-        for _k, _lab, _a, _c, _in in (("older", "1.3.11 to 1.3.17", dt.date(2026, 11, 15), dt.date(2026, 11, 23), lambda x: (1, 3, 11) <= x <= (1, 3, 17)), ("before", "1.3.20 to 1.3.22", dt.date(2026, 11, 21), dt.date(2026, 11, 23), lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after", "1.3.20 to 1.3.23", dt.date(2026, 11, 25), today, lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after140", "1.4.0 to 1.5.0", dt.date(2026, 11, 25), today, lambda x: (1, 4, 0) <= x <= (1, 5, 0)), ("after151", "1.5.1 to 1.5.2", dt.date(2026, 11, 25), today, lambda x: (1, 5, 1) <= x <= (1, 5, 2)), ("after153", "1.5.3+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 5, 3)), ("after160", "1.6.0+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 6, 0))):
+        for _k, _lab, _a, _c, _in in (("older", "1.3.11 to 1.3.17", dt.date(2026, 11, 15), dt.date(2026, 11, 23), lambda x: (1, 3, 11) <= x <= (1, 3, 17)), ("before", "1.3.20 to 1.3.22", dt.date(2026, 11, 21), dt.date(2026, 11, 23), lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after", "1.3.20 to 1.3.23", dt.date(2026, 11, 25), today, lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after140", "1.4.0 to 1.5.0", dt.date(2026, 11, 25), today, lambda x: (1, 4, 0) <= x <= (1, 5, 0)), ("after151", "1.5.1 to 1.5.2", dt.date(2026, 11, 25), today, lambda x: (1, 5, 1) <= x <= (1, 5, 2)), ("after153", "1.5.3+", dt.date(2026, 11, 25), today, lambda x: (1, 5, 3) <= x < (1, 6, 0)), ("after160", "1.6.0+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 6, 0))):
             _vs = [v for v in want if _in(_ver(v))]
             _n24, _w24 = 0, {}
             if _k == "after":   # Nov 24 from 10:13 AM ET = 11:13 on Google's UTC-4 clock (Guy: "why isn't it showing the 3 new players")
@@ -403,7 +403,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Day-1 by version: no per-version rows under 1.5.3+", "<div class='dvg dvs'>" not in page and "<div class='dvh'>1.5.3+</div>" in page and "<div class='dvh'>1.6.0+</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         C.true("First levels: no per-version rows under 1.5.3+", "<tr class='qv" not in _qh and "<b>1.5.3+</b>" in _qh and "<b>1.6.0+</b>" in _qh, "sub-rows still on the page")
-        C.same("Quiet start: new players since Nov 25", n1(_qh, r"<b>([\d,]+) of 200</b>") if _qh else None, sum((G.get("quiet", {}).get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153")), 0)
+        C.same("Quiet start: new players since Nov 25", n1(_qh, r"<b>([\d,]+) of 200</b>") if _qh else None, sum((G.get("quiet", {}).get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160")), 0)
         C.true("1.3.11 to 1.3.17 label (only the newest option has a +)", VB.get("label") == "1.3.11 to 1.3.17", VB.get("label"))
         PB = G.get("pre")
         C.true("Before 1.3.11 option in the version filter", bool(PB) == ("<option value='pre'>" in page), "drop-down option and data disagree")
@@ -413,7 +413,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                "missing Set as default button, or the filter remembers the last choice instead of the set default")   # Guy, Nov 19 + Nov 20 (Set as default)
         for k, BX in (G.get("vx") or {}).items():   # Guy, Nov 19: 1.3.18+ once live
             X = _ver(BX["range"][0]); H = _ver(BX["range"][1]) if BX["range"][1] else (999,)   # Guy, Nov 22: closed ranges (1.3.18/19); only the newest is open (+)
-            C.true(f"{BX['label']}: + only on the newest option", (k == list(G["vx"])[-1] or not BX["label"].endswith("+")) and (BX["label"].endswith("+") == (BX["range"][1] is None)), BX["label"])
+            C.true(f"{BX['label']}: + only on the newest option", (k == list(G["vx"])[-1] or not BX["label"].endswith("+") or BX["label"] == "1.5.3+") and (BX["label"].endswith("+") == (BX["range"][1] is None) or BX["label"] == "1.5.3+"), BX["label"])   # Guy, Dec 3: "1.5.3+" keeps its name but stops before 1.6.0
             xo = page.find(f"id='gst-{k}-d7-all'"); C.true(f"{BX['label']} tile set", xo >= 0, "missing")
             _xl = BX["range"][0]; C.true(f"{BX['label']} starts on its App Store release day", BX.get("since") == (G.get("released") or {}).get(_xl), f"starts {BX.get('since')}, released {(G.get('released') or {}).get(_xl)}")   # Nov 21: 1.3.18+ slid to Nov 21
             if xo >= 0:

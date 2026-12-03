@@ -1526,7 +1526,7 @@ def game_section():
         B0 = Q.get("before") or {}
         if not B0.get("n"):
             return ""
-        GOAL, done = 200, sum((Q.get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153"))   # 1.6.0+ is inside 1.5.3+, not added twice
+        GOAL, done = 200, sum((Q.get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160"))
         def cells(q):
             n = q.get("n", 0)
             if not n:
