@@ -342,11 +342,11 @@ def _check_game(C, page, keys, today, G, on_sale):
         # Guy, Nov 24: Quiet start card, own pulls per row (first-day wins, level 10, next day)
         _qh = page[page.find("<div class='qs' id='quiet'>"):][:6000] if "<div class='qs' id='quiet'>" in page else ""
         C.true("Quiet start card on the page", bool(_qh), "missing")
-        C.true("Quiet start rows are named by version (1.4.0 to 1.5.0, 1.5.1 to 1.5.2, 1.5.3+; no Before/After)", "<b>1.4.0 to 1.5.0</b>" in _qh and "<b>1.5.1 to 1.5.2</b>" in _qh and "<b>1.5.3+</b>" in _qh and not re.search(r"<b>(Earlier|Before|After)", _qh), "missing")   # Guy, Nov 25
+        C.true("Quiet start rows are named by version (1.4.0 to 1.5.0, 1.5.1 to 1.5.2, 1.5.3+, 1.6.0+; no Before/After)", "<b>1.4.0 to 1.5.0</b>" in _qh and "<b>1.5.1 to 1.5.2</b>" in _qh and "<b>1.5.3+</b>" in _qh and "<b>1.6.0+</b>" in _qh and not re.search(r"<b>(Earlier|Before|After)", _qh), "missing")   # Guy, Nov 25
         C.true("Quiet start table has no background of its own", ".qs .qsw table{width:100%;border-collapse:collapse;background:none}" in page, "white box behind the table")   # Guy, Nov 24
         _qn = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         _qd = dict(_qn); _qsum = 0
-        for _k, _lab, _a, _c, _in in (("older", "1.3.11 to 1.3.17", dt.date(2026, 11, 15), dt.date(2026, 11, 23), lambda x: (1, 3, 11) <= x <= (1, 3, 17)), ("before", "1.3.20 to 1.3.22", dt.date(2026, 11, 21), dt.date(2026, 11, 23), lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after", "1.3.20 to 1.3.23", dt.date(2026, 11, 25), today, lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after140", "1.4.0 to 1.5.0", dt.date(2026, 11, 25), today, lambda x: (1, 4, 0) <= x <= (1, 5, 0)), ("after151", "1.5.1 to 1.5.2", dt.date(2026, 11, 25), today, lambda x: (1, 5, 1) <= x <= (1, 5, 2)), ("after153", "1.5.3+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 5, 3))):
+        for _k, _lab, _a, _c, _in in (("older", "1.3.11 to 1.3.17", dt.date(2026, 11, 15), dt.date(2026, 11, 23), lambda x: (1, 3, 11) <= x <= (1, 3, 17)), ("before", "1.3.20 to 1.3.22", dt.date(2026, 11, 21), dt.date(2026, 11, 23), lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after", "1.3.20 to 1.3.23", dt.date(2026, 11, 25), today, lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after140", "1.4.0 to 1.5.0", dt.date(2026, 11, 25), today, lambda x: (1, 4, 0) <= x <= (1, 5, 0)), ("after151", "1.5.1 to 1.5.2", dt.date(2026, 11, 25), today, lambda x: (1, 5, 1) <= x <= (1, 5, 2)), ("after153", "1.5.3+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 5, 3)), ("after160", "1.6.0+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 6, 0))):
             _vs = [v for v in want if _in(_ver(v))]
             _n24, _w24 = 0, {}
             if _k == "after":   # Nov 24 from 10:13 AM ET = 11:13 on Google's UTC-4 clock (Guy: "why isn't it showing the 3 new players")
@@ -400,9 +400,9 @@ def _check_game(C, page, keys, today, G, on_sale):
                     _l10 += funnel(dt.date(2026, 11, 24), dt.date(2026, 11, 24), [_fo, _l24, AND(_m10, has("date", "20261124"))])[2]
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
         # Guy, Dec 3: Day-1 by version shows the 1.5.3+ total only, no per-version sub-groups
-        C.true("Day-1 by version: no per-version rows under 1.5.3+", "<div class='dvg dvs'>" not in page and "<div class='dvh'>1.5.3+</div>" in page, "sub-groups still on the page")
+        C.true("Day-1 by version: no per-version rows under 1.5.3+", "<div class='dvg dvs'>" not in page and "<div class='dvh'>1.5.3+</div>" in page and "<div class='dvh'>1.6.0+</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
-        C.true("First levels: no per-version rows under 1.5.3+", "<tr class='qv" not in _qh and "<b>1.5.3+</b>" in _qh, "sub-rows still on the page")
+        C.true("First levels: no per-version rows under 1.5.3+", "<tr class='qv" not in _qh and "<b>1.5.3+</b>" in _qh and "<b>1.6.0+</b>" in _qh, "sub-rows still on the page")
         C.same("Quiet start: new players since Nov 25", n1(_qh, r"<b>([\d,]+) of 200</b>") if _qh else None, sum((G.get("quiet", {}).get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153")), 0)
         C.true("1.3.11 to 1.3.17 label (only the newest option has a +)", VB.get("label") == "1.3.11 to 1.3.17", VB.get("label"))
         PB = G.get("pre")

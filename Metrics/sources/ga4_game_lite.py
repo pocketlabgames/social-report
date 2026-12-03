@@ -25,7 +25,7 @@ STEPS = list(range(1, 11)) + [11, 16, 21, 26, 31]   # Guy, Nov 6: "Where players
 RELEASED = {"1.3.1": START, "1.3.2": dt.date(2026, 11, 4), "1.3.3": dt.date(2026, 11, 6), "1.3.11": dt.date(2026, 11, 15), "1.3.18": dt.date(2026, 11, 20), "1.3.19": dt.date(2026, 11, 21), "1.3.20": dt.date(2026, 11, 21)}   # App Store release days; later versions use Apple's date while live
 VF = (1, 3, 11)   # Guy, Nov 16: Game stats filter "1.3.11+"
 VF_TO = (1, 3, 17)   # Guy, Nov 22: "1.3.11 to 1.3.17" (only the newest option keeps the +)
-VX = [((1, 3, 18), (1, 3, 23), "1.3.18 to 1.3.23"), ((1, 4, 0), (1, 5, 0), "1.4.0 to 1.5.0"), ((1, 5, 1), (1, 5, 2), "1.5.1 to 1.5.2"), ((1, 5, 3), None, None)]   # Guy, Nov 29: Day-1 chart regrouped like Quiet start (1.5.1 to 1.5.2, 1.5.3+)   # Guy, Nov 28: same groups as Quiet start   # Guy, Nov 26: "Build a 1.5.0+ section into game analytics wherever it needs it"; 1.4.0+ became 1.4.0 to 1.4.2
+VX = [((1, 3, 18), (1, 3, 23), "1.3.18 to 1.3.23"), ((1, 4, 0), (1, 5, 0), "1.4.0 to 1.5.0"), ((1, 5, 1), (1, 5, 2), "1.5.1 to 1.5.2"), ((1, 5, 3), None, None), ((1, 6, 0), None, None)]   # Guy, Dec 3: "add 1.6.0+", 1.5.3+ stays whole ("DONT SPLIT 1.5.3")   # Guy, Nov 29: Day-1 chart regrouped like Quiet start (1.5.1 to 1.5.2, 1.5.3+)   # Guy, Nov 28: same groups as Quiet start   # Guy, Nov 26: "Build a 1.5.0+ section into game analytics wherever it needs it"; 1.4.0+ became 1.4.0 to 1.4.2
    # Guy, Nov 24: 1.3.18 to 1.3.23 grouped, new 1.4.0+ (was 1.3.18/19 and 1.3.20+, Nov 22); only an open-ended option has a +; each option shows once that version is on the App Store (vers stops at the live version), until then "vxnext" lists its label for the Day-1 chart
 QS_FROM = dt.date(2026, 11, 25)   # Guy, Nov 24: "track the quiet start update made today" (live config, done Nov 24 10:13 AM ET). "why isn't it showing the 3 new players": Nov 24 counts from 10:13 AM (Google's clock here is UTC-4, so hour 11+; nobody first opened 11:00-11:12), today so far included
 QS_OLDER = (dt.date(2026, 11, 15), dt.date(2026, 11, 23))   # Guy, Nov 25: "add the version before" = 1.3.11 to 1.3.17, the same first days as its tiles
@@ -617,7 +617,8 @@ def fetch(keys_dir, today):
              "after": ex.submit(quiet_after, [v for v in vers if (1, 3, 20) <= _ver(v) < (1, 4, 0)]),
              "after140": ex.submit(quiet, [v for v in vers if (1, 4, 0) <= _ver(v) <= (1, 5, 0)], QS_FROM, today),   # Guy, Nov 28: 1.5.0 joins 1.4.0 to 1.4.2 ("1.4.0 to 1.5.0")
              "after151": ex.submit(quiet, [v for v in vers if (1, 5, 1) <= _ver(v) <= (1, 5, 2)], QS_FROM, today),   # Guy, Nov 29: "Group 1.5.1/2"
-             "after153": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 5, 3)], QS_FROM, today)}   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
+             "after153": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 5, 3)], QS_FROM, today),
+             "after160": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 0)], QS_FROM, today)}   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
         # Guy, Dec 3: per-version Day-1 rows under 1.5.3+ removed, so no per-version Day-1 pulls
         F = {k: ex.submit(block, *v) for k, v in J.items()}
         TL = {"all": ex.submit(tiles, vers, True)}
