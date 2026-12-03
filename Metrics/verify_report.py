@@ -405,9 +405,10 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Day-1 by version: no per-version rows under 1.5.3", "<div class='dvh'>1.5.3</div>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0+</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         _qab = re.findall(r"<tr class='qv[^']*'><td>(.*?)</td>", _qh)
-        C.true("First levels: only 1.6.0+ has sub-rows (Group A, Group B, right after it)", _qab == ["Group A", "Group B"] and bool(re.search(r"<b>1\.6\.0\+</b>.*?</tr><tr class='qv", _qh)), f"{_qab}")   # Guy, Dec 3: A/B split for 1.6.0
+        C.true("First levels: only 1.6.0+ has sub-rows (Group A, Group B, right after it)", _qab in (["Group A", "Group B"], ["Group A", "Group B", "No group"]) and bool(re.search(r"<b>1\.6\.0\+</b>.*?</tr><tr class='qv", _qh)), f"{_qab}")   # Guy, Dec 3: A/B split for 1.6.0
         _Q = G.get("quiet") or {}
-        C.true("First levels: Group A + Group B new players = 1.6.0+ new players", sum((_Q.get("after160" + g) or {}).get("n", 0) for g in "AB") == (_Q.get("after160") or {}).get("n", 0), f"A {(_Q.get('after160A') or {}).get('n')} + B {(_Q.get('after160B') or {}).get('n')} vs {(_Q.get('after160') or {}).get('n')}")
+        _ng = n1(_qh, r"<td>No group</td><td>([\d,]+)</td>") if "<td>No group</td>" in _qh else 0   # Dec 3: players with no open_ab get their own row
+        C.true("First levels: Group A + Group B + No group = 1.6.0+ new players", sum((_Q.get("after160" + g) or {}).get("n", 0) for g in "AB") + (_ng or 0) == (_Q.get("after160") or {}).get("n", 0), f"A {(_Q.get('after160A') or {}).get('n')} + B {(_Q.get('after160B') or {}).get('n')} + none {_ng} vs {(_Q.get('after160') or {}).get('n')}")
         C.true("First levels: no per-version rows under 1.5.3", "<td>1.5.3</td>" not in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0+</b>" in _qh, "sub-rows still on the page")
         C.same("Quiet start: new players since Nov 25", n1(_qh, r"<b>([\d,]+) of 200</b>") if _qh else None, sum((G.get("quiet", {}).get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160")), 0)
         C.true("1.3.11 to 1.3.17 label (only the newest option has a +)", VB.get("label") == "1.3.11 to 1.3.17", VB.get("label"))
@@ -851,6 +852,18 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
         except Exception as e:
             msg = re.sub(r"(token|key|secret)=[^&\s'\"]+", r"\1=***", f"{type(e).__name__}: {e}", flags=re.I)
             C.fails.append(f"{name} check could not run: {msg}"[:240])
+    try:   # Guy, Dec 3: "new site preview": same page rearranged, so same charts, same D-1, and the pill on the main page
+        pv = open(os.path.join(os.path.dirname(html_path), "Preview.html"), encoding="utf-8").read()
+        C.true("Main page has the New site preview pill", "New site preview</a>" in page, "pill missing")
+        tiles = re.findall(r"<(?:a|div) class='t[^']*'[^>]*><b>([^<]*)</b><span>([^<]*)</span>", pv)
+        C.true("Preview: summary cards", len(tiles) >= 5, f"{tiles}"[:240])
+        d1 = next((v for v, lab in tiles if lab == "Day-1 return"), None)
+        main_d1 = _num(r"(\d+)% <small><span class='nf'>day-1 retention", page)
+        C.same("Preview Day-1 card = main page D-1 badge", int(d1.rstrip("%")) if d1 else None, main_d1, 0)
+        cv = lambda h: sorted(set(re.findall(r"<canvas id=[\'\"](\w+)", h)))
+        C.true("Preview has every chart of the main page", cv(pv) == cv(page), f"missing {sorted(set(cv(page)) - set(cv(pv)))}"[:240])
+    except Exception as e:
+        C.fails.append(f"Preview check could not run: {type(e).__name__}: {e}"[:240])
     try:   # Guy, Nov 19: US rating count must match the most common of 5 fresh Apple lookups (Apple's servers disagreed 3 vs 2)
         import collections, time as _t, requests as _rq
         got = []
