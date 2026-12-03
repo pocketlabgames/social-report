@@ -122,7 +122,7 @@ def _check_store(C, page, keys, today):
             for c, n in (_DC.get(d) or {}).items():
                 _pg[c] = _pg.get(c, 0) + n
         C.true("Map pop-up: downloads by country (last 7 days Apple posted) match Apple's sales report", _pg == _own, f"page {sorted(_pg.items())[:6]} vs Apple {sorted(_own.items())[:6]}")
-    C.same("Total downloads", _num(r"([\d,]+)(?:<span class='dlc'>.*?</span></span>)? <small><span class='nf'>total downloads", page, int), sum(per.values()))
+    C.same("Total downloads", _num(r"([\d,]+)(?:<span class='dlc'>.*?\)</span>)? <small><span class='nf'>total downloads", page, int), sum(per.values()))
     C.same("Installs, last 7 days Apple has posted", _num(r"<b>([\d,]+)</b> last 7 days", page, int), sum(per[d] for d in ds[-7:]))
     C.same("Installs this month", _num(r"last 7 days · <b>([\d,]+)</b> in ", page, int), sum(per[d] for d in ds if d[:7] == today.strftime("%Y-%m")))
     C.same("Installs since launch", _num(r"<b>([\d,]+)</b> total since launch", page, int), sum(per.values()))
