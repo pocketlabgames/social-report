@@ -118,7 +118,12 @@ def fetch(keys_dir, today):
         d = day.isoformat()
         age = (today - day).days
         if d not in iap or iap[d] is None or d not in iapn or d not in iapp or age <= 3:
-            v = _asc_day(c, key, day)
+            try:
+                v = _asc_day(c, key, day)
+            except RuntimeError:
+                if age > 1:
+                    raise
+                v = None   # Dec 3: Apple answers 500 for yesterday before it posts; that killed the fresh AdMob pull (report $1.99 vs AdMob $2.57)
             if v is not None or age > 1:
                 iap[d], iapn[d], iapp[d] = v if v is not None else (0.0, 0, {})
         day += dt.timedelta(days=1)

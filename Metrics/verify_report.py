@@ -72,7 +72,7 @@ def _sales(keys):
         for _ in range(3):
             r = requests.get("https://api.appstoreconnect.apple.com/v1/salesReports", headers=head, timeout=60,
                              params={"filter[frequency]": "DAILY", "filter[reportType]": "SALES", "filter[reportSubType]": "SUMMARY", "filter[vendorNumber]": c["vendor_number"], "filter[reportDate]": d, "filter[version]": "1_1"})
-            if r.status_code == 404:
+            if r.status_code == 404 or (r.status_code >= 500 and d == (dt.date.today() - dt.timedelta(days=1)).isoformat()):   # Dec 3: Apple answers 500 for yesterday before it posts
                 return d, None
             if r.ok:
                 return d, list(csv.DictReader(io.StringIO(gzip.decompress(r.content).decode()), delimiter="\t"))

@@ -43,7 +43,7 @@ def installs(keys_dir, today):
             r = requests.get(API + "/v1/salesReports", headers={"Authorization": "Bearer " + _token(c, key)}, timeout=60,
                              params={"filter[frequency]": "DAILY", "filter[reportType]": "SALES", "filter[reportSubType]": "SUMMARY",
                                      "filter[vendorNumber]": c["vendor_number"], "filter[reportDate]": d, "filter[version]": "1_1"})
-            if r.status_code == 404:   # no units that day, or (yesterday) not posted yet
+            if r.status_code == 404 or (age == 1 and r.status_code >= 500):   # no units that day, or (yesterday) not posted yet; Dec 3: Apple answers 500 before it posts
                 out[d] = None if age == 1 else 0
                 if out[d] == 0:
                     COUNTRIES[d] = {}
