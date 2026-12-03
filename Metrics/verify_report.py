@@ -381,8 +381,8 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.true(f"Quiet start {_lab}: row with 7 numbers", len(_cl) == 7, f"{len(_cl)} cells")
             if len(_cl) == 7:
                 C.same(f"Quiet start {_lab}: new players", n1(_cl[0], r"([\d,]+)"), _nn, 1)
-                for _i, _l in ((1, "1"), (2, "2"), (3, "3"), (4, "7")):
-                    C.same(f"Quiet start {_lab}: won level {_l}", n1(_cl[_i], r"<small>([\d,]+) of"), _ev.get(_l, 0), 3 if _k == "after" else 1) if "%" in _cl[_i] else C.true(f"Quiet start {_lab}: won level {_l} empty", not _ev.get("1"), _cl[_i])
+                for _i, _l in ((1, "1"), (2, "2"), (3, "3"), (4, "7")):   # Dec 2: rows that include today move between the build and the check (13 then 15 players on Dec 2): same allowance as other live counts
+                    C.same(f"Quiet start {_lab}: won level {_l}", n1(_cl[_i], r"<small>([\d,]+) of"), _ev.get(_l, 0), max(3 if _k == "after" else 1, wobble(_ev.get(_l, 0)) if _c == today else 0)) if "%" in _cl[_i] else C.true(f"Quiet start {_lab}: won level {_l} empty", not _ev.get("1"), _cl[_i])
                 C.same(f"Quiet start {_lab}: level 7 is a share of all new players, like the other columns", n1(_cl[4], r"of ([\d,]+)<") or 0, n1(_cl[0], r"([\d,]+)"), 0)
                 _nb = sum(min(one((_d0, _d0), flt=AND(released_only(_d0, _d0, _rel), has("firstSessionDate", _d0.strftime("%Y%m%d")), L1V)), next_day(_d0, _rel)) for _d0 in (_a + dt.timedelta(days=i) for i in range((min(_c, today - dt.timedelta(days=2)) - _a).days + 1)) if any(rel[v] <= _d0 for v in _rel)) if _k == "before" else None   # the later rows use the same code path; before is fixed and cheap to recount
                 if _nb is not None:
