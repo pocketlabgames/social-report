@@ -105,7 +105,7 @@ def _check_store(C, page, keys, today):
         _DC, _DD = json.loads(_dc.group(1)), json.loads(_dd.group(1))
         _bad = [d for d, cs in _DC.items() if sum(cs.values()) != _DD.get(d, 0)]
         C.true("Map pop-up: downloads by country add up to each day's downloads", not _bad and bool(_DC), f"{_bad[:5]}")
-    sales, on_sale = _sales(keys)
+    sales, on_sale = _sales(keys); C.on_sale = on_sale   # Dec 2: the game check still runs if a later store step fails (AdMob 500)
     first = {"1", "1F", "1T"}
     per = {d: int(sum(float(x["Units"] or 0) for x in rows if x["Product Type Identifier"] in first)) for d, rows in sales.items()}
     ds = sorted(per)
@@ -184,7 +184,12 @@ def _admob_all_sources(keys, start, end, by_format=False):
     A = "https://admob.googleapis.com/v1/"
     acct = s.get(A + "accounts", timeout=60).json()["account"][0]["name"]
     dr = {"startDate": {"year": start.year, "month": start.month, "day": start.day}, "endDate": {"year": end.year, "month": end.month, "day": end.day}}
-    r = s.post(A + acct + "/mediationReport:generate", json={"reportSpec": {"dateRange": dr, "dimensions": ["DATE", "AD_SOURCE"] + (["FORMAT"] if by_format else []), "metrics": ["ESTIMATED_EARNINGS", "IMPRESSIONS"], "localizationSettings": {"currencyCode": "USD"}}}, timeout=120)
+    import time as _t
+    for wait in (3, 10, 30, 0):   # Dec 2: AdMob answered 500 once and the check stopped; retry
+        r = s.post(A + acct + "/mediationReport:generate", json={"reportSpec": {"dateRange": dr, "dimensions": ["DATE", "AD_SOURCE"] + (["FORMAT"] if by_format else []), "metrics": ["ESTIMATED_EARNINGS", "IMPRESSIONS"], "localizationSettings": {"currencyCode": "USD"}}}, timeout=120)
+        if r.ok or r.status_code not in (429, 500, 502, 503) or not wait:
+            break
+        _t.sleep(wait)
     r.raise_for_status()
     out = {}
     for it in r.json():

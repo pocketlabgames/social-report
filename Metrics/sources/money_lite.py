@@ -39,7 +39,11 @@ def _admob(keys_dir, start, end):
                                          "endDate": {"year": end.year, "month": end.month, "day": end.day}},
                            "dimensions": ["DATE", "FORMAT"], "metrics": ["ESTIMATED_EARNINGS", "IMPRESSIONS"],
                            "localizationSettings": {"currencyCode": "USD"}}}
-    r = s.post(f"{ADMOB}{acct}/mediationReport:generate", json=body, timeout=120)   # Guy, Dec 2: networkReport is AdMob Network only and missed Unity (today $0.13 vs AdMob $0.40); mediation = every ad source, matches AdMob Home
+    for wait in (3, 10, 30, 0):   # Dec 2: AdMob answered 500 once and the whole check stopped; retry like the GA4 calls
+        r = s.post(f"{ADMOB}{acct}/mediationReport:generate", json=body, timeout=120)
+        if r.ok or r.status_code not in (429, 500, 502, 503) or not wait:
+            break
+        time.sleep(wait)   # Guy, Dec 2: networkReport is AdMob Network only and missed Unity (today $0.13 vs AdMob $0.40); mediation = every ad source, matches AdMob Home
     if not r.ok:
         raise RuntimeError(f"AdMob report {r.status_code}: {r.text[:200]}")
     out, rwd, fmt = {}, {}, {}
