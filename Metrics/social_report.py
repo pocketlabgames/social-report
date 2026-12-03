@@ -1485,8 +1485,7 @@ def game_section():
         GR = ([PB] if PB else []) + ([VB] if VB else [])
         for _xk, _xb in XB.items():
             GR.append(_xb)
-            if _xk == "v1_5_3":   # Guy, Dec 2: "do the same for the Day-1 by version chart": each 1.5.3+ version under the group, indented, not bold
-                GR += [{**dv, "label": v, "sub": 1} for v, dv in (G.get("d1v") or {}).items()]
+            # Guy, Dec 3: "remove the sub-items that break out 1.5.3": 1.5.3+ total only, no per-version rows
         if not GR:
             return ""
         def _kn(BB, k):
