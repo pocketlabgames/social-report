@@ -2210,7 +2210,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         lab = lambda full, short: f"<small><span class='nf'>{full}</span><span class='ns'>{short}</span></small>"   # Guy, Oct 30: short labels on phones
         top = ", ".join(f"{c} {n:,}" for c, n in sorted(COUNTRIES.items(), key=lambda x: -x[1])[:10])
         ctip = f" title='{html.escape(top)} (App Store first downloads since launch)'" if COUNTRIES else ""
-        cn = f"<span class='dlc'>&nbsp;(<span class='cclick' title='Downloads by country'>{len(COUNTRIES):,}</span>)</span>" if COUNTRIES else ""   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
+        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(COUNTRIES):,}</span>)</span>" if COUNTRIES else ""   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
         right = f"<div class='dayt'>{allv:,} {lab('total views', 'Views')}</div>" + (f"<div class='dayt'{ctip}>{tot_dl:,}{cn} {lab('total downloads', 'Downloads')}</div>" if tot_dl is not None else "")
         if REVIEWS.get("app_id"):   # Guy, Oct 30: App Store star ratings (every country with a download) + written reviews; no link
             avg = f" · {REVIEWS['avg']:.1f}★" if REVIEWS.get("avg") is not None else ""
