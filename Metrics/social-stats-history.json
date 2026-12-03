@@ -119480,11 +119480,11 @@
     }
   },
   {
-    "checked_at": "2026-12-03 17:34",
+    "checked_at": "2026-12-03 17:41",
     "source": "social_report.py",
     "instagram": {
       "posts": 303,
-      "views": 169625,
+      "views": 169644,
       "top_views": 2210,
       "likes": 276,
       "comments": 0,
@@ -119496,7 +119496,7 @@
     },
     "facebook": {
       "posts": 306,
-      "views": 57762,
+      "views": 57776,
       "top_views": 593,
       "likes": 142,
       "comments": 0,
