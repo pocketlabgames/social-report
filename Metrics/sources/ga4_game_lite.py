@@ -464,7 +464,11 @@ def fetch(keys_dir, today):
                 return 0
             fd = INN("firstSessionDate", sorted(ds))
             return _fun1(s, [AND(fil, fd, L1, NO_CT), AND(fil, fd, INN("eventName", names), NO_CT)], min(D(d) for d in ds).isoformat(), today.isoformat())[1]
-        ron, roff = {k: rq(R_ON, FD[k]) for k, _, _ in PER}, {k: rq2(R_OFF, FD[k]) for k, _, _ in PER}   # Nov 28: turned off read 0 with the launch-first order
+        # Dec 2: "on" = the card's new players (level 1 on the first day) whose reminder status came that same first day; one funnel per first day (was every
+        # player with a status who played level 1 on ANY day, so it passed the card's new players and the card was stuck at 100%: 100 vs Google 94-97)
+        _rd = sorted({d for k, _, _ in PER for d in FD[k] if base.get(d)})
+        _ron = _fun(s, _rd, fil, lambda d: (AND(INN("eventName", R_ON), INN("date", [d])), D(d)), first=True)
+        ron, roff = {k: sum(min(_ron.get(d, 0), base.get(d, 0)) for d in FD[k]) for k, _, _ in PER}, {k: rq2(R_OFF, FD[k]) for k, _, _ in PER}   # Nov 28: turned off read 0 with the launch-first order
         rfull = {k: rq2(["soft_authorized", "remind_allow"], FD[k]) for k, _, _ in PER}   # Guy, Nov 28: full reminders (the rest of "on" = quiet only)
         NEWN = {k: sum(base.get(d, 0) for d in FD[k]) for k, _, _ in PER}   # new players = first day on these versions, one number on every card
         # Nov 27: typical / top level of new players (played level 1): funnel L1 -> max level >= lv, asked only where the plain count could pass

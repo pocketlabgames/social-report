@@ -516,8 +516,11 @@ def _check_game(C, page, keys, today, G, on_sale):
     # Guy, Nov 21: Reminders on = new players (first opened in the last 7 days) with quiet (soft_provisional) or full reminders (soft_authorized / remind_allow)
     try:
         _co = AND(wk, among("firstSessionDate", [(d7[0] + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((today - d7[0]).days + 1)]))
-        _rn = one(d7, metrics=("totalUsers",), flt=AND(_co, L1V))   # Nov 27: new players = played level 1
-        _ro = funnel(d7[0], d7[1], [AND(_co, among("eventName", ["soft_provisional", "soft_authorized", "remind_allow"])), AND(_co, L1V)])[1]
+        _rn = sum(int(r[1][0]) for r in run(d7, ["firstSessionDate", "date"], flt=AND(_co, L1V)) if r[0][0] == r[0][1])   # Nov 27: new players = played level 1; Dec 2: on their first day, like the card
+        _ro = 0   # Dec 2: per first day, status that day -> level 1 that day (the card's new players), own funnel per day
+        for _i in range((today - d7[0]).days + 1):
+            _dk = (d7[0] + dt.timedelta(days=_i)).strftime("%Y%m%d"); _dd = d7[0] + dt.timedelta(days=_i)
+            _ro += funnel(_dd, _dd, [AND(wk, has("firstSessionDate", _dk), has("date", _dk), among("eventName", ["soft_provisional", "soft_authorized", "remind_allow"])), AND(wk, has("firstSessionDate", _dk), has("date", _dk), L1V)])[1]
         _rt = tile("Reminders on")
         C.same("Reminders on: new players (7 days)", n1(_rt[1], r"of ([\d,]+) new players"), _rn, max(1, wobble(_rn)))
         C.same("Reminders on: players with reminders (7 days)", n1(_rt[1], r"^([\d,]+) of"), _ro, max(1, wobble(_ro)))
