@@ -1603,7 +1603,7 @@ def game_section():
     d1t_html = d1t_chart()
     psel_html = " <select id='psel' class='psel' aria-label='Players'><option value='all'>All players</option><option value='new'>New players</option></select>"
     tsel_html = " <select id='tsel' class='psel' aria-label='Time'>" + "".join(f"<option value='{k}'{' selected' if k == 'd7' else ''}>{v}</option>" for k, v in PERS) + "</select>"   # Guy, Nov 25
-    gsel = lambda i: (f" <select id='{i}' class='gsel' aria-label='App versions'><option value='all'>All versions</option>" + (f"<option value='pre'>{e(PB['label'])}</option>" if PB else "") + f"<option value='vf'>{e(VB['label'])}</option>" + "".join(f"<option value='{k}'>{e(BX['label'])}</option>" for k, BX in XB.items()) + "</select>") if VB else ""   # Guy, Nov 16: one filter, shown on the tiles and the win rate chart
+    gsel = lambda i: (f" <select id='{i}' class='gsel' aria-label='App versions'><option value='all'>All versions</option>" + (f"<option value='pre'>{e(PB['label'])}</option>" if PB else "") + f"<option value='vf'>{e(VB['label'])}</option>" + "".join(f"<option value='{k}'>{e(BX['label'])}</option>" for k, BX in XB.items()) + "".join(f"<option disabled>{e(lab)} · not on the App Store yet</option>" for lab in G.get("vxnext") or []) + "</select>")   # Guy, Dec 3: "add 1.6.0+ to the version filter too" (greyed out until it is live) if VB else ""   # Guy, Nov 16: one filter, shown on the tiles and the win rate chart
     gsel_html = gsel("gsel") + psel_html + tsel_html + (" <button id='gdef' type='button' class='gdef'>Set as default</button>" if VB else "")
     top = lv[-1] if lv else 0
     steps = [s for s in list(range(1, 11)) + [11, 16, 21, 26, 31] if s <= top]   # Guy, Nov 6: early levels one by one, then steps of 5, then 31+
