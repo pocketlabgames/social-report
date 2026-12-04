@@ -1202,7 +1202,7 @@ def sources_section():
     return (f"<h2 class='sh' id='sec-sources'>Downloads and earnings by day</h2><div class='lgs' id='lgs-src' style='margin-top:6px'>{legend}</div><div class='chart' style='height:320px'><canvas id='srcc' role='img' aria-label='Per day: App Store downloads by source (left bar) and earnings, AdMob ads and App Store purchases (right bar)'></canvas></div>{rng}{js}")
 
 
-def search_section():
+def search_section(est=None, today=None):
     """Guy, Nov 17: App Store search, times shown (gray dotted, light gray fill, left axis) vs downloads from search
     (solid blue, light blue fill, right axis), with a projection to the next Sunday. Projection: each day = the same weekday
     last week; low = no growth, high = last week's growth (Mon-Sat and Sunday grown separately), line = halfway;
@@ -1225,6 +1225,9 @@ def search_section():
     gw, gs = max(1.0, min(gw, 3.0)), max(1.0, min(gs, 3.0))
     rate = sum(dl.get(d, 0) for d in wk1) / max(1, sum(imp.get(d, 0) for d in wk1))
     end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)   # through the next Sunday
+    today = today or dt.date.today()
+    if end < today:
+        end = today + dt.timedelta(days=(6 - today.weekday()) % 7)
     proj = []
     x = D(last) + dt.timedelta(days=1)
     while x <= end:
@@ -1243,6 +1246,28 @@ def search_section():
         m = imp.get(day(d, -7), 0) * (1 + f) / 2
         return round(m), round(m * sum(dl.get(x, 0) for x in w1) / max(1, sum(imp.get(x, 0) for x in w1)))
     ex = [expect(d) for d in days[:n0]]
+    # Guy, Dec 4: "Make this chart dynamically updated" -> "Yes, add estimates". Days after Apple's last search day,
+    # through today: downloads from search = Apple's number if posted, else the live download estimate (RevenueCat first
+    # opens, refreshed every 30 min) x last 7 days' search share; times shown = those downloads / last 7 days' rate.
+    # Apple's real numbers replace these as each day lands.
+    sw7 = [d for d in sorted(ASCSRC) if d <= last and any(k.startswith("dl_") for k in ASCSRC[d])][-7:]
+    tdl = sum(v for d in sw7 for k, v in ASCSRC[d].items() if k.startswith("dl_"))
+    share = sum(ASCSRC[d].get("dl_search", 0) for d in sw7) / tdl if tdl else 0
+    gap = [d for d in days[n0:] if D(d) <= today]
+    xdl, ximp = {}, {}
+    for d in gap:
+        a = dl.get(d)
+        if a is None and (est or {}).get(d) is not None:
+            xdl[d] = round(est[d] * share)
+        s_ = a if a is not None else xdl.get(d)
+        if s_ is not None and rate:
+            ximp[d] = round(s_ / rate)
+    def xi(X_, base):   # estimate line, joined to the last real point before it
+        out = [X_.get(d) for d in days]
+        for i in range(len(days) - 1):
+            if out[i] is None and days[i + 1] in X_ and days[i] not in X_:
+                out[i] = base.get(days[i])
+        return out
     sd = lambda d: D(d).strftime("%-m/%-d")
     pad = lambda: [None] * (n0 - 1)
     data = {"labels": [sd(d) for d in days], "full": [D(d).strftime("%a. %-m/%-d") for d in days],
@@ -1251,10 +1276,18 @@ def search_section():
             "lo": pad() + [imp[last]] + [p[1] for p in proj], "mid": pad() + [imp[last]] + [p[2] for p in proj], "hi": pad() + [imp[last]] + [p[3] for p in proj],
             "dlo": pad() + [dl.get(last, 0)] + [round(p[1] * rate) for p in proj], "dmid": pad() + [dl.get(last, 0)] + [round(p[2] * rate) for p in proj],
             "dhi": pad() + [dl.get(last, 0)] + [round(p[3] * rate) for p in proj], "n0": n0,
+            "ximp": xi(ximp, imp), "xdl": xi(xdl, dl), "today": today.isoformat() in xdl or today.isoformat() in ximp,
+            "tdi": days.index(today.isoformat()) if today.isoformat() in days else -1,
             "eimp": [e[0] for e in ex] + [p[2] for p in proj], "edl": [e[1] for e in ex] + [round(p[2] * rate) for p in proj]}
     P = proj[-1]
     note = (f"Projected {D(P[0]).strftime('%a %-m/%-d')}: about <b>{P[2]:,}</b> times shown and "
             f"<b>{round(P[2] * rate):,}</b> downloads.")   # Guy, Dec 2: range numbers removed
+    if gap:   # Guy, Dec 4: live estimates
+        ts_ = today.isoformat()
+        sofar = xdl.get(ts_, dl.get(ts_))
+        note = (f"Apple's search numbers run about 2 days behind; {sd(gap[0])}"
+                + (f" to {sd(gap[-1])}" if len(gap) > 1 else "") + " are estimates, updated every 30 minutes"
+                + (f" (today so far: <b>~{sofar:,}</b> downloads from search)" if sofar is not None else "") + ". " + note)
     js = """<script>window.SRCHCHART = () => { const X = __DATA__, cv = document.getElementById('srchc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';
  const L = (o) => Object.assign({pointRadius: 0, pointHoverRadius: 3, tension: .2, spanGaps: false}, o);
@@ -1266,11 +1299,14 @@ def search_section():
   L({label: 'Downloads', data: X.dl, yAxisID: 'y2', borderColor: '#2a78d6', borderWidth: 2, backgroundColor: 'rgba(42,120,214,.15)', fill: true}),
   L({label: 'dhi', data: X.dhi, yAxisID: 'y2', borderWidth: 0, fill: false}),
   L({label: 'dlo', data: X.dlo, yAxisID: 'y2', borderWidth: 0, backgroundColor: 'rgba(42,120,214,.12)', fill: '-1'}),
-  L({label: 'Downloads (projected)', data: X.dmid, yAxisID: 'y2', borderColor: '#2a78d6', borderDash: [6, 4], borderWidth: 1.5, fill: false})];
+  L({label: 'Downloads (projected)', data: X.dmid, yAxisID: 'y2', borderColor: '#2a78d6', borderDash: [6, 4], borderWidth: 1.5, fill: false}),
+  L({label: 'Times shown (estimated)', data: X.ximp, yAxisID: 'y', borderColor: '#b4b2a9', borderWidth: 2, pointRadius: c => X.ximp[c.dataIndex] != null && c.dataIndex >= X.n0 ? 3 : 0, pointBackgroundColor: '#b4b2a9', fill: false}),
+  L({label: 'Downloads (estimated)', data: X.xdl, yAxisID: 'y2', borderColor: '#7aaae6', borderWidth: 2, pointRadius: c => X.xdl[c.dataIndex] != null && c.dataIndex >= X.n0 ? 3 : 0, pointBackgroundColor: '#7aaae6', fill: false})];
  const n = v => v == null ? '-' : Math.round(v).toLocaleString();   // Guy, Nov 20: pop-up = table, Actual vs Expected
  const html = i => `<div class="ctt-h">${X.full[i]}</div><div class="stt"><span></span><small>Actual</small><small>Expected</small>`
-  + `<span><i style="background:#c9c8c2"></i>Times shown</span><b>${n(X.imp[i])}</b><b>${n(X.eimp[i])}</b>`
-  + `<span><i style="background:#2a78d6"></i>Downloads</span><b>${n(i < X.n0 ? X.dl[i] : null)}</b><b>${n(X.edl[i])}</b></div>`;
+  + `<span><i style="background:#c9c8c2"></i>Times shown</span><b>${X.imp[i] != null ? n(X.imp[i]) : (i >= X.n0 && X.ximp[i] != null ? '~' + n(X.ximp[i]) : '-')}</b><b>${n(X.eimp[i])}</b>`
+  + `<span><i style="background:#2a78d6"></i>Downloads</span><b>${i < X.n0 || X.dl[i] != null ? n(X.dl[i]) : (X.xdl[i] != null ? '~' + n(X.xdl[i]) : '-')}</b><b>${n(X.edl[i])}</b></div>`
+  + (i >= X.n0 && (X.ximp[i] != null || X.xdl[i] != null) ? `<div class="ctt-n" style="font-size:12px;opacity:.75;margin-top:4px">~ = estimate${i === X.tdi ? ', today so far' : ''}; Apple's number replaces it</div>` : '');
  const tt = ({chart: c, tooltip: t}) => { let el = c.canvas.parentNode.querySelector('.ctt');
   if (!el) { el = document.createElement('div'); el.className = 'ctt'; c.canvas.parentNode.appendChild(el); }
   if (!t.opacity || !t.dataPoints.length) { el.style.opacity = 0; return; }
@@ -1288,8 +1324,9 @@ def search_section():
  if (window.RANGE) RANGE(ch, X.labels, X.labels.map((_, i) => X.imp[i] != null ? X.imp[i] : X.mid[i]), document.getElementById('rngh'), document.getElementById('rnghl')); }; </script>""".replace("__DATA__", json.dumps(data))
     sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
     s1, s2, s3 = sw("stroke='#888780' stroke-dasharray='2 3'"), sw("stroke='#2a78d6'"), sw("stroke='#2a78d6' stroke-dasharray='6 4' opacity='.7'")
+    s4 = sw("stroke='#7aaae6'")
     legend = (f"<span class='lg'>{s1}Times shown in search (left)</span><span class='lg'>{s2}Downloads from search (right)</span>"
-              f"<span class='lg'>{s3}Projected</span>")
+              f"<span class='lg'>{s4}Estimated (until Apple posts)</span><span class='lg'>{s3}Projected</span>")
     return (f"<h2 class='sh' id='sec-search'>App Store search</h2><div class='lgs' style='margin-top:6px'>{legend}</div>"
             f"<div class='chart' style='height:300px'><canvas id='srchc' role='img' aria-label='App Store search: times shown and downloads per day, with a projection to next Sunday'></canvas></div>{RNG('rngh')}"
             f"<p class='sub' style='margin:4px 0 14px'>{note}</p>{js}")
@@ -2795,7 +2832,7 @@ def main():
             old = write_html(day["since"].strftime("%b %-d, %Y · %-I:%M %p"), build_rows(bsnap, bprev, rd), rd, bsnap, bprev,
                              blabels, bser, "history file", [], (), None, None, None, dry=True)
     phist = json.load(open(POSTS_HIST)) if os.path.exists(POSTS_HIST) else []
-    src_html = sources_section() + search_section()   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
+    src_html = sources_section() + search_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now), now.date())   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
     posts_html = game_section() + posts_section(POSTS, phist, now)
     if complete and POSTS:
         phist.append({"checked_at": now.strftime("%Y-%m-%d %H:%M"), "posts": {**CARRY, **{r["id"]: r["views"] for r in POSTS}}})
