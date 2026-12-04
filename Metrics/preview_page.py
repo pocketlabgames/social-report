@@ -56,20 +56,22 @@ def _chg(cur, old, pts=False):
     return f"<small class='{'nup' if p > 0 else 'ndn'}'>{'▲' if p > 0 else '▼'} {abs(p):.0f}% vs week before</small>"
 
 
-def summary(money, installs, ret, game, labels, series, plat, today):
+def summary(money, installs, ret, game, labels, series, plat, today, est=None, mt=None):
     """The six summary tiles: last 7 complete days vs the 7 before. Every number comes from the same data as the main page."""
     T = []
+    ts = today.isoformat()
+    so = lambda v: f"Today so far: <b>{v}</b>"   # Guy, Dec 3: "yes, add it": each card also shows today, so it moves during the day
     md = lambda d: f"{d.month}/{d.day}"
     rng = lambda e: f"{md(e - dt.timedelta(days=6))}–{md(e)}"
     earn = {k: ((m or {}).get("ads") or 0) + ((m or {}).get("iap") or 0) if (m or {}).get("ads") is not None else None for k, m in (money or {}).items()}
     w = _wk(earn, today)
     if w:
         y = earn.get(w[2].isoformat())
-        T.append(("earn", f"${w[0]:,.2f}", f"Earned {rng(w[2])}", _chg(w[0], w[1]), f"${y:,.2f} on {md(w[2])}"))
+        T.append(("earn", f"${w[0]:,.2f}", f"Earned {rng(w[2])}", _chg(w[0], w[1]), so(f"${(mt if mt is not None else (earn.get(ts) or 0)):,.2f}")))
     w = _wk({k: v for k, v in (installs or {}).items()}, today)
     if w:
         y = installs.get(w[2].isoformat())
-        T.append(("dl", f"{w[0]:,}", f"Downloads {rng(w[2])}", _chg(w[0], w[1]), f"{y:,} on {md(w[2])}"))
+        T.append(("dl", f"{w[0]:,}", f"Downloads {rng(w[2])}", _chg(w[0], w[1]), so(f"~{(est or {})[ts]:,}") if ts in (est or {}) else f"{y:,} on {md(w[2])}"))
     try:
         dd = json.loads((ret or {}).get("d1days") or "{}")
     except Exception:
@@ -84,14 +86,14 @@ def summary(money, installs, ret, game, labels, series, plat, today):
     pv = {k: (v or {}).get("players") for k, v in D.items()}
     w = _wk(pv, today)
     if w:
-        T.append(("pl", f"{w[0] / 7:,.0f}", "Players per day", _chg(w[0], w[1]), f"average {rng(w[2])}"))
+        T.append(("pl", f"{w[0] / 7:,.0f}", "Players per day", _chg(w[0], w[1]), so(f"{pv[ts]:,}") if pv.get(ts) is not None else f"average {rng(w[2])}"))
     rv = {k: (m or {}).get("rwd") for k, m in (money or {}).items()}
     w = _wk(rv, today)
     if w:
-        T.append(("rw", f"{w[0]:,}", f"Reward videos {rng(w[2])}", _chg(w[0], w[1]), f"{rv.get(w[2].isoformat()):,} on {md(w[2])}"))
+        T.append(("rw", f"{w[0]:,}", f"Reward videos {rng(w[2])}", _chg(w[0], w[1]), so(f"{rv[ts]:,}") if rv.get(ts) is not None else f"{rv.get(w[2].isoformat()):,} on {md(w[2])}"))
     if labels and all(len(series.get(p) or []) >= 15 for p in plat):
         tot = [sum((series[p][i] or 0) for p in plat) for i in range(-15, 0)]
-        T.append(("vw", f"{sum(tot[7:14]):,}", f"Social views {rng(today - dt.timedelta(days=1))}", _chg(sum(tot[7:14]), sum(tot[0:7])), f"+{tot[14]:,} so far today"))
+        T.append(("vw", f"{sum(tot[7:14]):,}", f"Social views {rng(today - dt.timedelta(days=1))}", _chg(sum(tot[7:14]), sum(tot[0:7])), so(f"+{tot[14]:,}")))
     return T
 
 
@@ -104,7 +106,7 @@ body.np main{padding-top:10px}
 .nk .t{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;cursor:default;text-align:left;font:inherit;color:inherit}
 .nk a.t{text-decoration:none;cursor:pointer} .nk a.t:hover{border-color:#2A78D6}
 .nk b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15} .nk span{font-size:13px;color:var(--ink2)}
-.nk small{font-size:12px;color:var(--muted)} .nk small.nup{color:#1E9E55;font-weight:600} .nk small.ndn{color:#E5484D;font-weight:600}
+.nk small{font-size:12px;color:var(--muted)} .nk small b{font-size:12px;font-weight:600;color:var(--ink2)} .nk small.nup{color:#1E9E55;font-weight:600} .nk small.ndn{color:#E5484D;font-weight:600}
 .ns2{font-size:20px;font-weight:600;margin:34px 0 4px;padding-top:16px;border-top:1px solid var(--line)} .ns2:first-of-type{border-top:0}
 body.np h2.sh:not(.ns2){font-size:16px;font-weight:500;margin:18px 0 4px;border:0;padding:0} body.np h2.sh .totop{display:none}
 body.np p.sub{display:none} body.np p.sub:has(.gctl),body.np p.sub.gempty{display:block;margin:0 0 6px}
@@ -158,7 +160,7 @@ def build(doc, tiles, stamp, back_href):
     """The preview page: the main page's HTML + the summary on top + the script that moves sections into the new order."""
     tl = "".join(
         (f"<a class='t{' eclick' if k == 'earn' else ''}' href='#' data-k='{k}'>" if k in ("dl", "earn") else "<div class='t'>")
-        + f"<b>{html.escape(v)}</b><span>{html.escape(lab)}</span>{chg}<small>{html.escape(sub)}</small>"
+        + f"<b>{html.escape(v)}</b><span>{html.escape(lab)}</span>{chg}<small>{sub}</small>"
         + ("</a>" if k in ("dl", "earn") else "</div>")
         for k, v, lab, chg, sub in tiles)
     head = (f"<div class='nph'><h1>Beaker Lab<small>Updated {html.escape(stamp)} · each card: last 7 full days vs the 7 before</small></h1>"

@@ -2683,7 +2683,7 @@ if (window.GAMECHART) GAMECHART();   // Guy, Nov 2: Firebase game stats charts  
     open(OUT_HTML, "w").write(doc)
     if not dry:   # Guy, Dec 3: "new site preview": the same page, streamlined (preview_page.py)
         try:
-            tiles = preview_pill.summary(money_daily, installs, RET, GAME, labels, series, PLAT, dt.date.today())
+            tiles = preview_pill.summary(money_daily, installs, RET, GAME, labels, series, PLAT, dt.date.today(), est, (money or {}).get("t"))
             pv = preview_pill.build(doc.replace(preview_pill.pill("preview.html" if SITE else "Preview.html", "New site preview"), ""), tiles, stamp, "index.html" if SITE else "Social Report.html")
             open(os.path.join(HERE, "Preview.html"), "w").write(pv)
         except Exception as x:
