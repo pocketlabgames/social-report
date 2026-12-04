@@ -27,7 +27,8 @@ VF = (1, 3, 11)   # Guy, Nov 16: Game stats filter "1.3.11+"
 VF_TO = (1, 3, 17)   # Guy, Nov 22: "1.3.11 to 1.3.17" (only the newest option keeps the +)
 VX = [((1, 3, 18), (1, 3, 23), "1.3.18 to 1.3.23"), ((1, 4, 0), (1, 5, 0), "1.4.0 to 1.5.0"), ((1, 5, 1), (1, 5, 2), "1.5.1 to 1.5.2"), ((1, 5, 3), (1, 5, 99), "1.5.3 to 1.5.7"), ((1, 6, 0), None, None)]   # Guy, Dec 3: "add 1.6.0+"; 1.5.3+ keeps its name but stops before 1.6.0 ("They shouldn't" include 1.6.0+)   # Guy, Nov 29: Day-1 chart regrouped like Quiet start (1.5.1 to 1.5.2, 1.5.3+)   # Guy, Nov 28: same groups as Quiet start   # Guy, Nov 26: "Build a 1.5.0+ section into game analytics wherever it needs it"; 1.4.0+ became 1.4.0 to 1.4.2
    # Guy, Nov 24: 1.3.18 to 1.3.23 grouped, new 1.4.0+ (was 1.3.18/19 and 1.3.20+, Nov 22); only an open-ended option has a +; each option shows once that version is on the App Store (vers stops at the live version), until then "vxnext" lists its label for the Day-1 chart
-AB = lambda g: {"filter": {"fieldName": "customUser:open_ab", "stringFilter": {"value": g}}}   # Guy, Dec 3: 1.6.0 full-game A/B group (save 723)
+AB = lambda g: {"filter": {"fieldName": "customUser:open_ab", "stringFilter": {"value": g}}}
+ABANY = {"filter": {"fieldName": "customUser:open_ab", "inListFilter": {"values": ["A", "B"]}}}   # Guy, Dec 4: "Remove the no group player from 1.6.0+": 1.6.0+ = Group A + Group B only   # Guy, Dec 3: 1.6.0 full-game A/B group (save 723)
 QS_FROM = dt.date(2026, 11, 25)   # Guy, Nov 24: "track the quiet start update made today" (live config, done Nov 24 10:13 AM ET). "why isn't it showing the 3 new players": Nov 24 counts from 10:13 AM (Google's clock here is UTC-4, so hour 11+; nobody first opened 11:00-11:12), today so far included
 QS_OLDER = (dt.date(2026, 11, 15), dt.date(2026, 11, 23))   # Guy, Nov 25: "add the version before" = 1.3.11 to 1.3.17, the same first days as its tiles
 QS_BEFORE = (dt.date(2026, 11, 21), dt.date(2026, 11, 23))   # before = new players on 1.3.20+ on these first days
@@ -516,8 +517,8 @@ def fetch(keys_dir, today):
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}
         return S
 
-    def block(vf, since, until, label):
-        vfil = {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": vf}}}]}}   # newer already drops pre-release test days
+    def block(vf, since, until, label, extra=None):
+        vfil = {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": vf}}}] + ([extra] if extra else [])}}   # Guy, Dec 4: extra = ABANY for 1.6.0+   # newer already drops pre-release test days
         dr = {"startDate": since.isoformat(), "endDate": until.isoformat()}
         B = {"label": label, "vers": vf, "since": since.isoformat(), "until": until.isoformat()}   # Guy, Nov 25: the cards have their own counts (tiles, below); blocks feed the charts
         B["freach"] = reached(vfil, dr, STEPS)   # Guy, Nov 16: "How far players get" for the newest versions (players who reached each step)
@@ -619,10 +620,10 @@ def fetch(keys_dir, today):
              "after140": ex.submit(quiet, [v for v in vers if (1, 4, 0) <= _ver(v) <= (1, 5, 0)], QS_FROM, today),   # Guy, Nov 28: 1.5.0 joins 1.4.0 to 1.4.2 ("1.4.0 to 1.5.0")
              "after151": ex.submit(quiet, [v for v in vers if (1, 5, 1) <= _ver(v) <= (1, 5, 2)], QS_FROM, today),   # Guy, Nov 29: "Group 1.5.1/2"
              "after153": ex.submit(quiet, [v for v in vers if (1, 5, 3) <= _ver(v) < (1, 6, 0)], QS_FROM, today),   # Guy, Dec 3: 1.6.0+ not inside 1.5.3+
-             "after160": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 0)], QS_FROM, today),
+             "after160": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 0)], QS_FROM, today, ABANY),   # Guy, Dec 4: no-group players out
              **{"after160" + g: ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 0)], QS_FROM, today, AB(g)) for g in "AB"}}   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
         # Guy, Dec 3: per-version Day-1 rows under 1.5.3+ removed, so no per-version Day-1 pulls
-        F = {k: ex.submit(block, *v) for k, v in J.items()}
+        F = {k: ex.submit(block, *v, ABANY if k == "v1_6_0" else None) for k, v in J.items()}   # Guy, Dec 4: 1.6.0+ chart rows = Group A + Group B
         if "v1_6_0" in J:   # Guy, Dec 3: Day-1 chart, 1.6.0+ split into A/B groups (user property open_ab, registered in GA4 Dec 3)
             _v6, _s6 = J["v1_6_0"][0], J["v1_6_0"][1]
             _f6 = {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": _v6}}}]}}

@@ -1576,16 +1576,7 @@ def game_section():
             w = q["w"]; pc = lambda k, m, c="": f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
             return f"<td>{n:,}</td>" + pc(w["1"], n) + pc(w["2"], n) + pc(w["3"], n) + pc(w["7"], n, " class='m'") + pc(q["l10"], n) + pc(*q["back"])
         rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0+", "from its App Store day", Q.get("after160") or {})]   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
-        def nogroup():   # Guy, Dec 3: players GA4 has no open_ab for (started before the field was registered): their own row, so A + B + No group = 1.6.0+
-            T, A, B = (Q.get(k) or {} for k in ("after160", "after160A", "after160B"))
-            n = T.get("n", 0) - A.get("n", 0) - B.get("n", 0)
-            if n <= 0:
-                return None
-            d = lambda f: (T.get(f) or 0) - (A.get(f) or 0) - (B.get(f) or 0)
-            return {"n": n, "l10": d("l10"), "w": {k: (T.get("w") or {}).get(k, 0) - (A.get("w") or {}).get(k, 0) - (B.get("w") or {}).get(k, 0) for k in ("1", "2", "3", "7")},
-                    "back": [((T.get("back") or [0, 0])[i]) - ((A.get("back") or [0, 0])[i]) - ((B.get("back") or [0, 0])[i]) for i in (0, 1)]}
-        NG = nogroup()
-        ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}'><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB") + (f"<tr class='qv'><td>No group</td>{cells(NG)}</tr>" if NG else "")
+        ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}'><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB")
         body = "".join(f"<tr{'' if q.get('n') else ' class=w'}><td><b>{a}</b><small>{b}</small></td>{cells(q)}</tr>" + (ab_rows() if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
