@@ -201,8 +201,10 @@ def _many(s, bodies):
     """Guy, Nov 20: the per-level questions ran one after another and the step took ~10 min (one more question per new
     highest level, every day). Same questions, 8 at a time (GA4 allows 10 at once per property); answers in the same order."""
     from concurrent.futures import ThreadPoolExecutor
+    # Dec 5 (Guy: "fix the questions check too"): 5 per batchRunReports call, like the cards' questions (_runs); ~270 calls became ~60, same answers
+    chs = [bodies[i:i + 5] for i in range(0, len(bodies), 5)]
     with ThreadPoolExecutor(8) as ex:
-        return list(ex.map(lambda b: _run(s, b), bodies))
+        return [r for rs in ex.map(lambda ch: _runs(s, ch), chs) for r in rs]
 
 
 def _ver(v):
