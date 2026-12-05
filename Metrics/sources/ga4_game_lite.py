@@ -359,10 +359,6 @@ def fetch(keys_dir, today):
              for v in vers for pre in [[(START + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((rel(v) - START).days)]] if pre]
     if tests:
         newer = {"andGroup": {"expressions": [newer, {"notExpression": {"orGroup": {"expressions": tests}}}]}}
-    def newer_of(vs):   # Dec 5: the same test-day rule for just these versions (a difficulty-group question with every version's test days hit GA4's "limited to 9 dimensions"; same players, checked)
-        t = [x for x in tests if x["andGroup"]["expressions"][0]["filter"]["stringFilter"]["value"] in vs]
-        n = {"filter": {"fieldName": "appVersion", "inListFilter": {"values": [v for v in vers if v in vs]}}}
-        return {"andGroup": {"expressions": [n, {"notExpression": {"orGroup": {"expressions": t}}}]}} if t else n
     for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": newer}):
         out["daily"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {})["players"] = int(n)
     evf = {"andGroup": {"expressions": [{"filter": {"fieldName": "eventName", "inListFilter": {"values": EVENTS}}}, newer]}}
@@ -461,9 +457,16 @@ def fetch(keys_dir, today):
 
     def tiles(vs, allv, since=START, until=today, extra=None):   # extra (Guy, Dec 5): A/B group filter for the 1.6.0+ cards' Group A / Group B lines   # since / until = the version group's own days: new players of a group started on it (players who updated into it are not new)
         FD = {k: {d for d in v if key(since) <= d <= key(until)} for k, v in FDS.items()}
-        fil = AND(newer_of(vs) if extra else newer, INN("appVersion", vs), extra)
+        fil = AND(INN("appVersion", vs) if extra else newer, INN("appVersion", vs), extra)
         L1 = l1of(fil)   # Dec 5: same players, under GA4's 9-field limit when a group filter is on (plain L1 otherwise, so saved answers stay the same)
         rgs = [{"startDate": a.isoformat(), "endDate": b.isoformat(), "name": k} for k, a, b in PER]
+        if extra:   # Dec 5: difficulty groups (diff_ab, 1.6.5+ only): GA4 takes one field too many with the test-day date rule, so the days start on 1.6.5's
+            g0 = min((rel(v) for v in vers if _ver(v) >= (1, 6, 5)), default=None)   # release day instead (same effect: review/test days before it are out)
+            if not g0:
+                return {}   # 1.6.5 not live yet: no split, no GA4 questions
+            rgs = [{"startDate": max(a, g0).isoformat(), "endDate": b.isoformat(), "name": k} for k, a, b in PER if b >= g0]
+            if not rgs:
+                return {}
 
         def q(dims, mets, *f):   # rows as (first day, other dims..., period), values
             chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]   # GA4: at most 4 date ranges per question; the questions go in one batch call (Dec 1)
