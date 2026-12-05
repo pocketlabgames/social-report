@@ -109,7 +109,8 @@ def _canon(x):
     """Same question, same fingerprint: inListFilter values sorted (Dec 5, "track it down": the version list comes back from GA4 ranked
     by players, so 1.6.3 passing an older version reordered it and ~400 saved answers stopped matching every other refresh)."""
     if isinstance(x, dict):
-        return {k: (sorted(v) if k == "values" and isinstance(v, list) and all(isinstance(i, str) for i in v) else _canon(v)) for k, v in x.items()}
+        return {k: (sorted(v) if k == "values" and isinstance(v, list) and all(isinstance(i, str) for i in v) else
+                    sorted((_canon(i) for i in v), key=lambda i: json.dumps(i, sort_keys=True)) if k == "expressions" and isinstance(v, list) else _canon(v)) for k, v in x.items()}   # Dec 5: and/or groups in any order (the per-version test-day rules follow the same player ranking; live still reused only 6 of 411)
     if isinstance(x, list):
         return [_canon(i) for i in x]
     return x
