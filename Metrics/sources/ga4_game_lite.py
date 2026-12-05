@@ -83,6 +83,23 @@ def _post(s, *a, **k):
 # answer (GA4 takes events up to 72 h late), so its answer is kept in cache/ga4-cache.json (key = fingerprint of the exact question) and
 # not asked again. Was funnels only, keyed by the whole question (10 MB) and never carried between GitHub runs; the workflow now restores it.
 HITS = [0]
+def _ge_re(n):
+    """RE2 for whole numbers >= n (no leading zeros). Dec 5: the level filters listed every max_level seen so far, so each new level a player
+    reached changed ~400 questions and the saved answers never matched on the live refreshes; a pattern stays the same."""
+    n = max(int(n), 0); s = str(n); d = len(s)
+    alts = [r"[1-9]\d{%d,}" % d] if d >= 1 else []
+    for i in range(d):
+        lo = int(s[i]) + 1
+        if lo <= 9 and not (i == 0 and d > 1 and lo == 0):
+            alts.append(s[:i] + (f"[{lo}-9]" if lo < 9 else "9") + (r"\d{%d}" % (d - i - 1) if d - i - 1 else ""))
+    alts.append(s)
+    return "^(?:" + "|".join(alts) + ")$"
+
+
+def GE(n, field="customUser:max_level"):
+    return {"filter": {"fieldName": field, "stringFilter": {"matchType": "FULL_REGEXP", "value": _ge_re(n)}}}
+
+
 def _fin(body):
     cut = (dt.date.today() - dt.timedelta(days=3)).isoformat()
     ends = [r.get("endDate", "") for b in [body] + list(body.get("requests") or []) for r in b.get("dateRanges") or []]
@@ -382,7 +399,7 @@ def fetch(keys_dir, today):
     # all players): ~15 questions instead of one per level ever reached (~300; the refresh hit 1,010 questions). Same numbers on the page.
     need = sorted({lvs[0]} | {min(x for x in lvs if x >= st) for st in STEPS if any(x >= st for x in lvs)}) if lvs else []
     rs = _many(s, [{"dateRanges": [{"startDate": dall["startDate"], "endDate": dall["endDate"]}], "metrics": [{"name": "activeUsers"}],
-                    "dimensionFilter": {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= lv]}}}]}}} for lv in need])
+                    "dimensionFilter": {"andGroup": {"expressions": [newer, GE(lv)]}}} for lv in need])
     for lv, r in zip(need, rs):
         out["reach"][str(lv)] = int(r[0][1][0]) if r else 0
     # Guy, Nov 6: split each bar: played in the last 3 days (today + 2 before) = still playing; the rest of that bar has left
@@ -390,10 +407,10 @@ def fetch(keys_dir, today):
         ks = [lv for lv in st if any(x >= lv for x in lvs)]
         if l1:
             plain = reached(base, dr, st)
-            ml = lambda lv: {"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= lv]}}}
+            ml = lambda lv: GE(lv)
             return {str(lv): (_fun1(s, [{"andGroup": {"expressions": [base, l1of(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[0 if lv <= 1 else 1]
                               if plain.get(str(lv)) else 0) for lv in ks}
-        rs = _many(s, [{"dateRanges": [dr], "metrics": [{"name": "activeUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base] + [{"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= lv]}}}]}}} for lv in ks])
+        rs = _many(s, [{"dateRanges": [dr], "metrics": [{"name": "activeUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base] + [GE(lv)]}}} for lv in ks])
         return {str(lv): int(next(iter(r), ([], [0]))[1][0]) for lv, r in zip(ks, rs)}
     out["active"] = reached(newer, {"startDate": max(today - dt.timedelta(days=QUIT_DAYS - 1), START).isoformat(), "endDate": today.isoformat()}, STEPS)
     # Guy, Nov 6: did 1.3.4 help? New players only (first opened the game after it came out) vs new players before it, so updaters with high levels don't flatter it
@@ -485,7 +502,7 @@ def fetch(keys_dir, today):
 
         def reach(lv):   # plain counts; for "new" an upper bound (reinstalls included), see half_new
             if lv not in cache:
-                cache[lv] = add(q([], ["activeUsers"], INN("customUser:max_level", [str(x) for x in every if x >= lv]))) if any(x >= lv for x in every) else {}
+                cache[lv] = add(q([], ["activeUsers"], GE(lv))) if any(x >= lv for x in every) else {}
             return cache[lv]
         half, grp = {}, {}
         for sr, ls in lvl.items():
@@ -507,7 +524,7 @@ def fetch(keys_dir, today):
         # level 10 on day one: the max level can't sit in the same question as L1 (GA4 reads it off the level-1 event = 1), so funnel L1 -> level 10+ that day,
         # only on days where the plain count (reinstalls included) is above 0
         D = lambda k: dt.datetime.strptime(k, "%Y%m%d").date()
-        _m10 = INN("customUser:max_level", [str(x) for x in lvs if x >= 10] or ["x"])
+        _m10 = GE(10)
         _h = [d for (d, d2), n in two(_m10).items() if d == d2 and n and base.get(d)]
         hi10 = {(d, d): n for d, n in _fun(s, _h, fil, lambda d: (AND(_m10, INN("date", [d])), D(d))).items()}
         W1 = {"today": span(max(START, today - dt.timedelta(days=1)), today - dt.timedelta(days=1)), "yest": span(max(START, today - dt.timedelta(days=2)), today - dt.timedelta(days=2)), "d7": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=2))}
@@ -554,7 +571,7 @@ def fetch(keys_dir, today):
                 if not reach(lv).get((k, "new"), {}).get("n", 0):
                     return 0
                 if lv not in memo:
-                    memo[lv] = _fun1(s, [AND(fil, fd, L1, NO_CT), AND(fil, fd, INN("customUser:max_level", [str(x) for x in every if x >= lv]), NO_CT)], D(ds[0]).isoformat(), today.isoformat())[1]
+                    memo[lv] = _fun1(s, [AND(fil, fd, L1, NO_CT), AND(fil, fd, GE(lv), NO_CT)], D(ds[0]).isoformat(), today.isoformat())[1]
                 return memo[lv]
             lo, hi = 0, len(ls)
             while hi - lo > 1:
@@ -650,7 +667,7 @@ def fetch(keys_dir, today):
         # Nov 27 (Guy: "how come only 50% passed level one?"): new players = played level 1 on their first day (L1); 2 of the 6 "1.5.0+" players were
         # reinstalls that opened on level 6. Won level 2 / 3 / 7 the same day go through a funnel (step 1 = L1 that day), so a reinstall's wins never count.
         base = {d: int(n) for (d, d2), (n,) in ask(["firstSessionDate", "date"], "activeUsers", l1of(fil)) if d == d2}
-        m10 = {"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= 10] or ["x"]}}}
+        m10 = GE(10)
         D0 = lambda d: dt.datetime.strptime(d, "%Y%m%d").date()
         on = lambda f, v: {"filter": {"fieldName": f, "stringFilter": {"value": v}}}
         h10 = [d for (d, d2), (n,) in ask(["firstSessionDate", "date"], "activeUsers", m10) if d == d2 and n and base.get(d)]   # plain count first, funnel only where it is above 0
@@ -679,7 +696,7 @@ def fetch(keys_dir, today):
             return r[1], r[2]
         W = {k: two({"andGroup": {"expressions": [on("eventName", "lv_win_" + k), on("date", "20261124")]}}) for k in ("1", "2", "3", "7")}
         n = W["1"][0]
-        l10 = two({"andGroup": {"expressions": [{"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= 10]}}}, on("date", "20261124")]}})[1]
+        l10 = two({"andGroup": {"expressions": [GE(10), on("date", "20261124")]}})[1]
         bk = [two(on("date", "20261125"), "2026-11-25")[1], n] if today >= dt.date(2026, 11, 26) else [0, 0]
         return {"n": n, "l10": l10, "w": {k: v[1] for k, v in W.items()}, "back": bk}
 
