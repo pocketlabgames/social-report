@@ -52,7 +52,7 @@ L1 = {"orGroup": {"expressions": [{"andGroup": {"expressions": [{"filter": {"fie
                                                                 {"filter": {"fieldName": "customEvent:level", "stringFilter": {"value": "1"}}}]}},
                                   {"filter": {"fieldName": "eventName", "inListFilter": {"values": ["first_open_level", "level1_open"]}}}]}}
 L1X = {"filter": {"fieldName": "eventName", "inListFilter": {"values": ["lv_start_1", "lv_win_1", "first_open_level", "level1_open"]}}}   # Dec 5: same players as L1 (148 = 148 on 1.5.x, Nov 25-Dec 4) without customEvent:level, so an open_ab group stays under GA4's 9 fields
-l1 = lambda f: L1X if "customUser:open_ab" in json.dumps(f) else L1   # Dec 5: 1.6.0+ / Group A / Group B questions hit "limited to 9 dimensions" once Dec 3 was a complete day
+l1of = lambda f: L1X if "customUser:open_ab" in json.dumps(f) else L1   # Dec 5: 1.6.0+ / Group A / Group B questions hit "limited to 9 dimensions" once Dec 3 was a complete day
 
 
 def no_ct(body):
@@ -168,7 +168,7 @@ def _fun(s, days, flt, step2, first=False):
 
     def ask(d):
         f2, n = step2(d)
-        s1 = {"andGroup": {"expressions": [flt, on("firstSessionDate", d), on("date", d), l1(flt), NO_CT]}}
+        s1 = {"andGroup": {"expressions": [flt, on("firstSessionDate", d), on("date", d), l1of(flt), NO_CT]}}
         if first:
             return _fun1(s, [{"andGroup": {"expressions": [flt, on("firstSessionDate", d), f2, NO_CT]}}, s1], f"{d[:4]}-{d[4:6]}-{d[6:]}", n.isoformat())[1]
         return _fun1(s, [s1, f2], f"{d[:4]}-{d[4:6]}-{d[6:]}", n.isoformat())[1]
@@ -330,7 +330,7 @@ def fetch(keys_dir, today):
         if l1:
             plain = reached(base, dr, st)
             ml = lambda lv: {"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= lv]}}}
-            return {str(lv): (_fun1(s, [{"andGroup": {"expressions": [base, l1(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[0 if lv <= 1 else 1]
+            return {str(lv): (_fun1(s, [{"andGroup": {"expressions": [base, l1of(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[0 if lv <= 1 else 1]
                               if plain.get(str(lv)) else 0) for lv in ks}
         rs = _many(s, [{"dateRanges": [dr], "metrics": [{"name": "activeUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base] + [{"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= lv]}}}]}}} for lv in ks])
         return {str(lv): int(next(iter(r), ([], [0]))[1][0]) for lv, r in zip(ks, rs)}
@@ -542,14 +542,14 @@ def fetch(keys_dir, today):
         if c_end >= since:
             cd = lambda a, b: [(a + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((b - a).days + 1)]
             base = {d: int(n) for (d, d2), (n,) in _run(s, {"dateRanges": [{"startDate": since.isoformat(), "endDate": c_end.isoformat()}], "dimensions": [{"name": "firstSessionDate"}, {"name": "date"}], "metrics": [{"name": "activeUsers"}],
-                    "dimensionFilter": {"andGroup": {"expressions": [vfil, l1(vfil), {"filter": {"fieldName": "firstSessionDate", "inListFilter": {"values": cd(since, c_end)}}}]}}, "limit": 10000}) if d == d2}   # Nov 27: + played level 1 that day
+                    "dimensionFilter": {"andGroup": {"expressions": [vfil, l1of(vfil), {"filter": {"fieldName": "firstSessionDate", "inListFilter": {"values": cd(since, c_end)}}}]}}, "limit": 10000}) if d == d2}   # Nov 27: + played level 1 that day
             back = {d: min(n, base[d]) for d, n in _back(s, list(base), vfil).items()}   # Guy, Nov 24: only players who started on these versions
             B["d1"] = [sum(back.get(d, 0) for d in base), sum(base.values()), since.isoformat(), c_end.isoformat()]
             # Guy, Nov 22: "Day-1 return by version" chart: the same players split by Google Ads (firstUserMedium cpc) vs everyone else
             B["d1src"] = {}
             for med, mf in (("ads", {"filter": {"fieldName": "firstUserMedium", "stringFilter": {"value": "cpc"}}}), ("other", {"notExpression": {"filter": {"fieldName": "firstUserMedium", "stringFilter": {"value": "cpc"}}}})):
                 b2 = {d: int(n) for (d, d2), (n,) in _run(s, {"dateRanges": [{"startDate": since.isoformat(), "endDate": c_end.isoformat()}], "dimensions": [{"name": "firstSessionDate"}, {"name": "date"}], "metrics": [{"name": "activeUsers"}],
-                      "dimensionFilter": {"andGroup": {"expressions": [vfil, mf, l1(vfil), {"filter": {"fieldName": "firstSessionDate", "inListFilter": {"values": cd(since, c_end)}}}]}}, "limit": 10000}) if d == d2}
+                      "dimensionFilter": {"andGroup": {"expressions": [vfil, mf, l1of(vfil), {"filter": {"fieldName": "firstSessionDate", "inListFilter": {"values": cd(since, c_end)}}}]}}, "limit": 10000}) if d == d2}
                 k2 = {d: min(n, b2[d]) for d, n in _back(s, list(b2), {"andGroup": {"expressions": [vfil, mf]}}).items()}
                 B["d1src"][med] = [sum(k2.get(d, 0) for d in b2), sum(b2.values())]
         return B
@@ -581,7 +581,7 @@ def fetch(keys_dir, today):
         r = ask(["firstSessionDate", "date", "eventName"], "totalUsers", {"filter": {"fieldName": "eventName", "inListFilter": {"values": E}}})
         # Nov 27 (Guy: "how come only 50% passed level one?"): new players = played level 1 on their first day (L1); 2 of the 6 "1.5.0+" players were
         # reinstalls that opened on level 6. Won level 2 / 3 / 7 the same day go through a funnel (step 1 = L1 that day), so a reinstall's wins never count.
-        base = {d: int(n) for (d, d2), (n,) in ask(["firstSessionDate", "date"], "activeUsers", l1(fil)) if d == d2}
+        base = {d: int(n) for (d, d2), (n,) in ask(["firstSessionDate", "date"], "activeUsers", l1of(fil)) if d == d2}
         m10 = {"filter": {"fieldName": "customUser:max_level", "inListFilter": {"values": [str(x) for x in lvs if x >= 10] or ["x"]}}}
         D0 = lambda d: dt.datetime.strptime(d, "%Y%m%d").date()
         on = lambda f, v: {"filter": {"fieldName": f, "stringFilter": {"value": v}}}
