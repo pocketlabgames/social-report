@@ -262,7 +262,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     wk = released_only(*d7)
     ev = {r[0][0]: int(r[1][0]) for r in run(d7, ["eventName"], ["eventCount"], wk)}
     players = one(d7, flt=wk)
-    outcome = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "level_end"))) if r[0][0] != "(not set)"}
+    outcome = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "lv_left"))) if r[0][0] not in ("(not set)", "")}   # Dec 5: win rate per try (lv_left)
     kind = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:kind"], ["eventCount"], AND(wk, has("eventName", "ad_shown"))) if r[0][0] not in ("(not set)", "rewarded")}
     kind["rewarded"] = one(d7, metrics=("eventCount",), flt=AND(wk, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
     parse = lambda blk: {html.unescape(l): (html.unescape(v), html.unescape(n)) for v, l, n in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>(?:<em class='gcmp[^']*'>.*?</em>)?</div>", blk)}
@@ -354,11 +354,11 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Quiet start table has no background of its own", ".qs .qsw table{width:100%;border-collapse:collapse;background:none}" in page, "white box behind the table")   # Guy, Nov 24
         _qn = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         _qd = dict(_qn); _qsum = 0
-        # Guy, Dec 5: "highlight the highest metric in each column": each share column's highlighted cell(s) = its highest % among version rows with 20+ players
+        # Guy, Dec 5: "highlight the highest metric in each column": each share column's highlighted cell(s) = its highest % among version rows (any size; 20+ rule dropped Dec 5)
         _qr = [re.findall(r"<td( class='[^']*')?>(\d+)%<small>([\d,]+) of ([\d,]+)</small>", m[2]) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         for _ci, _cn in enumerate(["Won level 1", "Won level 2", "Won level 3", "Won level 7 same day", "Reached level 10 on day one", "Came back next day"]):
             _col = [r[_ci] for r in _qr if len(r) == 6]
-            _ok = [int(p) for c, p, k, m in _col if int(m.replace(",", "")) >= 20]
+            _ok = [int(p) for c, p, k, m in _col if int(m.replace(",", "")) > 0]
             _his = [int(p) for c, p, k, m in _col if "hi" in c]
             C.true(f"First levels: highest {_cn} is highlighted", (not _ok and not _his) or (bool(_his) and set(_his) == {max(_ok)} and len(_his) == sum(1 for x in _ok if x == max(_ok))), f"highlighted {_his}, highest {max(_ok) if _ok else None}")
         for _k, _lab, _a, _c, _in in (("older", "1.3.11 to 1.3.17", dt.date(2026, 11, 15), dt.date(2026, 11, 23), lambda x: (1, 3, 11) <= x <= (1, 3, 17)), ("before", "1.3.20 to 1.3.22", dt.date(2026, 11, 21), dt.date(2026, 11, 23), lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after", "1.3.20 to 1.3.23", dt.date(2026, 11, 25), today, lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after140", "1.4.0 to 1.5.0", dt.date(2026, 11, 25), today, lambda x: (1, 4, 0) <= x <= (1, 5, 0)), ("after151", "1.5.1 to 1.5.2", dt.date(2026, 11, 25), today, lambda x: (1, 5, 1) <= x <= (1, 5, 2)), ("after153", "1.5.3 to 1.5.7", dt.date(2026, 11, 25), today, lambda x: (1, 5, 3) <= x < (1, 6, 0)), ("after160", "1.6.0+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 6, 0))):
@@ -450,7 +450,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                         C.fails.append(f"{BX['label']} release-day check could not run: {type(_e).__name__}"[:240])
     wins, tries = outcome.get("win", 0), sum(v for k, v in outcome.items() if k != "skip")   # Guy, Nov 19: skips left out of win rate
     C.same("Win rate: wins", n1(tile("Win rate")[1], r"^([\d,]+) of"), wins, wobble(wins))
-    C.same("Win rate: attempts", n1(tile("Win rate")[1], r"of ([\d,]+) level"), tries, wobble(tries))
+    C.same("Win rate: attempts", n1(tile("Win rate")[1], r"of ([\d,]+) tries"), tries, wobble(tries))
     C.same("Win rate", n1(tile("Win rate")[0], r"(\d+)%"), round(wins / tries * 100) if tries else 0, 2)
     # Guy, Nov 22: tutorial uses (free Super Stir on level 4, free Super Solve on level 5, 1.3.19+) are left out of the card; counted here per row
     _tutv = lambda v: (1, 3, 19) <= _ver(v)
@@ -570,16 +570,16 @@ def _check_game(C, page, keys, today, G, on_sale):
                     C.same(f"{t_}: new players = the card", _i(_t[0]), n1(tile(card_)[1], r"of ([\d,]+) new"), 0)
                 elif "Retention badge" not in _s0.split(f"data-t='{t_}'", 1)[1].split("</template>", 1)[0]:
                     C.same(f"{t_}: total = the card", _i(_t[1]), n1(tile(card_)[1], r"^([\d,]+) of"), 0)
-        # Win rate by level (own pull: level_end by level and outcome)
+        # Win rate by level (own pull: lv_left by level and outcome, Dec 5)
         _G8 = [1, 6, 11, 16, 21, 31, 51, 101]
         _wgn = lambda lv: next(f"Levels {a}–{b - 1}" for a, b in zip(_G8, _G8[1:]) if a <= lv < b) if lv < 101 else "Levels 101+"
         _r, _t = _pop("Win rate by level"); _wg = {}
-        for (k_, o_), (n_,) in run(d7, ["customEvent:key", "customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "level_end"))):
+        for (k_, o_), (n_,) in run(d7, ["customEvent:key", "customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "lv_left"))):
             if o_ in ("skip", "", "(not set)"):
                 continue
             g_ = _wgn(int(k_)) if k_.isdigit() and int(k_) >= 1 else "Level not sent (older versions)" if k_ in ("", "(not set)") else "Events and other"
             x_ = _wg.setdefault(g_, [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
-        C.true("Win rate pop-up: total = the card", bool(_t) and (_i(_t[0]), _i(_t[1])) == (n1(tile("Win rate")[1], r"^([\d,]+) of"), n1(tile("Win rate")[1], r"of ([\d,]+) level")), f"{_t}")
+        C.true("Win rate pop-up: total = the card", bool(_t) and (_i(_t[0]), _i(_t[1])) == (n1(tile("Win rate")[1], r"^([\d,]+) of"), n1(tile("Win rate")[1], r"of ([\d,]+) tries")), f"{_t}")
         for g_, (w_, n_) in _wg.items():
             C.same(f"Win rate pop-up {g_}: attempts", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
             C.same(f"Win rate pop-up {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
@@ -651,7 +651,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             if not vs:
                 return a, (0, 0, {}, {})
             fl = released_only(r0, r1, vs)
-            o = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:outcome"], ["eventCount"], AND(fl, has("eventName", "level_end")))}
+            o = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:outcome"], ["eventCount"], AND(fl, has("eventName", "lv_left")))}
             kd = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:kind"], ["eventCount"], AND(fl, has("eventName", "ad_shown"))) if r[0][0] != "rewarded"}
             kd["rewarded"] = one((r0, r1), metrics=("eventCount",), flt=AND(fl, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
             return a, (one((r0, r1), flt=fl), sum(int(r[1][0]) for r in run((r0, r1), ["firstSessionDate", "date"], flt=AND(fl, L1V)) if r[0][0] == r[0][1]), o, kd)   # Nov 27: new = played level 1
@@ -662,11 +662,11 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.true(f"{nm}: the same 12 cards in the same order", list(A) == _NM and list(N) == ["New players"] + _NM[1:], f"{list(A)} / {list(N)}")
             g = lambda T, l: T.get(l, ("", ""))
             mvn = lambda x: max(3, wobble(x))
-            n0 = lambda text, pat: 0 if re.search(r"no (level attempts|players) yet", text or "") else n1(text, pat)   # an empty card says so in words
+            n0 = lambda text, pat: 0 if re.search(r"no (tries|players) yet", text or "") else n1(text, pat)   # an empty card says so in words
             C.same(f"{nm}: active players", n1(g(A, "Active players")[0], r"([\d,]+)"), na, mvn(na)); C.same(f"{nm}: new players", n1(g(N, "New players")[0], r"([\d,]+)"), nn, mvn(nn))
             _gr = grown(o.get("win", 0)) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), o.get("win", 0), max(3, wobble(o.get("win", 0))), _gr)
-            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) level"), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")), max(3, wobble(o.get("win", 0))), _gr)
+            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) tries"), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")), max(3, wobble(o.get("win", 0))), _gr)
             C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0), max(2, wobble(kd.get("interstitial", 0))))
             nw = n1(g(N, "New players")[0], r"([\d,]+)")
             _nset = {x for x in (n1(g(A, "Active players")[1], r"([\d,]+) new"), n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Reminders on")[1], r"of ([\d,]+) new"), n1(g(N, "Reminders on")[1], r"of ([\d,]+) new")) if x is not None}

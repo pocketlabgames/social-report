@@ -437,7 +437,7 @@ def fetch(keys_dir, today):
                     x = o.setdefault((d[-1], who), {}); k = pick(d); x[k] = x.get(k, 0) + int(v[i])
             return o
         players = add(q([], ["activeUsers"]))
-        outc = add(q(["customEvent:outcome"], ["eventCount"], ev("level_end")), lambda d: d[1])
+        outc = add(q(["customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1])   # Dec 5 (Guy: "Can you do both?"): win rate per try from lv_left (a restart = a try; level_end only ended on a win or leave, so it read ~100%)
         kind = add(q(["customEvent:kind"], ["eventCount"], ev("ad_shown")), lambda d: d[1])   # Guy, Nov 30: "make them both finished": the tiles replace rewarded with finished videos (rewarded_watched)
         sf = AND(INN("eventName", SUPERS), {"notExpression": _tut()})
         sup, supu = add(q(["eventName"], ["eventCount"], sf), lambda d: d[1]), add(q([], ["activeUsers"], sf))
@@ -449,7 +449,7 @@ def fetch(keys_dir, today):
         sh, shu = add(q(["customEvent:kind"], ["eventCount"], ev("share_done")), lambda d: d[1]), add(q([], ["totalUsers"], ev("share_done")))
         # Guy, Nov 28: "make all the cards in that area clickable": breakdowns for the card pop-ups
         byv = add(q(["appVersion"], ["activeUsers"]), lambda d: d[1])   # players by version (a player on two versions counts in both)
-        wlv = add(q(["customEvent:key", "customEvent:outcome"], ["eventCount"], ev("level_end")), lambda d: d[1] + "|" + d[2])   # level attempts by level and outcome
+        wlv = add(q(["customEvent:key", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # tries by level and outcome (lv_left, Dec 5)
         adk = {}
         for d, v in q(["customEvent:kind"], ["eventCount"], ev("ad_revenue")):   # ads shown by type (1.3.19+); Guy, Dec 2: dollars come from AdMob, the game's own values were late and partial ($0.07 vs $0.41)
             for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):

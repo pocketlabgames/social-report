@@ -1425,7 +1425,7 @@ def game_section():
             x[1] += c; x[0] += c if oc == "win" else 0
         rows = [[f"Levels {GN_(i)}", f"{w:,}", f"{t:,}", P_(w, t)] for i, (w, t) in enumerate(g) if t] + ([["Events and other", f"{oth[0]:,}", f"{oth[1]:,}", P_(*oth)]] if oth[1] else []) + ([["Level not sent (older versions)", f"{ns[0]:,}", f"{ns[1]:,}", P_(*ns)]] if ns[1] else [])
         tw, tt = sum(x[0] for x in g) + oth[0] + ns[0], sum(x[1] for x in g) + oth[1] + ns[1]
-        return tbl(["Levels", "Wins", "Attempts", "Win rate"], rows, ["Total", f"{tw:,}", f"{tt:,}", P_(tw, tt)], "Attempts = every level played to a win or a loss (skips left out), same as the card.")
+        return tbl(["Levels", "Wins", "Tries", "Win rate"], rows, ["Total", f"{tw:,}", f"{tt:,}", P_(tw, tt)], "Tries = every go at a new level: a win, a restart, or leaving it (skips and replays left out), same as the card. First-try wins (no restart, no paid help) come once the next game version sends them.")
 
     def ad_pop(B, n, inc, whole):   # Dec 2: income = AdMob's earnings by ad type (every ad network), not the game's own values
         kd = B.get("kind") or {}
@@ -1474,7 +1474,7 @@ def game_section():
             a, b = v[2], v[3]
             sp = mdx(a) + ("" if a == b else "–" + dt.date.fromisoformat(b).strftime('%-d' if a[:7] == b[:7] else '%b %-d'))
             return (pct(v[0], v[1]), name, f"{v[0]:,} of {v[1]:,} new players · started {sp}", days_pop(B.get(k + "d") or [], "Came back", v[:2] if view == "all" and per == "d7" and RET.get(k) is not None else None), name + " by start day")
-        oc = B.get("outcome") or {}; tries = sum(x for k, x in oc.items() if k != "skip")
+        oc = B.get("outcome") or {}; tries = sum(x for k, x in oc.items() if k not in ("skip", "", "(not set)"))
         kd = B.get("kind") or {}; ads = sum(kd.values())
         hf = B.get("half"); l10 = B.get("l10") or [0, 0]; rm = B.get("remind") or [0, 0, 0]; r = RGS.get(per)
         buy = sum(v for k, v in RCTX.items() if r and r[0] <= k <= r[1])
@@ -1492,7 +1492,7 @@ def game_section():
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
                 ret("d1", "Day-1 return"), ret("d7", "Day-7 return"),
-                (pct(oc.get("win", 0), tries), "Win rate", f"{oc.get('win', 0):,} of {tries:,} level attempts" if tries else "no level attempts yet", win_pop(B), "Win rate by level"),
+                (pct(oc.get("win", 0), tries), "Win rate", f"{oc.get('win', 0):,} of {tries:,} tries · a restart counts as a try" if tries else "no tries yet", win_pop(B), "Win rate by level"),
                 (f"{hf[0]}" if hf else "—", "Typical furthest level", f"half of {pl(hf[1])} · top player {hf[2]:,}" if hf else "no players yet", lv_pop(B), "Players by furthest level"),
                 (pct(*l10), "Reached level 10 on day one", f"{l10[0]:,} of {l10[1]:,} new players" if l10[1] else "no new players yet", days_pop(B.get("l10d") or [], "Reached 10"), "Level 10 on day one by start day"),
                 (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{kd.get('interstitial', 0):,} between levels · {kd.get('rewarded', 0):,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
@@ -1580,13 +1580,13 @@ def game_section():
             if not n:
                 return f"<td>{n}</td>" + "<td>—</td>" * 6
             def pc(i, k, m):
-                cl = " ".join(x for x in ("m" if i == 3 else "", "hi" if top and m >= 20 and BEST[i] is not None and round(k / m * 100) == BEST[i] else "") if x)
+                cl = " ".join(x for x in ("m" if i == 3 else "", "hi" if top and m and BEST[i] is not None and round(k / m * 100) == BEST[i] else "") if x)
                 c = f" class='{cl}'" if cl else ""
                 return f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
             return f"<td>{n:,}</td>" + "".join(pc(i, k, m) for i, (k, m) in enumerate(parts(q)))
         rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0+", "from its App Store day", Q.get("after160") or {})]   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
         for i in range(6):
-            _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m >= 20]   # under 20 players can't win a column (1 of 3 came back = 33% would)
+            _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m]   # Guy, Dec 5: "Never asked for the limit of 20 players": the true highest, any group size
             BEST[i] = max(_v) if _v else None
         ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}' hidden><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB")
         body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if a == '1.6.0+' else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows() if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
