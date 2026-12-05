@@ -33,6 +33,11 @@ LAUNCH = dt.date(2026, 9, 26)
 START = dt.date(2026, 11, 1)
 
 
+def grown(n):
+    """Players who can arrive between the build and the check (~5 min): 2% of the count, at least 5 (Dec 5 run 47542777614: +2 to +3)."""
+    return max(5, n * 0.02)
+
+
 def wobble(n):
     """Allowed gap on event counts Firebase is still processing: 15%, at least 3 (Dec 3: just after midnight yesterday's counts still jump 3-4 between build and check)."""
     return max(3, n * 0.15)
@@ -42,10 +47,12 @@ class Checks:
     def __init__(self):
         self.ok, self.fails, self.iapn = 0, [], {}   # iapn: App Store paid purchases per day, filled by the store check
 
-    def same(self, name, shown, source, gap=0):
+    def same(self, name, shown, source, gap=0, grow=0):
+        """grow: extra room only when the source is HIGHER than the page (Guy, Dec 5 "Yes": counts that include today grow while
+        players keep arriving between the build and the check, ~5 min later). A page count above the source still fails."""
         if shown is None:
             self.fails.append(f"{name}: not found on the page (source says {source})")
-        elif abs(shown - source) > gap + 1e-9:
+        elif not (-gap - 1e-9 <= source - shown <= gap + grow + 1e-9):
             self.fails.append(f"{name}: report shows {shown:,}, source says {source:,}")
         else:
             self.ok += 1
@@ -386,7 +393,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             _cl = _qd.get(_lab) or []
             C.true(f"Quiet start {_lab}: row with 7 numbers", len(_cl) == 7, f"{len(_cl)} cells")
             if len(_cl) == 7:
-                C.same(f"Quiet start {_lab}: new players", n1(_cl[0], r"([\d,]+)"), _nn, 1)
+                C.same(f"Quiet start {_lab}: new players", n1(_cl[0], r"([\d,]+)"), _nn, 1, grown(_nn))
                 for _i, _l in ((1, "1"), (2, "2"), (3, "3"), (4, "7")):   # Dec 2: rows that include today move between the build and the check (13 then 15 players on Dec 2): same allowance as other live counts
                     C.same(f"Quiet start {_lab}: won level {_l}", n1(_cl[_i], r"<small>([\d,]+) of"), _ev.get(_l, 0), max(3 if _k == "after" else 1, wobble(_ev.get(_l, 0)) if _c == today else 0)) if "%" in _cl[_i] else C.true(f"Quiet start {_lab}: won level {_l} empty", not _ev.get("1"), _cl[_i])
                 C.same(f"Quiet start {_lab}: level 7 is a share of all new players, like the other columns", n1(_cl[4], r"of ([\d,]+)<") or 0, n1(_cl[0], r"([\d,]+)"), 0)
@@ -515,7 +522,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _rt = tile("Reminders on")
         C.same("Reminders on: new players (7 days)", n1(_rt[1], r"of ([\d,]+) new players"), _rn, max(1, wobble(_rn)))
         C.same("Reminders on: players with reminders (7 days)", n1(_rt[1], r"^([\d,]+) of"), _ro, max(1, wobble(_ro)))
-        C.same("Reminders on %", n1(_rt[0], r"(\d+)%"), round(_ro / _rn * 100) if _rn else 0, 2)
+        C.same("Reminders on %", n1(_rt[0], r"(\d+)%"), round(_ro / _rn * 100) if _rn else 0, max(2, round(300 / _rn)) if _rn else 2)   # Dec 5: 99 vs 96 with ~25 players; allow 3 players' worth either way (today's players arrive between build and check)
         for _id in re.findall(r"id='(gst-[\w-]+)'", page):   # every Game stats view has the tile, and its % matches its own counts
             _t = parse(seg(_id)).get("Reminders on")
             if _t and "%" in _t[0]:
@@ -650,8 +657,9 @@ def _check_game(C, page, keys, today, G, on_sale):
             mvn = lambda x: max(3, wobble(x))
             n0 = lambda text, pat: 0 if re.search(r"no (level attempts|players) yet", text or "") else n1(text, pat)   # an empty card says so in words
             C.same(f"{nm}: active players", n1(g(A, "Active players")[0], r"([\d,]+)"), na, mvn(na)); C.same(f"{nm}: new players", n1(g(N, "New players")[0], r"([\d,]+)"), nn, mvn(nn))
-            C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), o.get("win", 0), max(3, wobble(o.get("win", 0))))
-            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) level"), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")), max(3, wobble(o.get("win", 0))))
+            _gr = grown(o.get("win", 0)) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
+            C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), o.get("win", 0), max(3, wobble(o.get("win", 0))), _gr)
+            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) level"), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")), max(3, wobble(o.get("win", 0))), _gr)
             C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0), max(2, wobble(kd.get("interstitial", 0))))
             nw = n1(g(N, "New players")[0], r"([\d,]+)")
             _nset = {x for x in (n1(g(A, "Active players")[1], r"([\d,]+) new"), n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Reminders on")[1], r"of ([\d,]+) new"), n1(g(N, "Reminders on")[1], r"of ([\d,]+) new")) if x is not None}
@@ -712,8 +720,8 @@ def _check_game(C, page, keys, today, G, on_sale):
     X = json.loads(m.group(1))
     recent = released_only(today - dt.timedelta(days=8), today)   # Guy, Nov 23: quit = 9+ days away
     for i, st in enumerate(X["steps"]):
-        C.same(f"Reached level {st}", X["reach"][i], next((by[k] for k in levels if k >= st), 0), 1)
-        C.same(f"Still playing at level {st}", X["playing"][i], min(reach_of(st, recent, (today - dt.timedelta(days=8), today)), X["reach"][i]), 1)
+        C.same(f"Reached level {st}", X["reach"][i], next((by[k] for k in levels if k >= st), 0), 1, grown(X["reach"][i]))
+        C.same(f"Still playing at level {st}", X["playing"][i], min(reach_of(st, recent, (today - dt.timedelta(days=8), today)), X["reach"][i] + grown(X["reach"][i])), 1, grown(X["playing"][i]))
         C.true(f"Level {st} bar adds up", X["playing"][i] <= X["reach"][i] and (i == 0 or X["reach"][i] <= X["reach"][i - 1]))
     # players per day chart
     daily = {r[0][0]: int(r[1][0]) for r in run((START, today), ["date"])}
@@ -722,8 +730,8 @@ def _check_game(C, page, keys, today, G, on_sale):
     for i, lab in enumerate(X["labels"]):
         d = dt.datetime.strptime(f"{lab} {today.year}", "%m/%d %Y" if "/" in lab else "%b %d %Y").date()
         k, gap, recent_day = d.strftime("%Y%m%d"), (1 if d >= today - dt.timedelta(days=1) else 0), d >= today - dt.timedelta(days=1)
-        C.same(f"Players on {lab}", X["players"][i], newer.get(k, 0), gap)   # Guy, Dec 2: the chart counts the same players as the cards
-        C.same(f"Players on released versions, {lab}", X["newer"][i], newer.get(k, 0), gap)
+        C.same(f"Players on {lab}", X["players"][i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
+        C.same(f"Players on released versions, {lab}", X["newer"][i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
         C.same(f"App Store purchases on {lab}", X["purchase_ok"][i], C.iapn.get(d.isoformat(), 0))
         for e in ("super_solve", "super_stir", "ad_shown", "level_up", "level_end"):
             C.same(f"{e} on {lab}", X[e][i], day_ev.get((k, e), 0), wobble(day_ev.get((k, e), 0)) if recent_day else 0)
@@ -748,7 +756,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         new = AND(released_only(START, today, [v for v in want if _ver(v) >= ver]), among("firstSessionDate", dates(since, today)))
         bv = _ver(G["compare"].get("base") or "0.0.0"); b0 = dt.date.fromisoformat(G["compare"].get("bsince") or START.isoformat())   # Guy, Nov 20: reference = 1.3.11+
         old = AND(released_only(START, today, [v for v in want if bv <= _ver(v) < ver]), among("firstSessionDate", dates(b0, since - dt.timedelta(days=1))))
-        C.same("New players on the new version", X["cn"], reach_of(1, AND(new, L1V), (START, today)), 1)   # Nov 27: played level 1
+        C.same("New players on the new version", X["cn"], reach_of(1, AND(new, L1V), (START, today)), 1, grown(X["cn"]))   # Nov 27: played level 1
         C.same("New players before the new version", X["co"], reach_of(1, AND(old, L1V), (START, today)), 1)
     # retention (the same way Firebase's cohorts define it)
     a, b = today - dt.timedelta(days=8), today - dt.timedelta(days=2)
