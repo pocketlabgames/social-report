@@ -25,7 +25,8 @@ def terms_html():
     rows = c.get("rows") or []
     if not rows:
         return ""
-    up = down = same = new = lost = 0
+    small = lambda d, old: d <= 2 or d < 0.05 * old   # Guy, Dec 5: blue/yellow for small moves (2 spots or less, or under 5% of the old rank)
+    up = sup = down = sdown = same = new = lost = 0
     out = []
     def k(r):
         return (r[1] is None, r[1] if isinstance(r[1], int) else 999, r[0])
@@ -39,14 +40,16 @@ def terms_html():
         elif now is None:
             em, ch = "⚫", "not in top 250"
         elif now < before:
-            em, ch = "🟢", f"▲ {before - now}"; up += 1
+            if small(before - now, before): em, ch = "🔵", f"▲ {before - now}"; sup += 1
+            else: em, ch = "🟢", f"▲ {before - now}"; up += 1
         elif now > before:
-            em, ch = "🔴", f"▼ {now - before}"; down += 1
+            if small(now - before, before): em, ch = "🟡", f"▼ {now - before}"; sdown += 1
+            else: em, ch = "🔴", f"▼ {now - before}"; down += 1
         else:
             em, ch = "⚪", "same"; same += 1
         f = lambda r: "—" if r is None else ("?" if r == "ERR" else f"#{r}")
         out.append(f"<tr><td>{em}</td><td class='tmt'>{_esc(t)}</td><td class='tmn'><b>{f(now)}</b></td><td class='tmn'>{f(before)}</td><td class='tmn tmc'>{ch}</td></tr>")
-    summ = f"🟢 {up} up · 🔴 {down} down · ⚪ {same} same · 🆕 {new} new · ❌ {lost} dropped"
+    summ = f"🟢 {up} up · 🔵 {sup} up a little · ⚪ {same} same · 🟡 {sdown} down a little · 🔴 {down} down · 🆕 {new} new · ❌ {lost} dropped"
     return (f"<h2 style='margin:22px 0 2px'>US search terms</h2>"
             f"<div class='sub' style='margin:0 0 8px'>{_esc(c.get('at', ''))} vs {_esc(c.get('prev_at', ''))} · {summ}</div>"
             f"<table class='cmnt tmtab'><tr><th></th><th style='text-align:left'>Term</th><th class='tmn'>Now</th><th class='tmn'>Before</th><th class='tmn'>Change</th></tr>{''.join(out)}</table>"
