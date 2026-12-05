@@ -1674,10 +1674,19 @@ def game_section():
     show_cmp = cn >= CMIN and co > 0
     md = lambda d: dt.date.fromisoformat(d).strftime("%-m/%-d")   # Guy, Nov 16: 11/16 (weekday added under it in the chart)
     wk = lambda d: (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
-    def _rwv():   # Guy, Dec 2: reward videos by version: the 4 newest versions with offers on their own, the rest as "Older"
+    def _rwv():   # Guy, Dec 2: reward videos by version; Guy, Dec 4 ("Yes", fixed color per version): every version keeps one color; versions out 7+ days go grey "Older"
         R = G.get("rwv") or {}
-        vs = sorted({v for d in days for v in (R.get(d) or {})}, key=lambda v: tuple(int(x) if x.isdigit() else 0 for x in v.split(".")))
-        top = vs[-4:][::-1]   # 4 newest: 1.5.3 vs 1.5.4+ was the gap Guy asked about
+        vk = lambda v: tuple(int(x) if x.isdigit() else 0 for x in v.split("."))
+        vs = sorted({v for d in days for v in (R.get(d) or {})}, key=vk)
+        rel = G.get("released") or {}
+        allv = sorted(set(vs) | set(rel), key=vk)
+        PAL = ["#12A4A4", "#E8833A", "#6C7BD9", "#D45D9B", "#5BAE4A", "#C9A227", "#9B6BD1", "#E05A5A"]   # 8 colors: any 8 versions in a row never share one
+        A0 = vk("1.6.2")   # anchor (teal); 1.6.1 orange, 1.6.0 blue, 1.5.7 pink stay as Guy saw them Dec 4
+        ai = next((i for i, v in enumerate(allv) if vk(v) >= A0), len(allv))
+        col = lambda v: PAL[(ai - allv.index(v)) % len(PAL)]
+        cut = (dt.date.fromisoformat(days[-1]) - dt.timedelta(days=6)).isoformat() if days else ""
+        top = [v for v in vs[::-1] if (rel.get(v) or "0") >= cut and any((R.get(d) or {}).get(v, [0])[0] for d in days)][:len(PAL)]
+        top = [v for v in top if allv.index(v) > allv.index(top[0]) - len(PAL)] if top else top   # never two shown versions with the same color   # with finished videos only (no empty legend items) or vs[-4:][::-1]   # released in the last 7 days
         grp = lambda v: v if v in top else "Older"
         names = top + (["Older"] if any(v not in top for v in vs) else [])
         out = {k: {"w": [], "o": []} for k in names}
@@ -1685,7 +1694,7 @@ def game_section():
             for k in names:
                 w = sum(n[0] for v, n in (R.get(d) or {}).items() if grp(v) == k); o = sum(n[1] for v, n in (R.get(d) or {}).items() if grp(v) == k)
                 out[k]["w"].append(w); out[k]["o"].append(o)
-        return {"names": names, "g": out}
+        return {"names": names, "g": out, "c": [col(k) if k != "Older" else "#b4b2a9" for k in names]}
     RWV = _rwv()
     LV = G.get("lv") or {}   # Guy, Nov 8: win rate per level (1.3.4+ lv_start_N / lv_win_N)
     lvn = sorted(int(k) for k, v in LV.items() if v.get("start"))
@@ -1760,7 +1769,7 @@ def game_section():
     scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: innerWidth < 500 ? 9 : 11}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}, title: {display: true, text: 'Day', color: muted}},
      y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Rewarded videos', color: muted}}}}}); }
  const gv = document.getElementById('grwv');   // Guy, Dec 2: reward videos by version (finished bars, offered line)
- if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = ['#12A4A4', '#E8833A', '#6C7BD9', '#D45D9B', '#b4b2a9'];
+ if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = R.c;   // Guy, Dec 4: one fixed color per version
   const off = X.labels.map((_, i) => R.names.reduce((a, k) => a + R.g[k].o[i], 0));
   const f = i => `<div class="ctt-h">${X.full[i]}</div>` + R.names.map(k => `<div class="ctt-r">${k}: ${n(R.g[k].w[i])} finished of ${n(R.g[k].o[i])} offered</div>`).join('');
   new Chart(gv, {data: {labels: X.labels, datasets: [...R.names.map((k, j) => ({type: 'bar', label: k, data: R.g[k].w, backgroundColor: C[j], stack: 'w', yAxisID: 'y'})),
