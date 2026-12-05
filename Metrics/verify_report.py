@@ -149,8 +149,16 @@ def _check_store(C, page, keys, today):
     C.true("Top card keeps its space when it pins (page below doesn't jump)", "c.after(sp)" in page and "setTimeout(fix, 400)" in page)   # Guy, Dec 2 video: card shrank, page jumped, pin/unpin loop
     C.same("Countries", _num(r"<span class='dlc'> \(<span class='cclick'[^>]*>([\d,]+)</span>\)</span> <small><span class='nf'>total downloads", page, int), len(countries))
     # money: every currency, not only US dollars
-    ads = _admob_all_sources(keys, LAUNCH, today)   # Guy, Dec 2: own call summed by ad source, not the report's code (report missed Unity: $0.13 vs AdMob $0.40)
-    C.true("AdMob earnings include every ad source (Unity too)", all(abs(money_lite._admob(keys, LAUNCH, today)[0].get(d, 0) - v) < 0.01 for d, v in ads.items()))
+    # Guy, Dec 5: "Fix the AdMob earnings check": the two AdMob calls run seconds apart and AdMob was still adding today's earnings in between
+    # (6:34 PM refresh failed with nothing wrong). Ask both again, up to 3 times, until they agree; a real gap (a missing ad source) stays on every try.
+    for _try in range(3):
+        ads = _admob_all_sources(keys, LAUNCH, today)   # Guy, Dec 2: own call summed by ad source, not the report's code (report missed Unity: $0.13 vs AdMob $0.40)
+        _rep = money_lite._admob(keys, LAUNCH, today)[0]
+        _off = {d: (round(_rep.get(d, 0), 2), round(v, 2)) for d, v in ads.items() if abs(_rep.get(d, 0) - v) >= 0.01}
+        if not _off:
+            break
+        time.sleep(20)
+    C.true("AdMob earnings include every ad source (Unity too)", not _off, f"report vs every source by day: {sorted(_off.items())[-5:]}")
     iap = {}
     for d, rows in sales.items():
         v = 0.0
