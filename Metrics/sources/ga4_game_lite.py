@@ -31,6 +31,7 @@ VF_TO = (1, 3, 17)   # Guy, Nov 22: "1.3.11 to 1.3.17" (only the newest option k
 VX = [((1, 3, 18), (1, 3, 23), "1.3.18 to 1.3.23"), ((1, 4, 0), (1, 5, 0), "1.4.0 to 1.5.0"), ((1, 5, 1), (1, 5, 2), "1.5.1 to 1.5.2"), ((1, 5, 3), (1, 5, 99), "1.5.3 to 1.5.7"), ((1, 6, 0), None, None)]   # Guy, Dec 3: "add 1.6.0+"; 1.5.3+ keeps its name but stops before 1.6.0 ("They shouldn't" include 1.6.0+)   # Guy, Nov 29: Day-1 chart regrouped like Quiet start (1.5.1 to 1.5.2, 1.5.3+)   # Guy, Nov 28: same groups as Quiet start   # Guy, Nov 26: "Build a 1.5.0+ section into game analytics wherever it needs it"; 1.4.0+ became 1.4.0 to 1.4.2
    # Guy, Nov 24: 1.3.18 to 1.3.23 grouped, new 1.4.0+ (was 1.3.18/19 and 1.3.20+, Nov 22); only an open-ended option has a +; each option shows once that version is on the App Store (vers stops at the live version), until then "vxnext" lists its label for the Day-1 chart
 AB = lambda g: {"filter": {"fieldName": "customUser:open_ab", "stringFilter": {"value": g}}}
+DAB_ = lambda g: {"filter": {"fieldName": "customUser:diff_ab", "stringFilter": {"value": g}}}   # Guy, Dec 5: 1.6.5 difficulty A/B (user property diff_ab, registered in GA4 Dec 5): A = existing difficulty, B = increased difficulty
 ABANY = {"filter": {"fieldName": "customUser:open_ab", "inListFilter": {"values": ["A", "B"]}}}   # Guy, Dec 4: "Remove the no group player from 1.6.0+": 1.6.0+ = Group A + Group B only   # Guy, Dec 3: 1.6.0 full-game A/B group (save 723)
 QS_FROM = dt.date(2026, 11, 25)   # Guy, Nov 24: "track the quiet start update made today" (live config, done Nov 24 10:13 AM ET). "why isn't it showing the 3 new players": Nov 24 counts from 10:13 AM (Google's clock here is UTC-4, so hour 11+; nobody first opened 11:00-11:12), today so far included
 QS_OLDER = (dt.date(2026, 11, 15), dt.date(2026, 11, 23))   # Guy, Nov 25: "add the version before" = 1.3.11 to 1.3.17, the same first days as its tiles
@@ -55,7 +56,7 @@ L1 = {"orGroup": {"expressions": [{"andGroup": {"expressions": [{"filter": {"fie
                                                                 {"filter": {"fieldName": "customEvent:level", "stringFilter": {"value": "1"}}}]}},
                                   {"filter": {"fieldName": "eventName", "inListFilter": {"values": ["first_open_level", "level1_open"]}}}]}}
 L1X = {"filter": {"fieldName": "eventName", "inListFilter": {"values": ["lv_start_1", "lv_win_1", "first_open_level", "level1_open"]}}}   # Dec 5: same players as L1 (148 = 148 on 1.5.x, Nov 25-Dec 4) without customEvent:level, so an open_ab group stays under GA4's 9 fields
-l1of = lambda f: L1X if "customUser:open_ab" in json.dumps(f) else L1   # Dec 5: 1.6.0+ / Group A / Group B questions hit "limited to 9 dimensions" once Dec 3 was a complete day
+l1of = lambda f: L1X if ("customUser:open_ab" in json.dumps(f) or "customUser:diff_ab" in json.dumps(f)) else L1   # Dec 5: 1.6.0+ / Group A / Group B questions hit "limited to 9 dimensions" once Dec 3 was a complete day
 
 
 def no_ct(body):
@@ -357,6 +358,10 @@ def fetch(keys_dir, today):
              for v in vers for pre in [[(START + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((rel(v) - START).days)]] if pre]
     if tests:
         newer = {"andGroup": {"expressions": [newer, {"notExpression": {"orGroup": {"expressions": tests}}}]}}
+    def newer_of(vs):   # Dec 5: the same test-day rule for just these versions (a difficulty-group question with every version's test days hit GA4's "limited to 9 dimensions"; same players, checked)
+        t = [x for x in tests if x["andGroup"]["expressions"][0]["filter"]["stringFilter"]["value"] in vs]
+        n = {"filter": {"fieldName": "appVersion", "inListFilter": {"values": [v for v in vers if v in vs]}}}
+        return {"andGroup": {"expressions": [n, {"notExpression": {"orGroup": {"expressions": t}}}]}} if t else n
     for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": newer}):
         out["daily"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {})["players"] = int(n)
     evf = {"andGroup": {"expressions": [{"filter": {"fieldName": "eventName", "inListFilter": {"values": EVENTS}}}, newer]}}
@@ -453,14 +458,22 @@ def fetch(keys_dir, today):
     INN = lambda f, v: {"filter": {"fieldName": f, "inListFilter": {"values": list(v)}}}
     GB = [1, 6, 11, 16, 21, 31, 51, 101]   # Guy, Nov 28: furthest-level groups 1-5, 6-10, 11-15, 16-20, 21-30, 31-50, 51-100, 101+
 
-    def tiles(vs, allv, since=START, until=today):   # since / until = the version group's own days: new players of a group started on it (players who updated into it are not new)
+    def tiles(vs, allv, since=START, until=today, extra=None):   # extra (Guy, Dec 5): A/B group filter for the 1.6.0+ cards' Group A / Group B lines   # since / until = the version group's own days: new players of a group started on it (players who updated into it are not new)
         FD = {k: {d for d in v if key(since) <= d <= key(until)} for k, v in FDS.items()}
-        fil = AND(newer, INN("appVersion", vs))
+        fil = AND(newer_of(vs) if extra else newer, INN("appVersion", vs), extra)
+        L1 = l1of(fil)   # Dec 5: same players, under GA4's 9-field limit when a group filter is on (plain L1 otherwise, so saved answers stay the same)
         rgs = [{"startDate": a.isoformat(), "endDate": b.isoformat(), "name": k} for k, a, b in PER]
 
         def q(dims, mets, *f):   # rows as (first day, other dims..., period), values
             chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]   # GA4: at most 4 date ranges per question; the questions go in one batch call (Dec 1)
-            ans = _runs(s, [{"dateRanges": ch, "dimensions": [{"name": d} for d in ["firstSessionDate"] + dims], "metrics": [{"name": m} for m in mets], "dimensionFilter": AND(fil, *f), "limit": 100000} for ch in chs])
+            bodies = [{"dateRanges": ch, "dimensions": [{"name": d} for d in ["firstSessionDate"] + dims], "metrics": [{"name": m} for m in mets], "dimensionFilter": AND(fil, *f), "limit": 100000} for ch in chs]
+            try:
+                ans = _runs(s, bodies)
+            except RuntimeError as x:   # Dec 5: a difficulty-group question over GA4's 9-field limit leaves only that card's Classic/Tougher line blank
+                if not extra or "limited to 9" not in str(x):
+                    raise
+                print(f"GROUP TILE SKIPPED {dims}: over GA4's 9 fields", flush=True)
+                return []
             return [(r[0], r[1]) if len(ch) > 1 else (r[0] + [ch[0]["name"]], r[1]) for ch, rows in zip(chs, ans) for r in rows]
 
         def add(rows, pick=lambda d: "n", i=0):   # {(period, who): {name: total}}
@@ -724,6 +737,8 @@ def fetch(keys_dir, today):
             DAB = {}
         TL = {"all": ex.submit(tiles, vers, True)}
         TL.update({k: ex.submit(tiles, v[0], False, START if k == "pre" else v[1], v[2]) for k, v in J.items()})
+        if "v1_6_0" in J:   # Guy, Dec 5: "show the a/b group split on anything 1.6.x" (cards + pop-ups, both pages)
+            TL.update({"v1_6_0" + g: ex.submit(tiles, J["v1_6_0"][0], False, J["v1_6_0"][1], J["v1_6_0"][2], DAB_(g)) for g in "AB"})   # Guy, Dec 5: "split by difficulty group"
     out["quiet"] = {k: f.result() for k, f in Q.items()}
     out["d1ab"] = {g: f.result() for g, f in DAB.items()}
     for k in ("vf", "pre"):
@@ -732,7 +747,14 @@ def fetch(keys_dir, today):
     out["vx"] = {k: {**F[k].result(), "range": R[k]} for k in R}
     out["vxwait"] = [L or ".".join(map(str, X)) + "+" for X, H, L in VX if X <= live and "v" + "_".join(map(str, X)) not in R]   # Guy, Nov 28: 1.5.1 row shows before its first player
     out["vxnext"] = [L or ".".join(map(str, X)) + "+" for X, H, L in VX if X > live]   # Guy, Nov 24: groups not on the App Store yet (1.4.0+)
-    out["tiles"] = {k: f.result() for k, f in TL.items()}
+    out["tiles"] = {}
+    for k, f in TL.items():
+        try:
+            out["tiles"][k] = f.result()
+        except Exception as x:   # Dec 5: the 1.6.0+ difficulty-group cards (v1_6_0A / v1_6_0B) can never break the report; the cards just show no split
+            if k not in ("v1_6_0A", "v1_6_0B"):
+                raise
+            print(f"GROUP TILES {k} SKIPPED: {str(x)[:120]}", flush=True)
     # active players on every app version (the game events above only come from 1.3.1+)
     spanx = lambda a: {"startDate": a, "endDate": today.isoformat()}
     total = lambda a: int(next(iter(_run(s, {"dateRanges": [spanx(a)], "metrics": [{"name": "activeUsers"}]})), ([], [0]))[1][0])

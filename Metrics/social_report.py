@@ -1505,12 +1505,39 @@ def game_section():
                 (f"{B.get('shares', 0):,}", "Shares", f"by {pl(B.get('shareu', 0))}", tbl(["What was shared", "Shares"], [[e(NAME_(k)), f"{c:,}"] for k, c in sorted((B.get("shkind") or {}).items(), key=lambda x: -x[1]) if c], ["Total", f"{B.get('shares', 0):,}"]), "Shares by type"),
                 (f"{buy:,}" if RCTX else "—", "Purchases", "all versions and players" if RCTX else "RevenueCat not loaded", buy_pop(r), "Purchases by product"),
                 (pct(rm[0], rm[1]), "Reminders on", f"{rm[0]:,} of {rm[1]:,} new players · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]
-    grid = lambda T: "".join(f"<div class='gt'><b>{e(x[0])}</b><span>{e(x[1])}</span><small>{e(x[2])}</small></div>" + (("<template class='lvt' data-t='" + e(x[4]) + "'>" if len(x) > 4 else "<template class='rwt'>") + x[3] + "</template>" if len(x) > 3 else "") for x in T)
+    def grid(T):   # a 1.6.0+ card (ab_tiles) carries its A/B line as item 3; the rest is unchanged
+        o = ""
+        for x in T:
+            ab = ""
+            if len(x) > 3 and str(x[3]).startswith("<i class='gab'>"):
+                ab, x = x[3], x[:3] + x[4:]
+            o += f"<div class='gt'><b>{e(x[0])}</b><span>{e(x[1])}</span><small>{e(x[2])}</small>{ab}</div>" + (("<template class='lvt' data-t='" + e(x[4]) + "'>" if len(x) > 4 else "<template class='rwt'>") + x[3] + "</template>" if len(x) > 3 else "")
+        return o
     VB, PB = G.get("vf"), G.get("pre")
     XB = G.get("vx") or {}   # Guy, Nov 19: 1.3.18+, once it is on the App Store
     VIEWS = ["all"] + (["pre"] if PB else []) + (["vf"] if VB else []) + list(XB)
-    tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (grid(mk_tiles(v, t, w)) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
-    tiles_html += (f"<style>{CMAP_CSS} .gt.rwc{{cursor:pointer}} .gt.rwc span{{text-decoration:underline dotted;text-underline-offset:3px}} .rwtab td{{white-space:nowrap}} .rwtab tr.rwh td{{color:var(--muted);font-size:13px}} .rwtot td{{font-weight:600}} #rwbody{{overflow-x:auto}} .rwtab td.cmnm{{white-space:normal}} @media (max-width:500px){{.rwtab td{{padding-left:5px;padding-right:5px;font-size:13px}} .lvb{{width:60px!important}}}} .lvb{{width:90px}} .lvb i{{display:block;height:10px;border-radius:3px;background:#12A4A4;min-width:2px}}</style>"
+    def ab_tiles(v, t, w):   # Guy, Dec 5: "show the a/b group split on anything 1.6.x": every 1.6.0+ card and pop-up gets Group A / Group B
+        T = mk_tiles(v, t, w)
+        TG = (G.get("tiles") or {})
+        if v != "v1_6_0" or not (TG.get(v + "A") or TG.get(v + "B")):
+            return T
+        k = t + "|" + w
+        if not any(((TG.get(v + g) or {}).get(k) or {}).get("players") for g in "AB"):   # no player in either difficulty group yet (1.6.5 not out): plain cards
+            return T
+        TA, TB = mk_tiles(v + "A", t, w), mk_tiles(v + "B", t, w)
+        NM = {"A": "Classic", "B": "Tougher"}   # Guy, Dec 5: A = "existing difficulty", B = "increased difficulty", "or something catchy"
+        out = []
+        for i, x in enumerate(T):
+            a_, b_ = (TA[i] if i < len(TA) else ("—", "", "")), (TB[i] if i < len(TB) else ("—", "", ""))
+            line = f"<i class='gab'>Classic {e(a_[0])} · Tougher {e(b_[0])}</i>"
+            tab = ("<table class='cmnt abtab'><tr class='rwh'><td>Difficulty</td><td>" + e(x[1]) + "</td><td></td></tr>"
+                   + "".join(f"<tr><td class='cmnm'>{g} · {NM[g]}</td><td><b>{e(y[0])}</b></td><td>{e(y[2])}</td></tr>" for g, y in (("A", a_), ("B", b_)))
+                   + "</table><p class='cmne'>Difficulty test, 1.6.5+: A · Classic = existing difficulty, B · Tougher = increased difficulty. Players with no group are only in the main number.</p>")
+            out.append((x[0], x[1], x[2], line) + ((tab + x[3],) + tuple(x[4:]) if len(x) > 3 else (tab,)))
+        return out
+
+    tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (grid(ab_tiles(v, t, w)) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
+    tiles_html += (f"<style>{CMAP_CSS} .gt.rwc{{cursor:pointer}} .gt .gab{{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}} .abtab{{margin-bottom:6px}} .gt.rwc span{{text-decoration:underline dotted;text-underline-offset:3px}} .rwtab td{{white-space:nowrap}} .rwtab tr.rwh td{{color:var(--muted);font-size:13px}} .rwtot td{{font-weight:600}} #rwbody{{overflow-x:auto}} .rwtab td.cmnm{{white-space:normal}} @media (max-width:500px){{.rwtab td{{padding-left:5px;padding-right:5px;font-size:13px}} .lvb{{width:60px!important}}}} .lvb{{width:90px}} .lvb i{{display:block;height:10px;border-radius:3px;background:#12A4A4;min-width:2px}}</style>"
                    "<div class='cmo' id='rwpop' hidden><div class='cmc' style='max-width:560px'><button class='cmx' id='rwx' aria-label='Close'>×</button><div class='cmh'><h2 id='rwh2'>Reward videos by type</h2><small id='rwsub'></small></div><div id='rwbody'></div></div></div>"
                    """<script>(() => { const ov = document.getElementById('rwpop'); if (!ov) return;
   const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
