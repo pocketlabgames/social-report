@@ -15,6 +15,8 @@ import requests
 from google.auth.transport.requests import AuthorizedSession, Request
 from google.oauth2.credentials import Credentials
 
+from . import ga4quota
+
 PROPERTY = "558070583"
 SCOPES = ["https://www.googleapis.com/auth/analytics.readonly"]
 FIRST = (1, 3, 1)   # first app version that sends the game events
@@ -74,7 +76,7 @@ def _post(s, *a, **k):
             import traceback, collections
             fr = [f for f in traceback.extract_stack()[:-1] if f.name not in ("_post", "_run", "_fun1")][-1]
             TALLY[f"{fr.name}:{fr.lineno}"] = TALLY.get(f"{fr.name}:{fr.lineno}", 0) + 1
-        return s.post(*a, **k)
+        return ga4quota.post(s, *a, **k)
 
 
 # Guy, Dec 5 ("Can we speed up the social report pulls?" / "Yes, build it"): every question whose dates all end 3+ days ago has a final
@@ -683,6 +685,7 @@ def fetch(keys_dir, today):
                   "daily": {f"{d[:4]}-{d[4:6]}-{d[6:]}": int(n) for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}]})}}
     out["calls"] = CALLS[0]
     print(f"GA4 asked {CALLS[0]}, reused {HITS[0]} saved answers")
+    print(ga4quota.line("game stats"))
     if TALLY:
         print("GA4 TALLY", sorted(TALLY.items(), key=lambda x: -x[1]))
     try:   # keep only what this refresh used (old versions' questions drop out by themselves)

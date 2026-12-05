@@ -25,6 +25,7 @@ from google.auth.transport.requests import AuthorizedSession, Request
 from google.oauth2.credentials import Credentials
 
 from sources import money_lite
+from sources import ga4quota
 
 PROPERTY = "558070583"
 APP_ID = "6816478290"
@@ -212,7 +213,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     def run(dates, dims=(), metrics=("activeUsers",), flt=None):
         body = {"dateRanges": [{"startDate": dates[0].isoformat(), "endDate": dates[1].isoformat()}], "dimensions": [{"name": d} for d in dims], "metrics": [{"name": m} for m in metrics], "limit": 100000}   # Nov 21: 2,000 rows cut off date x eventName (per-level events), so super_solve on 11/17 read 0
         body["dimensionFilter"] = {"andGroup": {"expressions": [flt, NO_CT]}} if flt else NO_CT   # Guy, Nov 21: same as the report, Connecticut (Guy testing) left out
-        r = s.post(f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
+        r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
         r.raise_for_status()
         rows = r.json().get("rows", [])
         C.true(f"Google Analytics answer complete ({', '.join(dims) or 'totals'})", r.json().get("rowCount", len(rows)) <= len(rows), "rows were cut off, so missing ones would read as 0")   # Nov 21: super_solve 11/17 read 0 from a cut-off answer
@@ -229,7 +230,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     def funnel(a, b, steps):   # users through each step, in order
         f = lambda x: {("funnelFieldFilter" if k == "filter" else k): f(v) for k, v in x.items()} if isinstance(x, dict) else [f(v) for v in x] if isinstance(x, list) else x
         body = {"dateRanges": [{"startDate": a.isoformat(), "endDate": b.isoformat()}], "funnel": {"steps": [{"name": f"s{i}", "filterExpression": f(AND(x, NO_CT))} for i, x in enumerate(steps)]}}
-        r = s.post(f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
+        r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
         r.raise_for_status()
         q = {x["dimensionValues"][0]["value"].split(".")[0]: int(x["metricValues"][0]["value"]) for x in r.json().get("funnelTable", {}).get("rows", [])}
         return [q.get(str(i + 1), 0) for i in range(len(steps))]
@@ -305,7 +306,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             body = {"dateRanges": [{"startDate": day.isoformat(), "endDate": n1d.isoformat()}], "funnel": {"steps": [
                 {"name": "start", "filterExpression": f(AND(released_only(day, day, vs), has("firstSessionDate", k1), has("date", k1), L1V, NO_CT))},
                 {"name": "back", "filterExpression": f(among("date", [(day + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(lo, hi + 1)]))}]}}
-            r = s.post(f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
+            r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
             r.raise_for_status()
             return sum(int(x["metricValues"][0]["value"]) for x in r.json().get("funnelTable", {}).get("rows", []) if x["dimensionValues"][0]["value"].startswith("2"))
         def d1_check(name, B, tl):

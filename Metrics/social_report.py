@@ -2731,6 +2731,10 @@ def main():
     T0 = time.time()
     snap, errors = fetch()
     print(f"TIMING all sources: {time.time() - T0:.0f}s", flush=True)
+    try:
+        from sources import ga4quota; print(ga4quota.line("report pull (game stats + retention)"), flush=True)
+    except Exception:
+        pass
     hist = json.load(open(HIST)) if os.path.exists(HIST) else []
     prev = hist[-1] if hist else None
     stale = {}   # platform -> time of the last good check whose numbers are reused
@@ -2816,6 +2820,7 @@ def main():
         chk = verify_report.run(OUT_HTML, KEYS, GAME, snap, prev, stale, errors, PLAT)
         print(f"TIMING data check done: {time.time() - T0:.0f}s", flush=True)
         print(f"DATA CHECK: {chk.ok} matched, {len(chk.fails)} failed")
+        from sources import ga4quota; print(ga4quota.line("report + data check"))
         for x in chk.fails:
             print("DATA CHECK FAILED:", x)
       except Exception as e:

@@ -8,6 +8,8 @@ import pandas as pd
 from google.auth.transport.requests import AuthorizedSession, Request
 from google.oauth2.credentials import Credentials
 
+from . import ga4quota
+
 PROPERTY = "558070583"
 SCOPES = ["https://www.googleapis.com/auth/analytics.readonly"]
 
@@ -24,7 +26,7 @@ def _cohorts(s, start, end, nth):
                                         "dateRange": {"startDate": d.isoformat(), "endDate": d.isoformat()}}
                                        for d in (start + dt.timedelta(days=i) for i in range(days))],
                            "cohortsRange": {"granularity": "DAILY", "startOffset": 0, "endOffset": nth}}, "dimensionFilter": NO_CT}   # Guy, Nov 21: Connecticut = Guy testing, left out
-    r = s.post(f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
+    r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
     if not r.ok:
         raise RuntimeError(f"GA4 {r.status_code}: {r.text[:200]}")
     out = {}
@@ -52,7 +54,7 @@ def _fun(s, d, back_days):
     s2 = {"filter": {"fieldName": "date", "inListFilter": {"values": [x.strftime("%Y%m%d") for x in back_days]}}}
     body = {"dateRanges": [{"startDate": d.isoformat(), "endDate": back_days[-1].isoformat()}], "funnel": {"steps": [{"name": "a", "filterExpression": _ff(s1)}, {"name": "b", "filterExpression": _ff(s2)}]}}
     for wait in (2, 5, 10, 0):
-        r = s.post(f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
+        r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
         if r.ok or r.status_code not in (429, 500, 503) or not wait:
             break
         import time; time.sleep(wait)

@@ -9,6 +9,7 @@ try:
     chk = verify_report.run(*a["args"], today=a["today"])
     print(f"TIMING data check done: {time.time() - T0:.0f}s", flush=True)
     print(f"DATA CHECK: {chk.ok} matched, {len(chk.fails)} failed")
+    from sources import ga4quota; print(ga4quota.line("data check"))
     for x in chk.fails:
         print("DATA CHECK FAILED:", x)
 except Exception as e:
