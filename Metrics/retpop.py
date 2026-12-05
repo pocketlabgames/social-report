@@ -51,7 +51,7 @@ def terms_html():
         out.append(f"<tr><td>{em}</td><td class='tmt'>{_esc(t)}</td><td class='tmn'><b>{f(now)}</b></td><td class='tmn'>{f(before)}</td><td class='tmn tmc'>{ch}</td></tr>")
     summ = f"🟢▲ {up} · 🔵▲ {sup} · ⚪ {same} · 🟡▼ {sdown} · 🔴▼ {down}" + (f" · 🆕 {new}" if new else "") + (f" · ❌ {lost}" if lost else "")   # Guy, Dec 5: legend = icons + counts only
     return (f"<h2 style='margin:22px 0 2px'>US search terms</h2>"
-            f"<div class='sub' style='margin:0 0 8px'>{_esc(c.get('at', ''))} vs {_esc(c.get('prev_at', ''))} · {summ}</div>"
+            f"<div class='sub' style='margin:0 0 8px'>{summ}</div>"   # Guy, Dec 5: "remove the text in the legend. The icons are enough" (no refresh times)
             f"<table class='cmnt tmtab'><tr><th></th><th style='text-align:left'>Term</th><th class='tmn'>Now</th><th class='tmn'>Before</th><th class='tmn'>Change</th></tr>{''.join(out)}</table>"
             "<style>.tmtab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px} .tmtab td{padding:5px 6px} .tmn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .tmc{color:var(--muted)} .tmtab td.tmt{width:99%;white-space:nowrap;text-align:left}</style>")
 
