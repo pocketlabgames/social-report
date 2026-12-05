@@ -1571,18 +1571,28 @@ def game_section():
         if not B0.get("n"):
             return ""
         GOAL, done = 200, sum((Q.get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160"))
-        def cells(q):
+        def parts(q):   # the 6 share columns as (count, out of)
+            n, w = q.get("n", 0), q.get("w") or {}
+            return [(w.get("1", 0), n), (w.get("2", 0), n), (w.get("3", 0), n), (w.get("7", 0), n), (q.get("l10", 0), n), tuple(q.get("back") or (0, 0))]
+        BEST = [None] * 6   # Guy, Dec 5: "highlight the highest metric in each column" (version rows only; ties all highlighted; same rounded % as shown)
+        def cells(q, top=False):
             n = q.get("n", 0)
             if not n:
                 return f"<td>{n}</td>" + "<td>—</td>" * 6
-            w = q["w"]; pc = lambda k, m, c="": f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
-            return f"<td>{n:,}</td>" + pc(w["1"], n) + pc(w["2"], n) + pc(w["3"], n) + pc(w["7"], n, " class='m'") + pc(q["l10"], n) + pc(*q["back"])
+            def pc(i, k, m):
+                cl = " ".join(x for x in ("m" if i == 3 else "", "hi" if top and m >= 20 and BEST[i] is not None and round(k / m * 100) == BEST[i] else "") if x)
+                c = f" class='{cl}'" if cl else ""
+                return f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
+            return f"<td>{n:,}</td>" + "".join(pc(i, k, m) for i, (k, m) in enumerate(parts(q)))
         rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0+", "from its App Store day", Q.get("after160") or {})]   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
+        for i in range(6):
+            _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m >= 20]   # under 20 players can't win a column (1 of 3 came back = 33% would)
+            BEST[i] = max(_v) if _v else None
         ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}' hidden><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB")
-        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if a == '1.6.0+' else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q)}</tr>" + (ab_rows() if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
+        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if a == '1.6.0+' else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows() if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
-                ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
+                ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs td.hi{background:rgba(18,164,164,.16);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
                 f"<div class='qs' id='quiet'><h3 class='sh3'>First levels by version</h3><div class='qsp'><span>New players since Nov 24, 10:13 AM</span><b>{done:,} of {GOAL}</b></div><div class='qsb'><i style='width:{min(done / GOAL * 100, 100):.1f}%'></i></div>"
                 "<div class='qsw'><table><tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day</th></tr>"
                 f"{body}</table></div><p class='dvk'>No verdict before {GOAL}. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")

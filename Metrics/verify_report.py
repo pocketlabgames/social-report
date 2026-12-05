@@ -348,12 +348,19 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.same(f"{name} Day-7: new players", n1(tl("Day-7 return")[1], r"of ([\d,]+) new"), base, 1)
             C.same(f"{name} Day-7: came back", n1(tl("Day-7 return")[1], r"^([\d,]+) of"), back, 1)
         # Guy, Nov 24: Quiet start card, own pulls per row (first-day wins, level 10, next day)
-        _qh = page[page.find("<div class='qs' id='quiet'>"):][:6000] if "<div class='qs' id='quiet'>" in page else ""
+        _qh = page[page.find("<div class='qs' id='quiet'>"):][:20000].split("</table>")[0] if "<div class='qs' id='quiet'>" in page else ""   # Dec 5: whole table (highlight classes made rows longer than 6,000 chars)
         C.true("Quiet start card on the page", bool(_qh), "missing")
         C.true("Quiet start rows are named by version (1.4.0 to 1.5.0, 1.5.1 to 1.5.2, 1.5.3 to 1.5.7, 1.6.0+; no Before/After)", "<b>1.4.0 to 1.5.0</b>" in _qh and "<b>1.5.1 to 1.5.2</b>" in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0+</b>" in _qh and not re.search(r"<b>(Earlier|Before|After)", _qh), "missing")   # Guy, Nov 25
         C.true("Quiet start table has no background of its own", ".qs .qsw table{width:100%;border-collapse:collapse;background:none}" in page, "white box behind the table")   # Guy, Nov 24
         _qn = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         _qd = dict(_qn); _qsum = 0
+        # Guy, Dec 5: "highlight the highest metric in each column": each share column's highlighted cell(s) = its highest % among version rows with 20+ players
+        _qr = [re.findall(r"<td( class='[^']*')?>(\d+)%<small>([\d,]+) of ([\d,]+)</small>", m[2]) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
+        for _ci, _cn in enumerate(["Won level 1", "Won level 2", "Won level 3", "Won level 7 same day", "Reached level 10 on day one", "Came back next day"]):
+            _col = [r[_ci] for r in _qr if len(r) == 6]
+            _ok = [int(p) for c, p, k, m in _col if int(m.replace(",", "")) >= 20]
+            _his = [int(p) for c, p, k, m in _col if "hi" in c]
+            C.true(f"First levels: highest {_cn} is highlighted", (not _ok and not _his) or (bool(_his) and set(_his) == {max(_ok)} and len(_his) == sum(1 for x in _ok if x == max(_ok))), f"highlighted {_his}, highest {max(_ok) if _ok else None}")
         for _k, _lab, _a, _c, _in in (("older", "1.3.11 to 1.3.17", dt.date(2026, 11, 15), dt.date(2026, 11, 23), lambda x: (1, 3, 11) <= x <= (1, 3, 17)), ("before", "1.3.20 to 1.3.22", dt.date(2026, 11, 21), dt.date(2026, 11, 23), lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after", "1.3.20 to 1.3.23", dt.date(2026, 11, 25), today, lambda x: (1, 3, 20) <= x < (1, 4, 0)), ("after140", "1.4.0 to 1.5.0", dt.date(2026, 11, 25), today, lambda x: (1, 4, 0) <= x <= (1, 5, 0)), ("after151", "1.5.1 to 1.5.2", dt.date(2026, 11, 25), today, lambda x: (1, 5, 1) <= x <= (1, 5, 2)), ("after153", "1.5.3 to 1.5.7", dt.date(2026, 11, 25), today, lambda x: (1, 5, 3) <= x < (1, 6, 0)), ("after160", "1.6.0+", dt.date(2026, 11, 25), today, lambda x: x >= (1, 6, 0))):
             _vs = [v for v in want if _in(_ver(v))]
             _n24, _w24 = 0, {}
