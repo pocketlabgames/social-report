@@ -1538,7 +1538,8 @@ def game_section():
         out = ""
         for BB in GR:
             d1, src = BB.get("d1"), BB.get("d1src") or {}
-            out += f"<div class='dvg{' dvs' if BB.get('sub') else ''}'><div class='dvh'>{e(BB['label'])}</div>"
+            _hab = any(x.get("sub") for x in GR[GR.index(BB) + 1:GR.index(BB) + 2]) and not BB.get("sub")   # Guy, Dec 5: "make sections that break out a/b groups hidden, clicking the version number expands"
+            out += f"<div class='dvg{' dvs' if BB.get('sub') else ''}{' dva' if _hab else ''}'{' hidden' if BB.get('sub') else ''}><div class='dvh'>{e(BB['label'])}</div>"
             for k in ("all", "ads", "other"):
                 kn = (d1[0], d1[1]) if k == "all" and d1 else tuple(src.get(k) or (0, 0))
                 if not kn[1]:
@@ -1555,10 +1556,10 @@ def game_section():
             out += "</div>"
         for lab in G.get("vxwait") or []:   # Guy, Nov 28: on the App Store, no new players in Google Analytics yet
             for cls, hd in [("dvg", lab)] + ([("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0+" else []):   # Guy, Dec 3: 1.6.0+ A/B groups
-                out += f"<div class='{cls}'><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+                out += f"<div class='{cls}{" dva" if cls == "dvg" and lab == "1.6.0+" else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         for lab in G.get("vxnext") or []:   # Guy, Nov 24: "make a new section for 1.4.0"; empty rows until it is on the App Store
             for cls, hd in [("dvg", lab)] + ([("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0+" else []):   # Guy, Dec 3: 1.6.0+ A/B groups
-                out += f"<div class='{cls}'><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+                out += f"<div class='{cls}{" dva" if cls == "dvg" and lab == "1.6.0+" else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         ax = "".join(f"<span class='{'dvo' if MX > 50 and t % 20 else ''}' style='left:{t / MX * 100:.0f}%'>{t}%</span>" for t in range(0, MX + 1, 10))   # phone: every 20% when the axis is long
         return (f"<h3 class='sh3'>Day-1 return by version</h3><div class='dv'>{out}<div class='dvx'>{ax}</div>"
                 "<p class='dvk'>Black line = likely range; overlapping ranges = no real difference yet. Faded = under 100 players (too early). Same new players and days as each version's Day-1 tile.</p></div>")
@@ -1577,8 +1578,8 @@ def game_section():
             w = q["w"]; pc = lambda k, m, c="": f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
             return f"<td>{n:,}</td>" + pc(w["1"], n) + pc(w["2"], n) + pc(w["3"], n) + pc(w["7"], n, " class='m'") + pc(q["l10"], n) + pc(*q["back"])
         rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0+", "from its App Store day", Q.get("after160") or {})]   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
-        ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}'><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB")
-        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}><td><b>{a}</b><small>{b}</small></td>{cells(q)}</tr>" + (ab_rows() if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
+        ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}' hidden><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB")
+        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if a == '1.6.0+' else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q)}</tr>" + (ab_rows() if a == "1.6.0+" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
@@ -1586,65 +1587,17 @@ def game_section():
                 "<div class='qsw'><table><tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day</th></tr>"
                 f"{body}</table></div><p class='dvk'>No verdict before {GOAL}. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
     quiet_html = quiet_card()
+    # Guy, Dec 5: A/B groups start folded; clicking the version (1.6.0+) opens or closes them (Day-1 by version and First levels)
+    quiet_html += ("<style>.dva>.dvh,#quiet tr[data-ab] td:first-child b{cursor:pointer} .dva>.dvh::after,#quiet tr[data-ab] td:first-child b::after{content:' \\25B8';color:var(--muted);font-weight:400}"
+                   " .dva.open>.dvh::after,#quiet tr[data-ab].open td:first-child b::after{content:' \\25BE'}</style>"
+                   """<script>addEventListener('DOMContentLoaded', () => {
+  const tog = (head, subs) => { head.classList.toggle('open'); const on = head.classList.contains('open'); subs.forEach(x => x.hidden = !on); };
+  document.querySelectorAll('.dva').forEach(g => { const subs = []; let x = g.nextElementSibling; while (x && x.classList.contains('dvs')) { subs.push(x); x = x.nextElementSibling; }
+    g.querySelector('.dvh').addEventListener('click', () => tog(g, subs)); });
+  document.querySelectorAll('#quiet tr[data-ab]').forEach(r => { const subs = []; let x = r.nextElementSibling; while (x && x.classList.contains('qv')) { subs.push(x); x = x.nextElementSibling; }
+    r.querySelector('td b').addEventListener('click', () => tog(r, subs)); }); });</script>""")
 
-    def d1t_chart():   # Guy, Nov 23: "Day-1 return" over time; blue = the D-1 badge's number (7 start days), dotted = each start day, bars = new players
-        try: dd = json.loads(RET.get("d1days") or "{}")
-        except Exception: dd = {}
-        ks = sorted(dd)
-        if len(ks) < 8:
-            return ""
-        try: de = json.loads(RET.get("d1est") or "{}")   # Guy, Nov 30: "have the chart update throughout the day (even though it's an estimate until midnight)"
-        except Exception: de = {}
-        ek = [k for k in sorted(de) if k > ks[-1]][:1]
-        base, back = [dd[k][0] for k in ks], [dd[k][1] for k in ks]
-        roll = [None] * 6 + [round(sum(back[i - 6:i + 1]) / sum(base[i - 6:i + 1]) * 100, 1) if sum(base[i - 6:i + 1]) else None for i in range(6, len(ks))]
-        rn = [None] * 6 + [sum(base[i - 6:i + 1]) for i in range(6, len(ks))]
-        vals = [v for v in roll if v is not None]
-        lo = max(i for i, v in enumerate(roll) if v is not None and v == min(vals))
-        nowv = roll[-1]
-        avgd = round(sum(back) / sum(base) * 100, 1) if sum(base) else None   # Guy, Dec 1: average line + number like the downloads chart (all complete start days on the chart)
-        if ek:   # the estimate day: dotted line + bar only; the blue line (the D-1 badge) stays on complete days
-            ks = ks + ek; base.append(de[ek[0]][0]); back.append(de[ek[0]][1]); roll.append(None); rn.append(None)
-        D = lambda k: dt.date.fromisoformat(k)
-        data = {"labels": [D(k).strftime("%-m/%-d (%a)") for k in ks], "full": [D(k).strftime("%a. %-m/%-d") for k in ks],
-                "first": [D(ks[max(0, i - 6)]).strftime("%-m/%-d") for i in range(len(ks))],
-                "roll": roll, "rn": rn, "day": [round(b2 / b * 100, 1) if b else None for b, b2 in zip(base, back)], "base": base, "back": back, "lo": lo, "est": len(ks) - 1 if ek else -1, "avg": avgd}
-        js = """<script>window.D1TCHART = () => { const X = __DATA__, cv = document.getElementById('d1tc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
- const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', last = X.est >= 0 ? X.est - 1 : X.roll.length - 1;
- const ds = [
-  {type: 'line', label: 'Day-1 (7 start days)', data: X.roll, yAxisID: 'y', borderColor: '#2a78d6', borderWidth: 2.5, backgroundColor: 'rgba(42,120,214,.15)', fill: true, tension: .3, spanGaps: false,
-   pointRadius: X.roll.map((v, i) => i === X.lo || i === last ? 4 : 0), pointHoverRadius: 4, pointBackgroundColor: X.roll.map((v, i) => i === X.lo ? '#d0453a' : '#1e8e3e'), pointBorderWidth: 0, order: 1},
-  {type: 'line', label: 'Day-1 of that start day', data: X.day, yAxisID: 'y', borderColor: '#888780', borderDash: [2, 3], borderWidth: 2, pointRadius: X.day.map((v, i) => i === X.est ? 4 : 0), pointStyle: 'circle', pointBackgroundColor: dark ? '#1f1f1d' : '#fff', pointBorderColor: '#888780', pointBorderWidth: 2, pointHoverRadius: 3, tension: .3, fill: false, order: 2},
-  {type: 'bar', label: 'New players', data: X.base, yAxisID: 'y2', backgroundColor: X.base.map((v, i) => i === X.est ? (dark ? 'rgba(180,178,169,.08)' : 'rgba(180,178,169,.14)') : (dark ? 'rgba(180,178,169,.18)' : 'rgba(180,178,169,.3)')), barPercentage: .6, order: 3}];
- const p = v => v == null ? '-' : v.toFixed(1) + '%';
- const html = i => `<div class="ctt-h">${X.full[i]}</div><div class="stt"><span></span><small>Day-1</small><small>Players</small>`
-  + `<span><i style="background:#2a78d6"></i>${X.first[i]}-${X.labels[i].split(' ')[0]}</span><b>${p(X.roll[i])}</b><b>${X.rn[i] == null ? '-' : X.rn[i].toLocaleString()}</b>`
-  + `<span><i style="background:#c9c8c2"></i>That day</span><b>${p(X.day[i])}</b><b>${X.back[i]} of ${X.base[i]}</b></div>` + (i === X.lo ? '<div class="ctt-h" style="font-size:12px;margin-top:4px">Low point</div>' : '') + (i === X.est ? '<div class="ctt-h" style="font-size:12px;margin-top:4px">So far today · final at midnight</div>' : '');
- const tt = ({chart: c, tooltip: t}) => { let el = c.canvas.parentNode.querySelector('.ctt');
-  if (!el) { el = document.createElement('div'); el.className = 'ctt'; c.canvas.parentNode.appendChild(el); }
-  if (!t.opacity || !t.dataPoints.length) { el.style.opacity = 0; return; }
-  el.innerHTML = html(t.dataPoints[0].dataIndex + (c.$off || 0)); el.style.opacity = 1;
-  const W = c.canvas.parentNode.clientWidth, w = el.offsetWidth, hh = el.offsetHeight;
-  let x = t.caretX + 16; if (x + w > W) x = t.caretX - w - 16; if (x < 0) x = Math.max(0, (W - w) / 2);
-  el.style.left = x + 'px'; el.style.top = Math.max(0, Math.min(t.caretY - hh / 2, c.canvas.clientHeight - hh)) + 'px'; };
- const ch = new Chart(cv, {data: {labels: X.labels, datasets: ds},
-  options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-   plugins: {legend: {display: false}, tooltip: {enabled: false, external: tt}},
-   scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 12}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},
-    y: {beginAtZero: true, suggestedMax: 25, grid: {color: grid}, ticks: {color: muted, callback: v => v + '%'}, title: {display: true, text: 'Came back next day', color: muted}},
-    y2: {beginAtZero: true, position: 'right', grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'New players', color: muted}}}}, plugins: [{id: 'd1avg', afterDatasetsDraw: c => { if (X.avg == null) return; const y = c.scales.y.getPixelForValue(X.avg), a = c.chartArea, x = c.ctx, t = X.avg.toFixed(1) + '% avg';
-  x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5; x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke(); x.setLineDash([]);
-  x.font = '600 12px -apple-system, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom'; const tw = x.measureText(t).width;
-  x.fillStyle = dark ? 'rgba(31,31,29,.85)' : 'rgba(255,255,255,.85)'; x.fillRect(a.right - tw - 6, y - 17, tw + 6, 15); x.fillStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.fillText(t, a.right - 3, y - 3); x.restore(); }}]});
- document.addEventListener('touchstart', e => { if (e.target !== cv) { const el = cv.parentNode.querySelector('.ctt'); if (el) el.style.opacity = 0; ch.tooltip.setActiveElements([], {x: 0, y: 0}); ch.update('none'); } }, {passive: true}); }; </script>""".replace("__DATA__", json.dumps(data))
-        sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
-        legend = (f"<span class='lg'>{sw(chr(39).join(['stroke=', '#2a78d6', '']))}Day-1, last 7 start days (the D-1 badge)</span>"
-                  f"<span class='lg'>{sw(chr(39).join(['stroke=', '#888780', ' stroke-dasharray=', '2 3', '']))}Day-1 of each start day</span>"
-                  "<span class='lg'><svg width='12' height='10'><rect width='12' height='10' fill='#c9c8c2'/></svg>New players (right)</span>")
-        return (f"<h3 class='sh3' id='d1t'>Day-1 return</h3><div class='lgs' style='margin-top:6px'>{legend}</div>"
-                f"<div class='chart' style='height:280px'><canvas id='d1tc' data-last='{nowv}' data-lo='{roll[lo]}' role='img' aria-label='Day-1 return by start day: 7-day line, each day, new players'></canvas></div>"
-                f"<p class='sub' style='margin:4px 0 14px'>Low {roll[lo]:.1f}% (start days {data['first'][lo]}-{D(ks[lo]).strftime('%-m/%-d')}) · now {nowv:.1f}% ({'+' if nowv >= roll[lo] else ''}{nowv - roll[lo]:.1f} pts). Start day = the day a player first opened the game; hollow dot = yesterday's players so far (final at midnight).</p>{js}")
-    d1t_html = d1t_chart()
+    # Guy, Dec 5: "remove D-1 chart ... since it's in the D1 pop up at the top card": Day-1 return chart (d1t) dropped from Game Analytics
     psel_html = " <select id='psel' class='psel' aria-label='Players'><option value='all'>All players</option><option value='new'>New players</option></select>"
     tsel_html = " <select id='tsel' class='psel' aria-label='Time'>" + "".join(f"<option value='{k}'{' selected' if k == 'd7' else ''}>{v}</option>" for k, v in PERS) + "</select>"   # Guy, Nov 25
     gsel = lambda i: (f" <select id='{i}' class='gsel' aria-label='App versions'><option value='all'>All versions</option>" + (f"<option value='pre'>{e(PB['label'])}</option>" if PB else "") + f"<option value='vf'>{e(VB['label'])}</option>" + "".join(f"<option value='{k}'>{e(BX['label'])}</option>" for k, BX in XB.items()) + "".join(f"<option disabled>{e(lab)} · not on the App Store yet</option>" for lab in G.get("vxnext") or []) + "</select>")   # Guy, Dec 3: "add 1.6.0+ to the version filter too" (greyed out until it is live) if VB else ""   # Guy, Nov 16: one filter, shown on the tiles and the win rate chart
@@ -1809,7 +1762,7 @@ def game_section():
             f".gt{{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px}} .gt b{{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}} "
             f".gctl{{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;vertical-align:middle}} .gctl>*{{margin:0!important}} @media(max-width:640px){{.gctl{{display:flex;margin-top:8px}}}}"
             f".gdef{{font:inherit;font-size:14px;padding:5px 12px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;vertical-align:middle}} .gdef:disabled{{color:var(--muted);cursor:default}} .gcard{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}} @media (max-width:700px){{.gcard{{padding:14px 12px}}}} .gcard .gt{{background:var(--bg);border-color:transparent}} .gst[hidden]{{display:none}} .dv{{margin:4px 0 18px}} .dvg{{margin:10px 0 4px}} .dvh{{font-weight:600;font-size:14px;margin-bottom:3px}} .dvs .dvh{{font-weight:400;padding-left:22px}} .dvr{{display:grid;grid-template-columns:120px 1fr 84px;align-items:center;gap:8px;margin:3px 0}} @media (max-width:700px){{.dvr{{grid-template-columns:92px 1fr 74px}}}} .dvl{{font-size:12px;color:var(--ink2)}} .dvt{{position:relative;height:16px;background:var(--bg);border-radius:4px}} .dvcut{{position:absolute;right:-7px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--ink);line-height:1}} .dvc.open:after{{display:none}} .dvb{{height:100%;border-radius:4px}} .dvb.few{{opacity:.35}} .dvc{{position:absolute;top:7px;height:2px;background:var(--ink)}} .dvc:before,.dvc:after{{content:'';position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}} .dvc:before{{left:0}} .dvc:after{{right:0}} .dvv{{font-weight:600;font-size:14px;line-height:1.1}} .dvv small{{display:block;font-weight:400;font-size:10px;color:var(--muted);white-space:nowrap}} .dve{{position:absolute;left:6px;top:1px;font-size:11px;color:var(--muted)}} .dvx{{position:relative;height:14px;margin:6px 92px 0 128px;font-size:10px;color:var(--muted)}} @media (max-width:700px){{.dvx{{margin:6px 82px 0 100px}} .dvx .dvo{{display:none}}}} .dvx span{{position:absolute;transform:translateX(-50%)}} .dvk{{font-size:11px;color:var(--muted);margin:10px 0 0}} .gsel,.psel{{margin-left:8px;font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}} .gt span{{font-size:13px;color:var(--ink2)}} .gt small{{font-size:11px;color:var(--muted);line-height:1.3}} .gcmp{{font-style:normal;font-size:11px;font-weight:600;margin-top:3px}} .gcmp.up{{color:#1a8f4a}} .gcmp.down{{color:#c0392b}} .gcmp.same{{color:var(--muted)}} :root{{--gleft:#c9c7bd}} @media (prefers-color-scheme:dark){{:root{{--gleft:#55544f}}}} .gk{{font-size:12px;color:var(--muted);margin-right:12px;white-space:normal}} .gk i{{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}} @media (max-width:700px){{.gst{{grid-template-columns:1fr 1fr}} .gt b{{font-size:18px}}}}</style>"
-            f"<h2 class='sh' id='sec-game'>Game Analytics</h2><section class='gcard'>{stale_note}<p class='sub' style='margin-top:0'>From Firebase (Google Analytics). <span class='gctl'>{gsel_html}</span></p><h3 class='sh3'>Game stats</h3>{tiles_html}{quiet_html}{d1v_html}{d1t_html}"   # Guy, Nov 16: one header, one note, one filter for all game charts; no descriptions under chart titles
+            f"<h2 class='sh' id='sec-game'>Game Analytics</h2><section class='gcard'>{stale_note}<p class='sub' style='margin-top:0'>From Firebase (Google Analytics). <span class='gctl'>{gsel_html}</span></p><h3 class='sh3'>Game stats</h3>{tiles_html}{quiet_html}{d1v_html}"   # Guy, Nov 16: one header, one note, one filter for all game charts; no descriptions under chart titles
             f"<h3 class='sh3'>How far players get</h3>{legend}{funnel}{rewarded}{winrate}"   # Guy, Dec 2: "Did 1.3.20+ help?" removed ("has always and will always look like this")
             f"<h3 class='sh3'>Players per day</h3>"
             f"<div class='chart' style='height:260px'><canvas id='gday' role='img' aria-label='Active players per day on all versions'></canvas></div>{RNG('rngg')}</section>{js}{GSEL_JS if VB else ''}")
@@ -2714,7 +2667,6 @@ function rangeSlider(chart, D, O) {{   // Guy, Oct 27: drag the blue window to l
  const up = () => {{ x0 = null; box.classList.remove('drag'); }}; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); }}
 mk(document.getElementById('c'), D);
 if (window.SRCCHART) SRCCHART();
-if (window.D1TCHART) D1TCHART();   // Guy, Nov 23: Day-1 return chart
 if (window.SRCHCHART) SRCHCHART();   // Guy, Nov 17: App Store search chart
 if (window.GAMECHART) GAMECHART();   // Guy, Nov 2: Firebase game stats charts   // Guy, Oct 29: App Store sources chart
 </script>{cmap_html()}{rmap_html()}{retpop.ret_html(RET, GAME)}{earn_html(money_daily)}</body></html>"""

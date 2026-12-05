@@ -400,12 +400,12 @@ def _check_game(C, page, keys, today, G, on_sale):
                     _l10 += funnel(dt.date(2026, 11, 24), dt.date(2026, 11, 24), [_fo, _l24, AND(_m10, has("date", "20261124"))])[2]
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
         # Guy, Dec 3: Day-1 by version shows the 1.5.3+ total only, no per-version sub-groups
-        _dvs = re.findall(r"<div class='dvg dvs'><div class='dvh'>(.*?)</div>", page)
-        C.true("Day-1 by version: only 1.6.0+ has sub-groups (Group A, Group B, right after it)", _dvs == ["Group A", "Group B"] and page.find("<div class='dvh'>1.6.0+</div>") < page.find("<div class='dvg dvs'>"), f"{_dvs}")   # Guy, Dec 3: A/B split for 1.6.0
+        _dvs = re.findall(r"<div class='dvg dvs' hidden><div class='dvh'>(.*?)</div>", page)   # Guy, Dec 5: folded until 1.6.0+ is clicked
+        C.true("Day-1 by version: only 1.6.0+ has sub-groups (Group A, Group B, right after it)", _dvs == ["Group A", "Group B"] and page.find("<div class='dvh'>1.6.0+</div>") < page.find("<div class='dvg dvs' hidden>") and "<div class='dvg dva'><div class='dvh'>1.6.0+</div>" in page, f"{_dvs}")   # Guy, Dec 3: A/B split for 1.6.0
         C.true("Day-1 by version: no per-version rows under 1.5.3", "<div class='dvh'>1.5.3</div>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0+</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
-        _qab = re.findall(r"<tr class='qv[^']*'><td>(.*?)</td>", _qh)
-        C.true("First levels: only 1.6.0+ has sub-rows (Group A, Group B, right after it)", _qab == ["Group A", "Group B"] and bool(re.search(r"<b>1\.6\.0\+</b>.*?</tr><tr class='qv", _qh)), f"{_qab}")   # Guy, Dec 3: A/B split for 1.6.0
+        _qab = re.findall(r"<tr class='qv[^']*' hidden><td>(.*?)</td>", _qh)   # Guy, Dec 5: folded until 1.6.0+ is clicked
+        C.true("First levels: only 1.6.0+ has sub-rows (Group A, Group B, right after it)", _qab == ["Group A", "Group B"] and bool(re.search(r"<tr[^>]* data-ab=1><td><b>1\.6\.0\+</b>.*?</tr><tr class='qv", _qh)), f"{_qab}")   # Guy, Dec 3: A/B split for 1.6.0
         _Q = G.get("quiet") or {}
         C.true("First levels: Group A + Group B = 1.6.0+ new players (no No group row)", "<td>No group</td>" not in _qh and sum((_Q.get("after160" + g) or {}).get("n", 0) for g in "AB") == (_Q.get("after160") or {}).get("n", 0), f"A {(_Q.get('after160A') or {}).get('n')} + B {(_Q.get('after160B') or {}).get('n')} vs {(_Q.get('after160') or {}).get('n')}")   # Guy, Dec 4: "Remove the no group player from 1.6.0+"
         C.true("First levels: no per-version rows under 1.5.3", "<td>1.5.3</td>" not in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0+</b>" in _qh, "sub-rows still on the page")
@@ -759,14 +759,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         base += _x[0]; back += _x[1]
     C.same("Day-1 retention", _num(r"(\d+)% <small><span class='nf'>day-1 retention", page), round(back / base * 100) if base else 0, 1)
     # Guy, Nov 23: Day-1 return chart: last point = the badge's 7 start days (same cohorts), every start day since Nov 1 present
-    _m = re.search(r"id='d1tc' data-last='([\d.]+)' data-lo='([\d.]+)'", page)
-    C.true("Day-1 return chart on the page", bool(_m), "missing")
-    if _m:
-        C.same("Day-1 chart, last point = 7 start days (Google Analytics)", float(_m.group(1)), round(back / base * 100, 1) if base else 0, 1.0)
-        C.true("Day-1 chart low is not above its last point", float(_m.group(2)) <= float(_m.group(1)), f"low {_m.group(2)} > last {_m.group(1)}")
-        _dd = re.search(r"window.D1TCHART = \(\) => \{ const X = (\{.*?\}), cv = ", page)
-        _X = json.loads(_dd.group(1)) if _dd else {}
-        C.same("Day-1 chart start days (Nov 1 to 2 days ago)", len(_X.get("base", [])) - (1 if _X.get("est", -1) >= 0 else 0), (today - dt.timedelta(days=2) - dt.date(2026, 11, 1)).days + 1)   # Dec 1: + yesterday's so-far point
+    C.true("Day-1 return chart is not in Game Analytics (it lives in the D-1 pop-up)", "id='d1tc'" not in page and "<h3 class='sh3' id='d1t'>" not in page, "still on the page")   # Guy, Dec 5
     # Guy, Nov 23: "Quit is 9+ days ago" in How far players get
     C.true("Levels chart says Quit (9+ days away)", "Quit (9+ days away)" in page and "3+ days away" not in page, "old 3-day wording or label missing")
 
