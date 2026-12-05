@@ -60,7 +60,7 @@ def _series(days):
     day = [round(b / n * 100, 1) if n else None for n, b in zip(base, back)]
     roll = [None] * 6 + [round(sum(back[i - 6:i + 1]) / sum(base[i - 6:i + 1]) * 100, 1) if sum(base[i - 6:i + 1]) else None for i in range(6, len(ks))]
     D = lambda k: dt.date.fromisoformat(k)
-    return {"labels": [D(k).strftime("%-m/%-d") for k in ks], "full": [D(k).strftime("%a %b %-d") for k in ks],
+    return {"labels": [D(k).strftime("%-m/%-d") for k in ks], "full": [D(k).strftime("%a. %-m/%-d") for k in ks],
             "base": base, "back": back, "day": day, "roll": roll,
             "avg": round(sum(back) / sum(base) * 100, 1) if sum(base) else None}
 
