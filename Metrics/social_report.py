@@ -13,6 +13,7 @@ import math
 import datetime as dt
 import html
 import preview_page as preview_pill
+import retpop   # Dec 5 (Guy): search terms in the ratings pop-up + retention pop-up on the D-1 badge
 import json
 import os
 import re
@@ -2025,7 +2026,7 @@ def rmap_html():
     body = f"<table class='cmnt' id='rmt'>{rows}</table>" if rows else "<p class='cmne'>No ratings yet.</p>"
     return (f"<style>{CMAP_CSS} .rclick{{cursor:pointer}} .rclick:hover{{text-decoration:underline dotted;text-underline-offset:3px}} .rsc{{text-align:right;white-space:nowrap;padding-right:2px!important}} .rst{{position:relative;display:inline-block;font-size:17px;letter-spacing:1px;line-height:1;vertical-align:middle}} .rsb{{color:var(--muted);opacity:.4}} .rsf{{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--ink)}} #rmt td.cmnn{{width:1%;padding-left:8px}} .rhd{{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--muted);font-size:13px}} .rhd b{{font-size:30px;color:var(--ink);font-weight:700}}</style>"
             f"<div class='cmo' id='rmap' hidden><div class='cmc' style='max-width:520px'><button class='cmx' id='rmx' aria-label='Close'>×</button>"
-            f"<div class='cmh'><h2>Ratings by country</h2></div>" + (f"<div class='rhd'><b>{avg:.1f}</b>{stars(avg)}<span>{n:,} {'Rating' if n == 1 else 'Ratings'} · {len(by):,} {'country' if len(by) == 1 else 'countries'}</span></div>" if avg is not None else "") + f"{body}</div></div>"
+            f"<div class='cmh'><h2>Ratings by country</h2></div>" + (f"<div class='rhd'><b>{avg:.1f}</b>{stars(avg)}<span>{n:,} {'Rating' if n == 1 else 'Ratings'} · {len(by):,} {'country' if len(by) == 1 else 'countries'}</span></div>" if avg is not None else "") + f"{body}{retpop.terms_html()}</div></div>"
             """<script>(() => { const ov = document.getElementById('rmap'); if (!ov) return; let dn = null; try { dn = new Intl.DisplayNames([navigator.language || 'en'], {type: 'region'}); } catch (e) {}
   ov.querySelectorAll('.rcn').forEach(td => { try { td.textContent = (dn && dn.of(td.textContent)) || td.textContent; } catch (e) {} });
   const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
@@ -2271,7 +2272,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             right += f"<div class='dayt rclick' title='{html.escape(tip)} Click for ratings by country.'>{un:,}{f' · {ua:.1f}★' if ua is not None and un else ''} {lab('US ratings', 'US Ratings')}</div>"
         if RET.get("d1") is not None:   # Guy, Oct 26: Firebase next-day return of new players (last 7 complete days)
             tip = f"Day-1: {RET['d1']:.0f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7+: {RET['d7']:.0f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
-            right += f"<div class='dayt' title='{tip}'>{RET['d1']:.0f}% {lab('day-1 retention', 'D-1')}</div>"
+            right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.0f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
             inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.2f}</b> today · <b>${money['y']:,.2f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days · <b>${money['m']:,.2f}</b> in {money['month']}"
@@ -2716,7 +2717,7 @@ if (window.SRCCHART) SRCCHART();
 if (window.D1TCHART) D1TCHART();   // Guy, Nov 23: Day-1 return chart
 if (window.SRCHCHART) SRCHCHART();   // Guy, Nov 17: App Store search chart
 if (window.GAMECHART) GAMECHART();   // Guy, Nov 2: Firebase game stats charts   // Guy, Oct 29: App Store sources chart
-</script>{cmap_html()}{rmap_html()}{earn_html(money_daily)}</body></html>"""
+</script>{cmap_html()}{rmap_html()}{retpop.ret_html(RET, GAME)}{earn_html(money_daily)}</body></html>"""
     open(OUT_HTML, "w").write(doc)
     if not dry:   # Guy, Dec 3: "new site preview": the same page, streamlined (preview_page.py)
         try:
