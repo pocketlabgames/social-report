@@ -3,6 +3,7 @@ Super Stir / Super Solve and purchases. Only released builds count (1.3.1 up to 
 events to Firebase); custom dimensions level / outcome / kind / placement / max_level / has_everything exist from Nov 2.
 Key: Private Keys/ga4-token.json (same as ga4_lite). Property: beaker-lab (558070583)."""
 import datetime as dt
+import hashlib
 import json
 import os
 import threading
@@ -76,8 +77,29 @@ def _post(s, *a, **k):
         return s.post(*a, **k)
 
 
+# Guy, Dec 5 ("Can we speed up the social report pulls?" / "Yes, build it"): every question whose dates all end 3+ days ago has a final
+# answer (GA4 takes events up to 72 h late), so its answer is kept in cache/ga4-cache.json (key = fingerprint of the exact question) and
+# not asked again. Was funnels only, keyed by the whole question (10 MB) and never carried between GitHub runs; the workflow now restores it.
+HITS = [0]
+def _fin(body):
+    cut = (dt.date.today() - dt.timedelta(days=3)).isoformat()
+    ends = [r.get("endDate", "") for b in [body] + list(body.get("requests") or []) for r in b.get("dateRanges") or []]
+    return bool(ends) and all(len(e) == 10 and e[4] == "-" and e <= cut for e in ends)
+def _hk(kind, body):
+    return kind + hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:24]
+def _kept(key):
+    if key in _KEEP:
+        HITS[0] += 1
+        _KEEP_NEW[key] = _KEEP[key]
+        return True
+    return False
+
+
 def _run(s, body):
     body = no_ct(body)
+    fin = _fin(body); key = _hk("r", body) if fin else None
+    if fin and _kept(key):
+        return [tuple(x) for x in _KEEP[key]]
     for wait in (2, 5, 10, 0):   # 429 / 5xx: wait and ask again (queries now run several at a time)
         r = _post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
         if r.ok or r.status_code not in (429, 500, 503) or not wait:
@@ -85,7 +107,10 @@ def _run(s, body):
         time.sleep(wait)
     if not r.ok:
         raise RuntimeError(f"GA4 {r.status_code}: {r.text[:200]}")
-    return [([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in r.json().get("rows", [])]
+    rows = [([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in r.json().get("rows", [])]
+    if fin:
+        _KEEP_NEW[key] = rows
+    return rows
 
 
 def _runs(s, bodies):
@@ -94,6 +119,9 @@ def _runs(s, bodies):
     if len(bodies) == 1:
         return [_run(s, bodies[0])]
     body = {"requests": [no_ct(b) for b in bodies]}
+    fin = _fin(body); key = _hk("b", body) if fin else None
+    if fin and _kept(key):
+        return [[tuple(x) for x in rep] for rep in _KEEP[key]]
     for wait in (2, 5, 10, 0):
         r = _post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:batchRunReports", json=body, timeout=90)
         if r.ok or r.status_code not in (429, 500, 503) or not wait:
@@ -104,7 +132,10 @@ def _runs(s, bodies):
     reps = r.json().get("reports", [])
     if len(reps) != len(bodies):
         raise RuntimeError(f"GA4 batch: {len(reps)} answers for {len(bodies)} questions")
-    return [[([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in rep.get("rows", [])] for rep in reps]
+    out = [[([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in rep.get("rows", [])] for rep in reps]
+    if fin:
+        _KEEP_NEW[key] = out
+    return out
 
 
 def _ff(x):
@@ -117,7 +148,7 @@ def _ff(x):
 _BACK = {}
 # Nov 27: funnel answers for finished days (end date 3+ days ago) are kept in cache/funnel-cache.json and not asked again; the level-1 rule added
 # per-day funnels and took a refresh to 1,009 questions (limit 1,000). A new version changes the version filter, so its questions are new.
-FCACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cache", "funnel-cache.json")
+FCACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cache", "ga4-cache.json")   # Dec 5: was funnel-cache.json
 try:
     _KEEP = json.load(open(FCACHE))
 except Exception:
@@ -142,9 +173,9 @@ def _back(s, days, flt, until=None):
 def _fun1(s, steps, start, end):
     """One funnel question: users through every step (each step = one event matching its filter, in order). Returns [users at step 1, step 2, ...]."""
     body = {"dateRanges": [{"startDate": start, "endDate": end}], "funnel": {"steps": [{"name": f"s{i}", "filterExpression": _ff(x)} for i, x in enumerate(steps)]}}
-    key = json.dumps(body, sort_keys=True)
+    key = _hk("f", body)
     if key not in _BACK and key in _KEEP:
-        _BACK[key] = _KEEP[key]
+        _BACK[key] = _KEEP[key]; HITS[0] += 1
     if key not in _BACK:
         for wait in (2, 5, 10, 0):
             r = _post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
@@ -651,6 +682,7 @@ def fetch(keys_dir, today):
     out["all"] = {"today": total(today.isoformat()), "week": total((today - dt.timedelta(days=6)).isoformat()), "m30": total((today - dt.timedelta(days=29)).isoformat()), "ever": total("2026-01-01"),
                   "daily": {f"{d[:4]}-{d[4:6]}-{d[6:]}": int(n) for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}]})}}
     out["calls"] = CALLS[0]
+    print(f"GA4 asked {CALLS[0]}, reused {HITS[0]} saved answers")
     if TALLY:
         print("GA4 TALLY", sorted(TALLY.items(), key=lambda x: -x[1]))
     try:   # keep only what this refresh used (old versions' questions drop out by themselves)
