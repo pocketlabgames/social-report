@@ -66,7 +66,7 @@ def no_ct(body):
 
 # Guy, Nov 24: refresh took almost 10 min (1,085 questions, one version group at a time). Now at most 8 at once over every group
 # (GA4 allows 10 per property) and each group asks only for the levels its tile needs. CALLS is checked in verify_report.py.
-_SEM, CALLS, TALLY = threading.BoundedSemaphore(8), [0], {}
+_SEM, CALLS, TALLY = threading.BoundedSemaphore(6), [0], {}   # Guy, Dec 5 "lower it to 6": GA4 allows 10 at once per property; 8 plus other GA4 questions hit "Exhausted concurrent requests quota" (run 47531984396)
 
 
 def _post(s, *a, **k):

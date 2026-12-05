@@ -46,5 +46,4 @@ def post(s, url, json=None, **k):
 def line(step):
     u = USED
     return (f"GA4 TOKENS {step}: used {u['tokens']} in {u['asked']} calls; left this hour: project {u['proj_hour_left']} of 14,000, "
-            f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000"
-            + (f" (today's count fell {u['day_start'] - u['day_left']} during this step)" if u['day_start'] is not None and u['day_left'] is not None else ""))
+            f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000")
