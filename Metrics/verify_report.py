@@ -401,10 +401,14 @@ def _check_game(C, page, keys, today, G, on_sale):
             for r in run((_a, _c), ["firstSessionDate", "date", "eventName"], ["totalUsers"], AND(_fl, has("eventName", "lv_win_1"))):
                 if r[0][0] == r[0][1]:
                     _ev["1"] = _ev.get("1", 0) + int(r[1][0])
+            _pd = {}
             for _l in ("2", "3", "7"):   # Nov 27: won level 2 / 3 / 7 the same day by players who played level 1 that day (own funnel per first day)
                 for _dk in _days:
                     _dd0 = dt.datetime.strptime(_dk, "%Y%m%d").date()
-                    _ev[_l] = _ev.get(_l, 0) + funnel(_dd0, _dd0, [AND(_fl, has("firstSessionDate", _dk), has("date", _dk), L1V), AND(has("eventName", "lv_win_" + _l), has("date", _dk))])[1]
+                    _fx = funnel(_dd0, _dd0, [AND(_fl, has("firstSessionDate", _dk), has("date", _dk), L1V), AND(has("eventName", "lv_win_" + _l), has("date", _dk))])
+                    _pd.setdefault(_l, {})[_dk] = _fx; _ev[_l] = _ev.get(_l, 0) + _fx[1]
+            if _c >= today:   # Dec 5: report vs check differed only on 1.6.0+ (report higher); per-day detail in the log to pin it down
+                print(f"QUIET DETAIL {_lab}: new players by day {_days}; funnel [step1, won] by day {_pd}", flush=True)
             _cl = _qd.get(_lab) or []
             C.true(f"Quiet start {_lab}: row with 7 numbers", len(_cl) == 7, f"{len(_cl)} cells")
             if len(_cl) == 7:
