@@ -116,8 +116,18 @@ def _canon(x):
     return x
 
 
+_DESC = {}
+def _short(x):   # Dec 5 diagnostic: a question's shape with long lists cut to a fingerprint, to see which part changes when saved answers stop matching
+    if isinstance(x, dict):
+        return {k: _short(v) for k, v in x.items()}
+    if isinstance(x, list):
+        j = json.dumps(x, sort_keys=True)
+        return [_short(i) for i in x] if len(j) < 160 else f"[{len(x)} items #{hashlib.sha1(j.encode()).hexdigest()[:8]}]"
+    return x
 def _hk(kind, body):
-    return kind + hashlib.sha1(json.dumps(_canon(body), sort_keys=True).encode()).hexdigest()[:24]
+    c = _canon(body); key = kind + hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:24]
+    _DESC[key] = _short(c)
+    return key
 def _kept(key):
     if key in _KEEP:
         HITS[0] += 1
@@ -772,6 +782,7 @@ def fetch(keys_dir, today):
         print("GA4 TALLY", sorted(TALLY.items(), key=lambda x: -x[1]))
     try:   # keep only what this refresh used (old versions' questions drop out by themselves)
         json.dump(_KEEP_NEW, open(FCACHE, "w"), sort_keys=True)
+        json.dump({k: _DESC.get(k) for k in _KEEP_NEW}, open(FCACHE.replace(".json", "-keys.json"), "w"), sort_keys=True, indent=0)   # Dec 5 diagnostic (see _short)
     except Exception:
         pass
     return {"GA4 Game Lite": (pd.DataFrame([{"json": json.dumps(out)}]), None)}
