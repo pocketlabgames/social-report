@@ -182,13 +182,14 @@ def _back(s, days, flt, until=None):
     return _fun(s, days, flt, nxt)
 
 
-def _fun1(s, steps, start, end):
-    """One funnel question: users through every step (each step = one event matching its filter, in order). Returns [users at step 1, step 2, ...]."""
+def _fun1(s, steps, start, end, fresh=False):
+    """One funnel question: users through every step (each step = one event matching its filter, in order). Returns [users at step 1, step 2, ...].
+    fresh=True asks GA4 again even if this run already has an answer (Dec 5: GA4 sometimes answers today's funnels from incomplete data)."""
     body = {"dateRanges": [{"startDate": start, "endDate": end}], "funnel": {"steps": [{"name": f"s{i}", "filterExpression": _ff(x)} for i, x in enumerate(steps)]}}
     key = _hk("f", body)
     if key not in _BACK and key in _KEEP:
         _BACK[key] = _KEEP[key]; HITS[0] += 1
-    if key not in _BACK:
+    if key not in _BACK or fresh:
         for wait in (2, 5, 10, 0):
             r = _post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
             if r.ok or r.status_code not in (429, 500, 503) or not wait:
@@ -197,10 +198,15 @@ def _fun1(s, steps, start, end):
         if not r.ok:
             raise RuntimeError(f"GA4 funnel {r.status_code}: {r.text[:200]}")
         q = {row["dimensionValues"][0]["value"].split(".")[0]: int(row["metricValues"][0]["value"]) for row in r.json().get("funnelTable", {}).get("rows", [])}
-        _BACK[key] = [q.get(str(i + 1), 0) for i in range(len(steps))]
+        _new = [q.get(str(i + 1), 0) for i in range(len(steps))]
+        if key not in _BACK or _new[0] >= _BACK[key][0]:
+            _BACK[key] = _new
     if end <= (dt.date.today() - dt.timedelta(days=3)).isoformat():
         _KEEP_NEW[key] = _BACK[key]
     return _BACK[key]
+
+
+_S1, _S1L = {}, threading.Lock()   # most players seen at each funnel's step 1 this run
 
 
 def _fun(s, days, flt, step2, first=False):
@@ -214,7 +220,17 @@ def _fun(s, days, flt, step2, first=False):
         s1 = {"andGroup": {"expressions": [flt, on("firstSessionDate", d), on("date", d), l1of(flt), NO_CT]}}
         if first:
             return _fun1(s, [{"andGroup": {"expressions": [flt, on("firstSessionDate", d), f2, NO_CT]}}, s1], f"{d[:4]}-{d[4:6]}-{d[6:]}", n.isoformat())[1]
-        return _fun1(s, [s1, f2], f"{d[:4]}-{d[4:6]}-{d[6:]}", n.isoformat())[1]
+        # Dec 5 ("track it down"): GA4 counted the same step 1 (1.6.0+ new players, Dec 5) as 29 in one funnel and 19 in the next. Every funnel
+        # with this step 1 must see the same players, so an answer below the most seen this run is asked again (up to 2 more times).
+        k = (_hk("s", s1), d)
+        for i in range(3):
+            r = _fun1(s, [s1, f2], f"{d[:4]}-{d[4:6]}-{d[6:]}", n.isoformat(), fresh=i > 0)
+            with _S1L:
+                top = _S1[k] = max(_S1.get(k, 0), r[0])
+            if r[0] >= top:
+                break
+            time.sleep(3)
+        return r[1]
     with ThreadPoolExecutor(8) as ex:
         return dict(zip(days, ex.map(ask, days)))
 
@@ -638,11 +654,13 @@ def fetch(keys_dir, today):
         D0 = lambda d: dt.datetime.strptime(d, "%Y%m%d").date()
         on = lambda f, v: {"filter": {"fieldName": f, "stringFilter": {"value": v}}}
         h10 = [d for (d, d2), (n,) in ask(["firstSessionDate", "date"], "activeUsers", m10) if d == d2 and n and base.get(d)]   # plain count first, funnel only where it is above 0
-        l10 = sum(_fun(s, h10, fil, lambda d: ({"andGroup": {"expressions": [m10, on("date", d)]}}, D0(d))).values())
+        L10 = lambda: sum(_fun(s, h10, fil, lambda d: ({"andGroup": {"expressions": [m10, on("date", d)]}}, D0(d))).values())
         nx = [d for d in base if d <= (today - dt.timedelta(days=2)).strftime("%Y%m%d")]
         bk = _back(s, nx, fil)
         hit = lambda e: sorted({d for (d, d2, x), (n,) in r if d == d2 and x == e and n and base.get(d)})   # days where the plain count is above 0
-        wpd = {e[7:]: _fun(s, hit(e), fil, lambda d, e=e: ({"andGroup": {"expressions": [on("eventName", e), on("date", d)]}}, D0(d))) for e in E[1:]}
+        WPD = lambda: {e[7:]: _fun(s, hit(e), fil, lambda d, e=e: ({"andGroup": {"expressions": [on("eventName", e), on("date", d)]}}, D0(d))) for e in E[1:]}
+        WPD(); L10()   # first pass sets the most step-1 players seen per day; the second re-asks any funnel that came back short (answers kept this run)
+        wpd, l10 = WPD(), L10()
         won = {k: sum(v.values()) for k, v in wpd.items()}
         if b >= today:   # Dec 5: per-day detail in the log (data check said 1.6.0+ won level 2 was 18, the report 25-27)
             print(f"QUIET REPORT {min(vs, key=_ver)}+{' (group)' if extra else ''}: new players by day {base}; won by day {wpd}", flush=True)

@@ -6,6 +6,7 @@ Guy, Nov 7: Firebase keeps processing yesterday, and its answers flip from pull 
 Not compared with a second source: Instagram, Facebook and TikTok views (only failed pulls and falling totals are caught), Google/Meta ad spend, ratings values."""
 import csv
 import datetime as dt
+import time as _time
 import gzip
 import html
 import io
@@ -405,15 +406,33 @@ def _check_game(C, page, keys, today, G, on_sale):
             for _l in ("2", "3", "7"):   # Nov 27: won level 2 / 3 / 7 the same day by players who played level 1 that day (own funnel per first day)
                 for _dk in _days:
                     _dd0 = dt.datetime.strptime(_dk, "%Y%m%d").date()
-                    _fx = funnel(_dd0, _dd0, [AND(_fl, has("firstSessionDate", _dk), has("date", _dk), L1V), AND(has("eventName", "lv_win_" + _l), has("date", _dk))])
-                    _pd.setdefault(_l, {})[_dk] = _fx; _ev[_l] = _ev.get(_l, 0) + _fx[1]
+                    _pd.setdefault(_l, {})[_dk] = funnel(_dd0, _dd0, [AND(_fl, has("firstSessionDate", _dk), has("date", _dk), L1V), AND(has("eventName", "lv_win_" + _l), has("date", _dk))])
+            for _dk in _days:   # Dec 5: GA4 counted the same step 1 as 29 in one funnel and 19 in the next; a short answer is asked again (up to 2 more times)
+                _top = max(_pd[_l][_dk][0] for _l in _pd)
+                for _l in _pd:
+                    for _try in range(2):
+                        if _pd[_l][_dk][0] >= _top:
+                            break
+                        _time.sleep(3)
+                        _dd0 = dt.datetime.strptime(_dk, "%Y%m%d").date()
+                        _fx = funnel(_dd0, _dd0, [AND(_fl, has("firstSessionDate", _dk), has("date", _dk), L1V), AND(has("eventName", "lv_win_" + _l), has("date", _dk))])
+                        if _fx[0] > _pd[_l][_dk][0]:
+                            _pd[_l][_dk] = _fx
+            for _l in _pd:
+                _ev[_l] = _ev.get(_l, 0) + sum(x[1] for x in _pd[_l].values())
             if _c >= today:   # Dec 5: report vs check differed only on 1.6.0+ (report higher); per-day detail in the log to pin it down
                 print(f"QUIET DETAIL {_lab}: new players by day {_days}; funnel [step1, won] by day {_pd}", flush=True)
             _cl = _qd.get(_lab) or []
             C.true(f"Quiet start {_lab}: row with 7 numbers", len(_cl) == 7, f"{len(_cl)} cells")
             if len(_cl) == 7:
                 C.same(f"Quiet start {_lab}: new players", n1(_cl[0], r"([\d,]+)"), _nn, 1, grown(_nn))
+                _td = today.strftime("%Y%m%d")
+                _uns = {_l for _l in _pd if _td in _pd[_l] and _pd[_l][_td][0] < _days.get(_td, 0)}   # Dec 5: GA4 gave today's 1.6.0+ funnels 16, 29 and 36 for the same players; still settling
                 for _i, _l in ((1, "1"), (2, "2"), (3, "3"), (4, "7")):   # Dec 2: rows that include today move between the build and the check (13 then 15 players on Dec 2): same allowance as other live counts
+                    if _l in _uns and "%" in _cl[_i]:
+                        _lo = _ev.get(_l, 0) - _pd[_l][_td][1]; _sh = n1(_cl[_i], r"<small>([\d,]+) of") or 0
+                        C.true(f"Quiet start {_lab}: won level {_l} possible while GA4 settles today", _lo <= _sh <= _lo + _days.get(_td, 0), f"report {_sh}, earlier days {_lo}, today's new players {_days.get(_td, 0)}")
+                        continue
                     C.same(f"Quiet start {_lab}: won level {_l}", n1(_cl[_i], r"<small>([\d,]+) of"), _ev.get(_l, 0), max(3 if _k == "after" else 1, wobble(_ev.get(_l, 0)) if _c == today else 0)) if "%" in _cl[_i] else C.true(f"Quiet start {_lab}: won level {_l} empty", not _ev.get("1"), _cl[_i])
                 C.same(f"Quiet start {_lab}: level 7 is a share of all new players, like the other columns", n1(_cl[4], r"of ([\d,]+)<") or 0, n1(_cl[0], r"([\d,]+)"), 0)
                 _nb = sum(min(one((_d0, _d0), flt=AND(released_only(_d0, _d0, _rel), has("firstSessionDate", _d0.strftime("%Y%m%d")), L1V)), next_day(_d0, _rel)) for _d0 in (_a + dt.timedelta(days=i) for i in range((min(_c, today - dt.timedelta(days=2)) - _a).days + 1)) if any(rel[v] <= _d0 for v in _rel)) if _k == "before" else None   # the later rows use the same code path; before is fixed and cheap to recount
