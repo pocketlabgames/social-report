@@ -28,7 +28,7 @@ STEPS = list(range(1, 11)) + [11, 16, 21, 26, 31]   # Guy, Nov 6: "Where players
 RELEASED = {"1.3.1": START, "1.3.2": dt.date(2026, 11, 4), "1.3.3": dt.date(2026, 11, 6), "1.3.11": dt.date(2026, 11, 15), "1.3.18": dt.date(2026, 11, 20), "1.3.19": dt.date(2026, 11, 21), "1.3.20": dt.date(2026, 11, 21)}   # App Store release days; later versions use Apple's date while live
 VF = (1, 3, 11)   # Guy, Nov 16: Game stats filter "1.3.11+"
 VF_TO = (1, 3, 17)   # Guy, Nov 22: "1.3.11 to 1.3.17" (only the newest option keeps the +)
-VX = [((1, 3, 18), (1, 3, 23), "1.3.18 to 1.3.23"), ((1, 4, 0), (1, 5, 0), "1.4.0 to 1.5.0"), ((1, 5, 1), (1, 5, 2), "1.5.1 to 1.5.2"), ((1, 5, 3), (1, 5, 99), "1.5.3 to 1.5.7"), ((1, 6, 0), None, None)]   # Guy, Dec 3: "add 1.6.0+"; 1.5.3+ keeps its name but stops before 1.6.0 ("They shouldn't" include 1.6.0+)   # Guy, Nov 29: Day-1 chart regrouped like Quiet start (1.5.1 to 1.5.2, 1.5.3+)   # Guy, Nov 28: same groups as Quiet start   # Guy, Nov 26: "Build a 1.5.0+ section into game analytics wherever it needs it"; 1.4.0+ became 1.4.0 to 1.4.2
+VX = [((1, 3, 18), (1, 3, 23), "1.3.18 to 1.3.23"), ((1, 4, 0), (1, 5, 0), "1.4.0 to 1.5.0"), ((1, 5, 1), (1, 5, 2), "1.5.1 to 1.5.2"), ((1, 5, 3), (1, 5, 99), "1.5.3 to 1.5.7"), ((1, 6, 0), (1, 6, 4), "1.6.0 to 1.6.4"), ((1, 6, 5), None, None)]   # Guy, Dec 5: "Close out the 1.6.0 group with up to 1.6.4. Add a 1.6.5+ line below it"   # Guy, Dec 3: "add 1.6.0+"; 1.5.3+ keeps its name but stops before 1.6.0 ("They shouldn't" include 1.6.0+)   # Guy, Nov 29: Day-1 chart regrouped like Quiet start (1.5.1 to 1.5.2, 1.5.3+)   # Guy, Nov 28: same groups as Quiet start   # Guy, Nov 26: "Build a 1.5.0+ section into game analytics wherever it needs it"; 1.4.0+ became 1.4.0 to 1.4.2
    # Guy, Nov 24: 1.3.18 to 1.3.23 grouped, new 1.4.0+ (was 1.3.18/19 and 1.3.20+, Nov 22); only an open-ended option has a +; each option shows once that version is on the App Store (vers stops at the live version), until then "vxnext" lists its label for the Day-1 chart
 AB = lambda g: {"filter": {"fieldName": "customUser:open_ab", "stringFilter": {"value": g}}}
 DAB_ = lambda g: {"filter": {"fieldName": "customUser:diff_ab", "stringFilter": {"value": g}}}   # Guy, Dec 5: 1.6.5 difficulty A/B (user property diff_ab, registered in GA4 Dec 5): A = existing difficulty, B = increased difficulty
@@ -729,8 +729,9 @@ def fetch(keys_dir, today):
              "after140": ex.submit(quiet, [v for v in vers if (1, 4, 0) <= _ver(v) <= (1, 5, 0)], QS_FROM, today),   # Guy, Nov 28: 1.5.0 joins 1.4.0 to 1.4.2 ("1.4.0 to 1.5.0")
              "after151": ex.submit(quiet, [v for v in vers if (1, 5, 1) <= _ver(v) <= (1, 5, 2)], QS_FROM, today),   # Guy, Nov 29: "Group 1.5.1/2"
              "after153": ex.submit(quiet, [v for v in vers if (1, 5, 3) <= _ver(v) < (1, 6, 0)], QS_FROM, today),   # Guy, Dec 3: 1.6.0+ not inside 1.5.3+
-             "after160": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 0)], QS_FROM, today, ABANY),   # Guy, Dec 4: no-group players out
-             **{"after160" + g: ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 0)], QS_FROM, today, AB(g)) for g in "AB"}}   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
+             "after160": ex.submit(quiet, [v for v in vers if (1, 6, 0) <= _ver(v) <= (1, 6, 4)], QS_FROM, today, ABANY),   # Guy, Dec 4: no-group players out   # Guy, Dec 5: 1.6.0 to 1.6.4
+             "after165": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 5)], QS_FROM, today),   # Guy, Dec 5: "Add a 1.6.5+ line below it"
+             **{"after160" + g: ex.submit(quiet, [v for v in vers if (1, 6, 0) <= _ver(v) <= (1, 6, 4)], QS_FROM, today, AB(g)) for g in "AB"}}   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
         # Guy, Dec 3: per-version Day-1 rows under 1.5.3+ removed, so no per-version Day-1 pulls
         F = {k: ex.submit(block, *v, ABANY if k == "v1_6_0" else None) for k, v in J.items()}   # Guy, Dec 4: 1.6.0+ chart rows = Group A + Group B
         if "v1_6_0" in J:   # Guy, Dec 3: Day-1 chart, 1.6.0+ split into A/B groups (user property open_ab, registered in GA4 Dec 3)
@@ -741,8 +742,8 @@ def fetch(keys_dir, today):
             DAB = {}
         TL = {"all": ex.submit(tiles, vers, True)}
         TL.update({k: ex.submit(tiles, v[0], False, START if k == "pre" else v[1], v[2]) for k, v in J.items()})
-        if "v1_6_0" in J:   # Guy, Dec 5: "show the a/b group split on anything 1.6.x" (cards + pop-ups, both pages)
-            TL.update({"v1_6_0" + g: ex.submit(tiles, J["v1_6_0"][0], False, J["v1_6_0"][1], J["v1_6_0"][2], DAB_(g)) for g in "AB"})   # Guy, Dec 5: "split by difficulty group"
+        if "v1_6_5" in J:   # Guy, Dec 5: "show the a/b group split on anything 1.6.x" (cards + pop-ups, both pages); the difficulty test is 1.6.5+, so on the 1.6.5+ cards
+            TL.update({"v1_6_5" + g: ex.submit(tiles, J["v1_6_5"][0], False, J["v1_6_5"][1], J["v1_6_5"][2], DAB_(g)) for g in "AB"})   # Guy, Dec 5: "split by difficulty group"
     out["quiet"] = {k: f.result() for k, f in Q.items()}
     out["d1ab"] = {g: f.result() for g, f in DAB.items()}
     for k in ("vf", "pre"):
@@ -756,7 +757,7 @@ def fetch(keys_dir, today):
         try:
             out["tiles"][k] = f.result()
         except Exception as x:   # Dec 5: the 1.6.0+ difficulty-group cards (v1_6_0A / v1_6_0B) can never break the report; the cards just show no split
-            if k not in ("v1_6_0A", "v1_6_0B"):
+            if k not in ("v1_6_5A", "v1_6_5B"):
                 raise
             print(f"GROUP TILES {k} SKIPPED: {str(x)[:120]}", flush=True)
     # active players on every app version (the game events above only come from 1.3.1+)
