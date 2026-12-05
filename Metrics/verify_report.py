@@ -522,7 +522,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _rt = tile("Reminders on")
         C.same("Reminders on: new players (7 days)", n1(_rt[1], r"of ([\d,]+) new players"), _rn, max(1, wobble(_rn)))
         C.same("Reminders on: players with reminders (7 days)", n1(_rt[1], r"^([\d,]+) of"), _ro, max(1, wobble(_ro)))
-        C.same("Reminders on %", n1(_rt[0], r"(\d+)%"), round(_ro / _rn * 100) if _rn else 0, max(2, round(300 / _rn)) if _rn else 2)   # Dec 5: 99 vs 96 with ~25 players; allow 3 players' worth either way (today's players arrive between build and check)
+        C.same("Reminders on %", n1(_rt[0], r"(\d+)%"), round(_ro / _rn * 100) if _rn else 0, max(2, round(100 * max(5, 0.05 * _rn) / _rn)) if _rn else 2)   # Dec 5: 99 vs 96, then 98 vs 94: Google adds a batch of today's new players between build and check; allow 5% of the players (at least 5) either way. The counts themselves are checked just above.
         for _id in re.findall(r"id='(gst-[\w-]+)'", page):   # every Game stats view has the tile, and its % matches its own counts
             _t = parse(seg(_id)).get("Reminders on")
             if _t and "%" in _t[0]:
