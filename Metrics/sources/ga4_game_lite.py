@@ -450,6 +450,10 @@ def fetch(keys_dir, today):
         # Guy, Nov 28: "make all the cards in that area clickable": breakdowns for the card pop-ups
         byv = add(q(["appVersion"], ["activeUsers"]), lambda d: d[1])   # players by version (a player on two versions counts in both)
         wlv = add(q(["customEvent:key", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # tries by level and outcome (lv_left, Dec 5)
+        # Guy, Dec 5: first-try win rate (first_try / help arrive as text from save 769, 1.6.5 (171)). GA4 allows 9 fields per question (filters count),
+        # so two small questions: help is only sent on wins, so first_try 1 + help 0 = won first try with no paid help; skips come off the tries.
+        ftq = add(q(["customEvent:first_try", "customEvent:help"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])
+        fts = add(q(["customEvent:first_try"], ["eventCount"], ev("lv_left"), {"filter": {"fieldName": "customEvent:outcome", "stringFilter": {"value": "skip"}}}), lambda d: d[1])
         adk = {}
         for d, v in q(["customEvent:kind"], ["eventCount"], ev("ad_revenue")):   # ads shown by type (1.3.19+); Guy, Dec 2: dollars come from AdMob, the game's own values were late and partial ($0.07 vs $0.41)
             for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
@@ -548,6 +552,9 @@ def fetch(keys_dir, today):
                 else: t1 = m
             half[(k, "new")] = [ls[lo], top, ls[t0]]
             grp[(k, "new")] = [ex(x) if x <= ls[t0] else 0 for x in GB]
+        def _ft(t, sk):   # Guy, Dec 5: [won first try (first_try 1, help 0), tries that say first_try, skips left out]
+            w = sum(n for x, n in t.items() if x == "1|0")
+            return [w, max(w, sum(n for x, n in t.items() if x.split("|")[0] in ("0", "1")) - sum(n for x, n in sk.items() if x in ("0", "1")))]
         S = {}
         for k, a, b in PER:
             for who in ("all", "new"):
@@ -558,7 +565,7 @@ def fetch(keys_dir, today):
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
                                     "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7),
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], roff[k]], "rfull": rfull[k],
-                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "adcnt": dict(g(adk)), "shkind": g(sh),
+                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh),
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}

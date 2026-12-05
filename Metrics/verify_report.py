@@ -38,6 +38,14 @@ def grown(n):
     return max(5, n * 0.02)
 
 
+def _ftw(rows):   # Guy, Dec 5: (won first try = win + first_try 1 + help 0, tries that say first_try, skips left out) from lv_left rows (outcome, first_try, help)
+    w = n = 0
+    for (o, f, h), (c,) in rows:
+        if f in ("0", "1") and o not in ("skip", "", "(not set)"):
+            n += int(c); w += int(c) if (o == "win" and f == "1" and h == "0") else 0
+    return w, n
+
+
 def wobble(n):
     """Allowed gap on event counts Firebase is still processing: 15%, at least 3 (Dec 3: just after midnight yesterday's counts still jump 3-4 between build and check)."""
     return max(3, n * 0.15)
@@ -449,8 +457,13 @@ def _check_game(C, page, keys, today, G, on_sale):
                     except Exception as _e:
                         C.fails.append(f"{BX['label']} release-day check could not run: {type(_e).__name__}"[:240])
     wins, tries = outcome.get("win", 0), sum(v for k, v in outcome.items() if k != "skip")   # Guy, Nov 19: skips left out of win rate
+    _ft0 = _ftw(run(d7, ["customEvent:outcome", "customEvent:first_try", "customEvent:help"], ["eventCount"], AND(wk, has("eventName", "lv_left"))))
+    _isft = "won first try" in (tile("Win rate")[1] or "")   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try
+    C.true("Win rate: first try once 1.6.5+ sends it", _isft == (_ft0[1] > 0) or (not _isft and _ft0[1] <= 5), f"card {'first try' if _isft else 'per try'}, first-try tries {_ft0[1]}")
+    if _isft:
+        wins, tries = _ft0
     C.same("Win rate: wins", n1(tile("Win rate")[1], r"^([\d,]+) of"), wins, wobble(wins))
-    C.same("Win rate: attempts", n1(tile("Win rate")[1], r"of ([\d,]+) tries"), tries, wobble(tries))
+    C.same("Win rate: attempts", n1(tile("Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), tries, wobble(tries))
     C.same("Win rate", n1(tile("Win rate")[0], r"(\d+)%"), round(wins / tries * 100) if tries else 0, 2)
     # Guy, Nov 22: tutorial uses (free Super Stir on level 4, free Super Solve on level 5, 1.3.19+) are left out of the card; counted here per row
     _tutv = lambda v: (1, 3, 19) <= _ver(v)
@@ -579,7 +592,10 @@ def _check_game(C, page, keys, today, G, on_sale):
                 continue
             g_ = _wgn(int(k_)) if k_.isdigit() and int(k_) >= 1 else "Level not sent (older versions)" if k_ in ("", "(not set)") else "Events and other"
             x_ = _wg.setdefault(g_, [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
-        C.true("Win rate pop-up: total = the card", bool(_t) and (_i(_t[0]), _i(_t[1])) == (n1(tile("Win rate")[1], r"^([\d,]+) of"), n1(tile("Win rate")[1], r"of ([\d,]+) tries")), f"{_t}")
+        if _isft:   # Dec 5: first-try card; the pop-up's rows stay per try, its first-try line = the card
+            C.true("Win rate pop-up: first-try line = the card", f"{n1(tile('Win rate')[1], r'^([\d,]+) of'):,} of {n1(tile('Win rate')[1], r'of ([\d,]+) levels'):,}</b> levels won first try" in ((re.search(r"<template class='lvt' data-t='Win rate by level'>(.*?)</template>", _s0, re.S) or [None, ""])[1] or ""), "first-try line missing")
+        else:
+            C.true("Win rate pop-up: total = the card", bool(_t) and (_i(_t[0]), _i(_t[1])) == (n1(tile("Win rate")[1], r"^([\d,]+) of"), n1(tile("Win rate")[1], r"of ([\d,]+) (?:tries|levels)")), f"{_t}")
         for g_, (w_, n_) in _wg.items():
             C.same(f"Win rate pop-up {g_}: attempts", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
             C.same(f"Win rate pop-up {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
@@ -651,7 +667,11 @@ def _check_game(C, page, keys, today, G, on_sale):
             if not vs:
                 return a, (0, 0, {}, {})
             fl = released_only(r0, r1, vs)
-            o = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:outcome"], ["eventCount"], AND(fl, has("eventName", "lv_left")))}
+            _rows = run((r0, r1), ["customEvent:outcome", "customEvent:first_try", "customEvent:help"], ["eventCount"], AND(fl, has("eventName", "lv_left")))
+            o = {}
+            for (o_, f_, h_), (n_,) in _rows:
+                o[o_] = o.get(o_, 0) + int(n_)
+            o["_ft"] = _ftw(_rows)
             kd = {r[0][0]: int(r[1][0]) for r in run((r0, r1), ["customEvent:kind"], ["eventCount"], AND(fl, has("eventName", "ad_shown"))) if r[0][0] != "rewarded"}
             kd["rewarded"] = one((r0, r1), metrics=("eventCount",), flt=AND(fl, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
             return a, (one((r0, r1), flt=fl), sum(int(r[1][0]) for r in run((r0, r1), ["firstSessionDate", "date"], flt=AND(fl, L1V)) if r[0][0] == r[0][1]), o, kd)   # Nov 27: new = played level 1
@@ -664,9 +684,12 @@ def _check_game(C, page, keys, today, G, on_sale):
             mvn = lambda x: max(3, wobble(x))
             n0 = lambda text, pat: 0 if re.search(r"no (tries|players) yet", text or "") else n1(text, pat)   # an empty card says so in words
             C.same(f"{nm}: active players", n1(g(A, "Active players")[0], r"([\d,]+)"), na, mvn(na)); C.same(f"{nm}: new players", n1(g(N, "New players")[0], r"([\d,]+)"), nn, mvn(nn))
-            _gr = grown(o.get("win", 0)) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
-            C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), o.get("win", 0), max(3, wobble(o.get("win", 0))), _gr)
-            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) tries"), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")), max(3, wobble(o.get("win", 0))), _gr)
+            _fw, _fn = o.pop("_ft", (0, 0)); _isf = "won first try" in (g(A, "Win rate")[1] or "")
+            C.true(f"{nm}: win rate is first try once 1.6.5+ sends it", _isf == (_fn > 0) or (not _isf and _fn <= 5), f"card {'first try' if _isf else 'per try'}, first-try tries {_fn}")
+            _ww, _wt = (_fw, _fn) if _isf else (o.get("win", 0), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")))
+            _gr = grown(_ww) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
+            C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
+            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0), max(2, wobble(kd.get("interstitial", 0))))
             nw = n1(g(N, "New players")[0], r"([\d,]+)")
             _nset = {x for x in (n1(g(A, "Active players")[1], r"([\d,]+) new"), n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Reminders on")[1], r"of ([\d,]+) new"), n1(g(N, "Reminders on")[1], r"of ([\d,]+) new")) if x is not None}
