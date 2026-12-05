@@ -87,8 +87,18 @@ def _fin(body):
     cut = (dt.date.today() - dt.timedelta(days=3)).isoformat()
     ends = [r.get("endDate", "") for b in [body] + list(body.get("requests") or []) for r in b.get("dateRanges") or []]
     return bool(ends) and all(len(e) == 10 and e[4] == "-" and e <= cut for e in ends)
+def _canon(x):
+    """Same question, same fingerprint: inListFilter values sorted (Dec 5, "track it down": the version list comes back from GA4 ranked
+    by players, so 1.6.3 passing an older version reordered it and ~400 saved answers stopped matching every other refresh)."""
+    if isinstance(x, dict):
+        return {k: (sorted(v) if k == "values" and isinstance(v, list) and all(isinstance(i, str) for i in v) else _canon(v)) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_canon(i) for i in x]
+    return x
+
+
 def _hk(kind, body):
-    return kind + hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:24]
+    return kind + hashlib.sha1(json.dumps(_canon(body), sort_keys=True).encode()).hexdigest()[:24]
 def _kept(key):
     if key in _KEEP:
         HITS[0] += 1
