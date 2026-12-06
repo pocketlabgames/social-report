@@ -763,7 +763,9 @@ def _check_game(C, page, keys, today, G, on_sale):
     with ThreadPoolExecutor(5) as ex:
         _b7l = dict(zip(_l7, ex.map(lambda lv: one(d7, flt=AND(wk, among("customUser:max_level", [str(x) for x in _l7 if x >= lv]))), _l7)))
     _t7l = _b7l[_l7[0]] if _l7 else 0; _tl = tile("Typical furthest level")
-    C.same("Typical furthest level (7 days)", _num(r"([\d.]+)", _tl[0]), max((lv for lv in _l7 if _b7l[lv] * 2 >= _t7l), default=0), 0)   # Guy, Nov 8: middle player, not the average
+    _tw, _ts = max((lv for lv in _l7 if _b7l[lv] * 2 >= _t7l), default=0), _num(r"([\d.]+)", _tl[0])   # Guy, Nov 8: middle player, not the average
+    _edge = _ts is not None and abs(_ts - _tw) == 1 and abs(_b7l.get(max(_ts, _tw), 0) * 2 - _t7l) <= 4   # Dec 6: page 6 = 154 of 307 (half by 1 player); players who arrived before the check moved it to 5
+    C.true("Typical furthest level (7 days)", _ts == _tw or _edge, f"report shows {_ts}, source says {_tw} ({_b7l.get(max(_ts or 0, _tw), 0)} of {_t7l} players reached level {max(_ts or 0, _tw)}; a 1-level gap passes only when that is within 2 players of half)")
     C.same("Typical furthest level: players", n1(_tl[1], r"half of ([\d,]+) player"), _t7l, 2)
     C.same("Typical furthest level: top player", n1(_tl[1], r"top player ([\d,]+)"), _l7[-1] if _l7 else 0, 0)
     # Guy, Nov 28: the card opens players by furthest level; own pull = players at level >= group start minus >= next group start
