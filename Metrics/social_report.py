@@ -1040,14 +1040,14 @@ document.addEventListener('selectstart', e => { const t = e.target && (e.target.
 window.DDD = s => { const m = /^(\\d+)\\/(\\d+)/.exec(s || ''); if (!m) return s; const t = new Date(), y = t.getFullYear() - (+m[1] > t.getMonth() + 1 ? 1 : 0); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y, m[1] - 1, m[2]).getDay()] + '. ' + s; };   // Guy, Nov 19: every pop-up header starts with the day, "Sun. 11/15"
 window.TWO = s => { if (typeof s !== 'string' || !/^\\d+\\/\\d+$/.test(s)) return s; const [m, d] = s.split('/').map(Number), t = new Date(), y = t.getFullYear() - (m > t.getMonth() + 1 ? 1 : 0);
  return [s, '(' + new Date(y, m - 1, d).toLocaleDateString('en-US', {weekday: 'short'}) + ')']; };   // 11/16 with (Mon) below
-window.RANGE = (ch, labels, tot, box, lab, onSet) => {   // drag bar like the views chart: 14 days on a computer, 8 on a phone
+window.RANGE = (ch, labels, tot, box, lab, onSet, start) => {   // drag bar like the views chart: 14 days on a computer, 8 on a phone
  const N = labels.length, win = matchMedia('(max-width:700px)').matches ? 8 : 14; if (!box || N <= win) return;
  box.hidden = false; lab.hidden = false; const dark = matchMedia('(prefers-color-scheme: dark)').matches;
  const w = box.querySelector('.rng-w'), c2 = box.querySelector('.rng-c'), L = lab.children, mx = Math.max(1e-9, ...tot), FULL = ch.data.datasets.map(d => d.data.slice());
  const draw = () => { const r = devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight; c2.width = W * r; c2.height = H * r; const x = c2.getContext('2d'); x.scale(r, r);
   const bw = W / N; x.fillStyle = dark ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.16)'; tot.forEach((v, i) => { const h = Math.max(1, (H - 8) * (v || 0) / mx); x.fillRect(i * bw + bw * .2, H - 4 - h, bw * .6, h); }); };
  Object.keys(ch.scales).forEach(id => { if (id !== 'x') ch.options.scales[id].max = ch.scales[id].max; });   // lock the axes so sliding never rescales
- let s = N - win;
+ let s = start != null ? start : N - win;   // days open on the latest; levels open on level 1
  const set = v => { s = Math.max(0, Math.min(N - win, Math.round(v))); w.style.left = (100 * s / N) + '%'; w.style.width = (100 * win / N) + '%';
   L[0].textContent = labels[s]; L[1].textContent = labels[s + win - 1]; ch.$off = s;
   ch.data.labels = labels.slice(s, s + win); ch.data.datasets.forEach((d, i) => d.data = FULL[i].slice(s, s + win)); ch.stop(); ch.update('none'); if (onSet) onSet(s, s + win); };
@@ -1704,7 +1704,7 @@ def game_section():
     LVD["plv"] = mklv((PB or {}).get("lv") or {}) if PB else None   # Guy, Nov 19: Before 1.3.11
     LVD["xlv"] = {k: mklv(BX.get("lv") or {}) for k, BX in XB.items()}
     p1 = LVD["lvs"][0] if lvn else 0
-    winrate = ("<h3 class='sh3'>Win rate per level</h3><div class='chart' style='height:240px'><canvas id='glv' role='img' aria-label='Win rate per level, levels 1 to 25'></canvas></div>") if lvn else \
+    winrate = ("<h3 class='sh3'>Win rate per level</h3><div class='chart' style='height:240px'><canvas id='glv' role='img' aria-label='Win rate per level, levels 1 to 25'></canvas></div>" + RNG('rnglv')) if lvn else \
               "<h3 class='sh3'>Win rate per level</h3><p class='sub gempty'>Starts once players on 1.3.4 or later play a level (Google Analytics needs up to a day).</p>"
     data = {"steps": steps, "reach": reach, "playing": playing, "mp": mp, "vfun": vfun, "pfun": pfun, "xfun": xfun, "cver": CM.get("version", ""), "cbase": CM.get("base", ""), "cn": cn, "co": co, "cnew": [round(cnew.get(str(s), 0) / cn * 100) for s in steps] if show_cmp else [], "cold": [round(cold.get(str(s), 0) / co * 100) for s in steps] if show_cmp else [], "labels": [md(d) for d in days], "full": [dt.date.fromisoformat(d).strftime("%a. %-m/%-d") for d in days],
             "players": [D[d].get("players", 0) for d in days], "newer": [D[d].get("players", 0) for d in days], **{k: [D[d].get(k, 0) for d in days] for k in ("level_end", "level_up", "ad_shown", "super_stir", "super_solve")}, "purchase_ok": [(MONEY.get(d) or {}).get("n") or 0 for d in days], **LVD,   # Guy, Dec 2: "players" = the cards' players (chart said 30 today, card 29: 1 player GA4 lists as version "(other)")
@@ -1725,7 +1725,7 @@ def game_section():
     rewarded = ("<h3 class='sh3'>Rewarded videos per day</h3>"
                 "<div class='chart' style='height:240px'><canvas id='grw' role='img' aria-label='Rewarded videos watched per day, with the same day one week earlier'></canvas></div>") if any(v is not None for v in data["rwd"]) else ""
     rewarded += ("<h3 class='sh3'>Reward videos by version</h3>"
-                 "<div class='chart' style='height:240px'><canvas id='grwv' role='img' aria-label='Reward videos finished per day by app version, with videos offered'></canvas></div>") if RWV["names"] else ""
+                 "<div class='chart' style='height:240px'><canvas id='grwv' role='img' aria-label='Reward videos finished per day by app version, with videos offered'></canvas></div>" + RNG('rngrv')) if RWV["names"] else ""
     js = """<script>window.GAMECHART = () => { const X = __DATA__; if (!window.Chart) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), pl = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
  const tip = f => ({chart: ch, tooltip: t}) => { let el = ch.canvas.parentNode.querySelector('.ctt');
@@ -1772,12 +1772,13 @@ def game_section():
  if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = R.c;   // Guy, Dec 4: one fixed color per version
   const off = X.labels.map((_, i) => R.names.reduce((a, k) => a + R.g[k].o[i], 0));
   const f = i => `<div class="ctt-h">${X.full[i]}</div>` + R.names.map(k => `<div class="ctt-r">${k}: ${n(R.g[k].w[i])} finished of ${n(R.g[k].o[i])} offered</div>`).join('');
-  new Chart(gv, {data: {labels: X.labels, datasets: [...R.names.map((k, j) => ({type: 'bar', label: k, data: R.g[k].w, backgroundColor: C[j], stack: 'w', yAxisID: 'y'})),
+  const chv = new Chart(gv, {data: {labels: X.labels, datasets: [...R.names.map((k, j) => ({type: 'bar', label: k, data: R.g[k].w, backgroundColor: C[j], stack: 'w', yAxisID: 'y', maxBarThickness: 34})),
    {type: 'line', label: 'Offered (right)', data: off, borderColor: muted, backgroundColor: muted, borderDash: [4, 3], borderWidth: 1.5, pointRadius: 0, tension: 0.2, yAxisID: 'y2'}]},
    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: true, labels: {color: muted, boxWidth: 12}}, tooltip: {enabled: false, external: tip(f)}},
-    scales: {x: {stacked: true, grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: innerWidth < 500 ? 9 : 11}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},
-     y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Finished', color: muted}},
-     y2: {position: 'right', beginAtZero: true, grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Offered', color: muted}}}}}); }
+    scales: {x: {stacked: true, grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: false, font: {size: innerWidth < 500 ? 11 : 12}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},   // every day labeled, like Players per day
+     y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: innerWidth >= 500, text: 'Finished', color: muted}},
+     y2: {position: 'right', beginAtZero: true, grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: innerWidth >= 500, text: 'Offered', color: muted}}}}});
+  if (window.RANGE) RANGE(chv, X.labels, X.labels.map((_, i) => R.names.reduce((a, k) => a + (R.g[k].w[i] || 0), 0)), document.getElementById('rngrv'), document.getElementById('rngrvl')); }   // Guy, Dec 6: drag bar + day labels like the other bar charts
  const gc = document.getElementById('gcmp');   // Guy, Nov 16: "Did 1.3.11 help?" is back: new players on the new version vs before it
  if (gc && !Chart.getChart(gc) && X.cnew.length) { const f = i => `<div class="ctt-h">Reached level ${lbl(X.steps[i])}</div><div class="ctt-r">${X.cver}+: ${X.cnew[i]}% of ${n(X.cn)}</div><div class="ctt-r">${X.cbase ? X.cbase + '+' : 'Before'}: ${X.cold[i]}% of ${n(X.co)}</div>`;
   const line = (label, data, color, dash) => ({label, data, borderColor: color, backgroundColor: color, borderDash: dash, borderWidth: 2, pointRadius: 3, tension: 0.2});
@@ -1789,10 +1790,12 @@ def game_section():
  window.LVDRAW = set => { const Y = set === 'vf' && X.vlv ? X.vlv : set === 'pre' && X.plv ? X.plv : (X.xlv || {})[set] || X; if (!gl) return; const old = Chart.getChart(gl); if (old) old.destroy(); if (!Y.lvn.length) return; LV1(Y); };   // Guy, Nov 16: All / 1.3.11+
  const LV1 = X => { const r = X.lvn.map((k, i) => X.lvs[i] ? Math.round(X.lvw[i] / X.lvs[i] * 100) : 0), g1 = k => k === 1, rr = r.filter((v, i) => !g1(X.lvn[i])), hard = [...rr].sort((a, b) => a - b)[Math.min(2, rr.length - 1)];   // Guy, Nov 12: level 1 is guided, not hard; players who don't finish it left the game
   const f = i => `<div class="ctt-h">Level ${X.lvn[i]} · ${r[i]}% win rate</div><div class="ctt-r">${n(X.lvw[i])} of ${pl(X.lvs[i], 'player')} beat it</div><div class="ctt-r">${pl(X.lvt[i], 'try', )}`.replace('trys', 'tries') + (X.lvs[i] ? ` · ${(X.lvt[i] / X.lvs[i]).toFixed(1)} per player` : '') + '</div>' + (g1(X.lvn[i]) ? `<div class="ctt-r">Guided level: the ${n(X.lvs[i] - X.lvw[i])} who didn't beat it left the game</div>` : '');
-  const ch = new Chart(gl, {type: 'bar', data: {labels: X.lvn.map(String), datasets: [{data: r, backgroundColor: r.map((v, i) => g1(X.lvn[i]) ? muted : v <= hard && v < 100 ? '#E24B4A' : '#12A4A4'), borderRadius: 4, borderSkipped: 'start', maxBarThickness: 26}]},
+  const ch = new Chart(gl, {type: 'bar', data: {labels: X.lvn.map(String), datasets: [{data: r, backgroundColor: c => { const i = c.dataIndex + (c.chart.$off || 0), v = r[i]; return g1(X.lvn[i]) ? muted : v <= hard && v < 100 ? '#E24B4A' : '#12A4A4'; }, borderRadius: 4, borderSkipped: 'start', maxBarThickness: 34}]},
    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: false}, tooltip: {enabled: false, external: tip(f)}},
-    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: false, font: {size: innerWidth < 500 ? 9 : 11}}, title: {display: true, text: 'Level', color: muted}},
+    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: false, font: {size: 12}}, title: {display: true, text: 'Level', color: muted}},
      y: {beginAtZero: true, max: 100, grid: {color: grid}, ticks: {color: muted, callback: v => v + '%'}, title: {display: true, text: 'Win rate', color: muted}}}}});
+  const ob = document.getElementById('rnglv'), lb = document.getElementById('rnglvl');   // Guy, Dec 6: drag bar like the other bar charts; a fresh bar each redraw (version picker) so old drag handlers don't follow
+  if (ob && lb && window.RANGE) { const nb = ob.cloneNode(true); ob.replaceWith(nb); nb.hidden = true; lb.hidden = true; RANGE(ch, X.lvn.map(String), X.lvs, nb, lb, (a, b) => { lb.children[0].textContent = 'Level ' + X.lvn[a]; lb.children[1].textContent = 'Level ' + X.lvn[b - 1]; }, 0); }
   document.addEventListener('touchstart', e => { if (e.target !== gl) { const el = gl.parentNode.querySelector('.ctt'); if (el) el.style.opacity = 0; ch.tooltip.setActiveElements([], {x: 0, y: 0}); ch.update('none'); } }, {passive: true}); };
  if (gl && !Chart.getChart(gl)) LVDRAW((document.getElementById('gsel') || {}).value || 'all');
  const avgLn = {id: 'avgln', afterDatasetsDraw(ch) { const o = ch.$off || 0, T = X.labels.length - 1, v = ch.data.datasets[0].data.filter((_, i) => o + i !== T); if (!v.length) return;   // Guy, Nov 28: dashed line = average players per day over the days shown (today left out, it isn't over)
