@@ -722,6 +722,11 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0), max(2, wobble(kd.get("interstitial", 0))))
+            if v == "all" and t in ("today", "yest"):   # Guy, Dec 5: Today/Yesterday video card = AdMob's videos shown (every network); AdMob still adds to today, so it may only have grown since the build
+                _d = G["periods"][t][0]; _am = int(((_af.get(_d) or {}).get("rewarded") or [0, 0])[1])
+                _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")
+                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", "AdMob count" in (g(A, "Reward videos watched")[1] or "") and _cv is not None and 0 <= _am - _cv <= (max(3, _am // 5) if t == "today" else max(2, _am // 10)), f"card {_cv}, AdMob {_am}")
+                C.true(f"{nm}: new-player card keeps the game's count", "AdMob count" not in (g(N, "Reward videos watched")[1] or ""), "new-player card says AdMob")
             nw = n1(g(N, "New players")[0], r"([\d,]+)")
             _nset = {x for x in (n1(g(A, "Active players")[1], r"([\d,]+) new"), n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Reminders on")[1], r"of ([\d,]+) new"), n1(g(N, "Reminders on")[1], r"of ([\d,]+) new")) if x is not None}
             C.true(f"{nm}: one number of new players on every card", _nset <= {nw}, f"{_nset} vs {nw}")

@@ -1368,7 +1368,7 @@ def game_section():
     PERS = [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")]   # Guy, Nov 25: third drop-down
     RGS = G.get("periods") or {}
 
-    def rw_pop(B, inc=0.0, per_ad=None):   # Guy, Nov 27: the Reward videos card opens this table: videos by type, offers, income. Dec 2: income = AdMob's rewarded earnings (every ad network), split by videos shown per type
+    def rw_pop(B, inc=0.0, per_ad=None, amv=None):   # Guy, Nov 27: the Reward videos card opens this table: videos by type, offers, income. Dec 2: income = AdMob's rewarded earnings (every ad network), split by videos shown per type
         T = dict(B.get("rwtype") or {})
         name = lambda t: "Unknown" if t in ("", "(not set)") else t.replace("_", " ").capitalize()
         mis = lambda v: v[3] if len(v) > 3 else 0   # Guy, Nov 29: missed videos column
@@ -1385,6 +1385,7 @@ def game_section():
             body += f"<tr><td class='cmnm'>Not sent by the game yet</td><td class='cmnn'>—</td><td class='cmnn'>—</td><td class='cmnn'>—</td><td class='cmnn'>{usd(money['~'])}</td></tr>"
         return ("<table class='cmnt rwtab'><tr class='rwh'><td class='cmnm'><b>Type</b></td><td class='cmnn'>Watched</td><td class='cmnn'>Offers</td><td class='cmnn'>Missed</td><td class='cmnn'>Income</td></tr>" + body
                 + f"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>{tw:,}</td><td class='cmnn'>{to:,}</td><td class='cmnn'>{tm:,}</td><td class='cmnn'>{usd(sum(money.values()))}</td></tr></table>"
+                + (f"<p class='cmne'>The card shows AdMob's count of reward videos shown: {amv:,}. This table is what the game has sent so far, which arrives a day or two late.</p>" if amv is not None else "")
                 + "<p class='cmne'>Watched = reward earned. Missed = tapped, but no video could load or play. Income = AdMob's reward-video earnings for these days (every ad network, AdMob's own day), each type = videos shown × AdMob's average per video. Not sent by the game yet = AdMob counted the video, the game's report hasn't arrived.</p>") if T or money else "<p class='cmne'>No reward videos yet.</p>"
     def lv_pop(B):   # Guy, Nov 28: the Typical furthest level card opens players grouped by furthest level reached
         G_ = B.get("grp") or []
@@ -1491,6 +1492,8 @@ def game_section():
         inc = {f: v[0] * (1 if B is ALLB_ else (ac.get(f, 0) / aa[f] if aa.get(f) else 0)) for f, v in af.items()}   # a version / new players: their share of the ads the game saw
         whole = B is ALLB_
         rwa = af.get("rewarded") or [0.0, 0]; per_ad = rwa[0] / rwa[1] if rwa[1] else None
+        # Guy, Dec 5: "86 active players today and only 6 videos watched" -> Today/Yesterday, all versions + all players: AdMob's videos shown (every network, near real time); GA4's watched events arrive a day or two late
+        amv = int(rwa[1]) if whole and who != "new" and per in ("today", "yest") and r and r[0] == r[1] and r[0] in MONEY else None
         return [(f"{n:,}", "New players" if who == "new" else "Active players", f"of {B.get('other', 0):,} active players" if who == "new" else f"{nw:,} new",
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
@@ -1500,7 +1503,8 @@ def game_section():
                 (f"{hf[0]}" if hf else "—", "Typical furthest level", f"half of {pl(hf[1])} · top player {hf[2]:,}" if hf else "no players yet", lv_pop(B), "Players by furthest level"),
                 (pct(*l10), "Reached level 10 on day one", f"{l10[0]:,} of {l10[1]:,} new players" if l10[1] else "no new players yet", days_pop(B.get("l10d") or [], "Reached 10"), "Level 10 on day one by start day"),
                 (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{kd.get('interstitial', 0):,} between levels · {kd.get('rewarded', 0):,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
-                (f"{B.get('watched', 0):,}", "Reward videos watched", f"of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad)),
+                ((f"{amv:,}", "Reward videos watched", f"AdMob count · game sent {B.get('watched', 0):,} so far · of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad, amv)) if amv is not None else
+                 (f"{B.get('watched', 0):,}", "Reward videos watched", f"of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad))),
                 (f"{B.get('stir', 0) + B.get('solve', 0):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
                 (f"{B.get('shares', 0):,}", "Shares", f"by {pl(B.get('shareu', 0))}", tbl(["What was shared", "Shares"], [[e(NAME_(k)), f"{c:,}"] for k, c in sorted((B.get("shkind") or {}).items(), key=lambda x: -x[1]) if c], ["Total", f"{B.get('shares', 0):,}"]), "Shares by type"),
                 (f"{buy:,}" if RCTX else "—", "Purchases", "all versions and players" if RCTX else "RevenueCat not loaded", buy_pop(r), "Purchases by product"),
