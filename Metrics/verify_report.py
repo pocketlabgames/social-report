@@ -736,7 +736,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                 for l, (x, y) in T.items():   # every percentage equals its own "a of b"
                     q = re.match(r"([\d,]+) of ([\d,]+) ", y)
                     if q and "%" in x:
-                        i, k = (int(z.replace(",", "")) for z in q.groups()); C.true(f"{nm}: {l} % = its own counts", k > 0 and (abs(round(i / k * 100) - int(re.sub(r"[^\d]", "", x) or 0)) <= 1) and i <= k, f"{x}, {y}")
+                        i, k = (int(z.replace(",", "")) for z in q.groups()); C.true(f"{nm}: {l} % = its own counts", k > 0 and (abs(i / k * 100 - float(re.sub(r"[^\d.]", "", x) or 0)) <= 1) and i <= k, f"{x}, {y}")
                 tp = n1(g(T, "Typical furthest level")[1], r"top player ([\d,]+)")
                 if tp and t != "month" and v == "all":   # Guy, Nov 25: "top player 557" was the month's, not the 7 days'
                     C.true(f"{nm}: top player is from these days", tp <= max((int(r[0][0]) for r in run(tuple(dt.date.fromisoformat(z) for z in G["periods"][t]), ["customUser:max_level"], flt=released_only(*(dt.date.fromisoformat(z) for z in G["periods"][t]))) if r[0][0].isdigit()), default=0), f"top {tp}")
@@ -832,7 +832,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _d = a + dt.timedelta(days=i); _k = _d.strftime("%Y%m%d")
         _x = funnel(_d, _d + dt.timedelta(days=1), [AND(has("firstSessionDate", _k), has("date", _k), L1V), has("date", (_d + dt.timedelta(days=1)).strftime("%Y%m%d"))])
         base += _x[0]; back += _x[1]
-    C.same("Day-1 retention", _num(r"(\d+)% <small><span class='nf'>day-1 retention", page), round(back / base * 100) if base else 0, 1)
+    C.same("Day-1 retention", _num(r"([\d.]+)% <small><span class='nf'>day-1 retention", page), round(back / base * 100, 1) if base else 0, 1)   # Dec 6: one decimal
     # Guy, Nov 23: Day-1 return chart: last point = the badge's 7 start days (same cohorts), every start day since Nov 1 present
     C.true("Day-1 return chart is not in Game Analytics (it lives in the D-1 pop-up)", "id='d1tc'" not in page and "<h3 class='sh3' id='d1t'>" not in page, "still on the page")   # Guy, Dec 5
     # Guy, Nov 23: "Quit is 9+ days ago" in How far players get
@@ -925,8 +925,8 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
         tiles = re.findall(r"<(?:a|div) class='t[^']*'[^>]*><b>([^<]*)</b><span>([^<]*)</span>", pv)
         C.true("Preview: summary cards", len(tiles) >= 5, f"{tiles}"[:240])
         d1 = next((v for v, lab in tiles if lab == "Day-1 return"), None)
-        main_d1 = _num(r"(\d+)% <small><span class='nf'>day-1 retention", page)
-        C.same("Preview Day-1 card = main page D-1 badge", int(d1.rstrip("%")) if d1 else None, main_d1, 0)
+        main_d1 = _num(r"([\d.]+)% <small><span class='nf'>day-1 retention", page)
+        C.same("Preview Day-1 card = main page D-1 badge", float(d1.rstrip("%")) if d1 else None, main_d1, 0)
         cv = lambda h: sorted(set(re.findall(r"<canvas id=[\'\"](\w+)", h)))
         C.true("Preview has every chart of the main page", cv(pv) == cv(page), f"missing {sorted(set(cv(page)) - set(cv(pv)))}"[:240])
     except Exception as e:
