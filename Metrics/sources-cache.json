@@ -1,18 +1,9 @@
 {
-"2026-11-11": {
-"imp_search": 1808,
-"pv_ads": 883,
-"pv_browse": 30,
-"pv_other": 424,
-"pv_search": 18
-},
 "2026-11-12": {
-"dl_ads": 34,
-"dl_search": 11,
 "imp_search": 2183,
-"pv_ads": 786,
+"pv_ads": 769,
 "pv_browse": 32,
-"pv_other": 371,
+"pv_other": 370,
 "pv_search": 15
 },
 "2026-11-13": {
@@ -20,9 +11,9 @@
 "dl_browse": 2,
 "dl_search": 9,
 "imp_search": 2823,
-"pv_ads": 1502,
-"pv_browse": 44,
-"pv_other": 643,
+"pv_ads": 1317,
+"pv_browse": 43,
+"pv_other": 616,
 "pv_search": 21
 },
 "2026-11-14": {
