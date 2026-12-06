@@ -67,7 +67,7 @@ def summary(money, installs, ret, game, labels, series, plat, today, est=None, m
     w = _wk(earn, today)
     if w:
         y = earn.get(w[2].isoformat())
-        T.append(("earn", f"${w[0]:,.2f}", f"Earned {rng(w[2])}", _chg(w[0], w[1]), so(f"${(mt if mt is not None else (earn.get(ts) or 0)):,.2f}")))
+        T.append(("earn", f"${w[0]:,.3f}", f"Earned {rng(w[2])}", _chg(w[0], w[1]), so(f"${(mt if mt is not None else (earn.get(ts) or 0)):,.3f}")))
     w = _wk({k: v for k, v in (installs or {}).items()}, today)
     if w:
         y = installs.get(w[2].isoformat())
@@ -81,7 +81,7 @@ def summary(money, installs, ret, game, labels, series, plat, today, est=None, m
         r = lambda kk: (sum(dd[k][1] for k in kk) / sum(dd[k][0] for k in kk) * 100) if sum(dd[k][0] for k in kk) else None
         cur, old = r(ks[-7:]), (r(ks[-14:-7]) if len(ks) >= 14 else None)
         if cur is not None:
-            T.append(("d1", f"{cur:.0f}%", "Day-1 return", _chg(cur, old, pts=True), f"{sum(dd[k][0] for k in ks[-7:]):,} new players, last 7 start days"))
+            T.append(("d1", f"{cur:.1f}%", "Day-1 return", _chg(cur, old, pts=True), f"{sum(dd[k][0] for k in ks[-7:]):,} new players, last 7 start days"))
     D = (game or {}).get("daily") or {}
     pv = {k: (v or {}).get("players") for k, v in D.items()}
     w = _wk(pv, today)

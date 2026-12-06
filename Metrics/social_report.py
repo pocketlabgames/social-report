@@ -1152,7 +1152,7 @@ def sources_section():
     legend = ("".join(f"<span class='lg'>{sw(c)}{l} <b class='lgn' data-k='dl_{k}'>{sum(data['dl_' + k]):,}</b></span>" for k, l, c in src)
               + "<br>" + "".join(f"<span class='lg'>{sw(c)}{l} <b class='lgn' data-k='{k}' data-usd='1'>${sum(data[k]):,.2f}</b></span>" for k, l, c in ES))
     js = """<script>window.SRCCHART = () => { const X = __DATA__, cv = document.getElementById('srcc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;   // started by the main chart script (the password page writes this page in after 'load' has fired)
- const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(2);
+ const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(3);   // Guy, Dec 6: earnings three decimals
  const html = i => { const dall = X.src.reduce((a, s) => a + X['dl_' + s.k][i], 0), t = X.ads[i] + X.iap[i];
   const rows = X.src.filter(s => X['dl_' + s.k][i]).sort((a, b) => X['dl_' + b.k][i] - X['dl_' + a.k][i]);   // Guy, Nov 6: most to least, no 0-download sources
   let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
@@ -1405,6 +1405,7 @@ def game_section():
         tt = ("<tr class='rwtot'>" + "".join(f"<td class='{'cmnm' if i == 0 else 'cmnn'}'>{'<b>' + x + '</b>' if i == 0 else x}</td>" for i, x in enumerate(tot)) + "</tr>") if tot else ""
         return (f"<table class='cmnt rwtab'>{h}{rr}{tt}</table>" if rows else "<p class='cmne'>Nothing to show for these days yet.</p>") + (f"<p class='cmne'>{note}</p>" if note else "")
     P_ = lambda a, b: f"{a / b * 100:.0f}%" if b else "—"
+    P1_ = lambda a, b: f"{a / b * 100:.1f}%" if b else "—"   # Guy, Dec 6: D-x percentages one decimal
     DAY_ = lambda d: dt.date.fromisoformat(d if "-" in d else f"{d[:4]}-{d[4:6]}-{d[6:]}").strftime("%a %b %-d")
     NAME_ = lambda t: "Unknown" if t in ("", "(not set)") else t.replace("_", " ").capitalize()
     GB_ = [1, 6, 11, 16, 21, 31, 51, 101]
@@ -1414,7 +1415,7 @@ def game_section():
         rows = [r for r in rows if r[1]]
         a, b = sum(r[2] for r in rows), sum(r[1] for r in rows)
         diff = f" The card uses the Retention badge's count ({card[0]:,} of {card[1]:,}), which is figured separately, so it can differ from these days." if card and [a, b] != list(card[:2]) else ""
-        return tbl(["Start day", "New players", what, "%"], [[DAY_(r[0]), f"{r[1]:,}", f"{r[2]:,}", P_(r[2], r[1])] for r in rows], ["Total", f"{b:,}", f"{a:,}", P_(a, b)], "New players = first day on these versions and played level 1." + diff)
+        return tbl(["Start day", "New players", what, "%"], [[DAY_(r[0]), f"{r[1]:,}", f"{r[2]:,}", P1_(r[2], r[1])] for r in rows], ["Total", f"{b:,}", f"{a:,}", P1_(a, b)], "New players = first day on these versions and played level 1." + diff)
 
     def win_pop(B):
         g = [[0, 0] for _ in GB_]; oth, ns = [0, 0], [0, 0]
@@ -1476,7 +1477,7 @@ def game_section():
                 return ("—", name, "no new players to count yet")
             a, b = v[2], v[3]
             sp = mdx(a) + ("" if a == b else "–" + dt.date.fromisoformat(b).strftime('%-d' if a[:7] == b[:7] else '%b %-d'))
-            return (pct(v[0], v[1]), name, f"{v[0]:,} of {v[1]:,} new players · started {sp}", days_pop(B.get(k + "d") or [], "Came back", v[:2] if view == "all" and per == "d7" and RET.get(k) is not None else None), name + " by start day")
+            return (f"{v[0] / v[1] * 100:.1f}%", name, f"{v[0]:,} of {v[1]:,} new players · started {sp}", days_pop(B.get(k + "d") or [], "Came back", v[:2] if view == "all" and per == "d7" and RET.get(k) is not None else None), name + " by start day")
         oc = B.get("outcome") or {}; tries = sum(x for k, x in oc.items() if k not in ("skip", "", "(not set)"))
         fw, fn = (B.get("ft") or [0, 0])[:2]   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try; per try before that
         kd = B.get("kind") or {}; ads = sum(kd.values())
@@ -2079,15 +2080,15 @@ EARN_JS = """
     btns.forEach(b => b.classList.toggle('on', b.dataset.by === by));
     const g = group(by), dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', ink = dark ? '#c3c2b7' : '#52514e';
     const ta = g.reduce((s, x) => s + x.a, 0), tp = g.reduce((s, x) => s + x.p, 0);
-    document.getElementById('etot').textContent = '$' + (ta + tp).toFixed(2) + ' earned since launch (ads $' + ta.toFixed(2) + ' + App Store $' + tp.toFixed(2) + ')';
+    document.getElementById('etot').textContent = '$' + (ta + tp).toFixed(3) + ' earned since launch (ads $' + ta.toFixed(3) + ' + App Store $' + tp.toFixed(3) + ')';
     if (ch) ch.destroy();
     ch = new Chart(document.getElementById('ecv'), {type: 'bar',
       data: {labels: g.map(x => x.lab), datasets: [
         {label: 'Ads', data: g.map(x => Math.round(x.a * 100) / 100), backgroundColor: '#1E9E55', borderColor: dark ? '#1a1a19' : '#fff', borderWidth: {top: 2}, borderSkipped: 'bottom', maxBarThickness: 60, stack: 'e'},
         {label: 'Purchases (App Store)', data: g.map(x => Math.round(x.p * 100) / 100), backgroundColor: '#2a78d6', borderRadius: 4, maxBarThickness: 60, stack: 'e'}]},
       options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-        plugins: {legend: {display: true, position: 'top', align: 'start', labels: {color: ink, boxWidth: 10, boxHeight: 10, generateLabels: c => c.data.datasets.map((d, i) => ({text: d.label + ' $' + (i ? tp : ta).toFixed(2), fillStyle: d.backgroundColor, strokeStyle: d.backgroundColor, fontColor: ink, datasetIndex: i}))}},
-        tooltip: {callbacks: {title: it => it.length && by === 'day' && window.DDD ? DDD((d => (d.getMonth() + 1) + '/' + d.getDate())(day(g[it[0].dataIndex].k))) : it.length ? it[0].label : '', label: c => c.dataset.label + ': $' + c.parsed.y.toFixed(2), footer: it => 'Total: $' + it.reduce((s, c) => s + c.parsed.y, 0).toFixed(2)}}},
+        plugins: {legend: {display: true, position: 'top', align: 'start', labels: {color: ink, boxWidth: 10, boxHeight: 10, generateLabels: c => c.data.datasets.map((d, i) => ({text: d.label + ' $' + (i ? tp : ta).toFixed(3), fillStyle: d.backgroundColor, strokeStyle: d.backgroundColor, fontColor: ink, datasetIndex: i}))}},
+        tooltip: {callbacks: {title: it => it.length && by === 'day' && window.DDD ? DDD((d => (d.getMonth() + 1) + '/' + d.getDate())(day(g[it[0].dataIndex].k))) : it.length ? it[0].label : '', label: c => c.dataset.label + ': $' + c.parsed.y.toFixed(3), footer: it => 'Total: $' + it.reduce((s, c) => s + c.parsed.y, 0).toFixed(3)}}},
         scales: {x: {stacked: true, grid: {display: false}, ticks: {color: ink, autoSkip: true, maxRotation: 0}},
                  y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: ink, callback: v => '$' + v}}}}});
   };
@@ -2142,7 +2143,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         if ASCR.get("d1") is not None and ASC_D1_ON:   # Guy, Oct 27: hidden until Apple's Retention page shows data (opt-in sample too small); Firebase is the day-1 number for now
             tiles.append((f"{ASCR['d1']:.0f}%", "Day-1 return", f"of {ASCR.get('d1_n', 0):,} new devices opened it again the next day (estimate)"))
         if RET.get("d7") is not None:   # Guy, Oct 27: Day-7 return from Firebase (all players)
-            tiles.append((f"{RET['d7']:.0f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 or later (Firebase)"))
+            tiles.append((f"{RET['d7']:.1f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 or later (Firebase)"))
         if ASCR.get("spd") is not None:
             tiles.append((f"{ASCR['spd']:.1f}", "Sessions per device", f"app opens per active device per day (Apple, {wk})"))
         if ASCR.get("mins") is not None:
@@ -2269,12 +2270,12 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             un, ua = int(REVIEWS.get("us_n") or 0), REVIEWS.get("us_avg")   # Guy, Nov 26: "only display US ratings in the top card. Clicking it shows a list of ratings by country but only for countries with ratings"
             right += f"<div class='dayt rclick' title='{html.escape(tip)} Click for ratings by country.'>{un:,}{f' · {ua:.1f}★' if ua is not None and un else ''} {lab('US ratings', 'US Ratings')}</div>"
         if RET.get("d1") is not None:   # Guy, Oct 26: Firebase next-day return of new players (last 7 complete days)
-            tip = f"Day-1: {RET['d1']:.0f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7+: {RET['d7']:.0f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
-            right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.0f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
+            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7+: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
+            right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
-            right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
-            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.2f}</b> today · <b>${money['y']:,.2f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days · <b>${money['m']:,.2f}</b> in {money['month']}"
-                     f" (ads ${money['mads']:,.2f} + App Store ${money['miap']:,.2f})</div>")
+            right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.3f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
+            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.3f}</b> yesterday · <b>${money['w']:,.3f}</b> last 7 days · <b>${money['m']:,.3f}</b> in {money['month']}"
+                     f" (ads ${money['mads']:,.3f} + App Store ${money['miap']:,.3f})</div>")
         v3now = {p: (snap.get(p) or {}).get("views_3s") for p in PLAT}
         v3b = {p: (day_base.get(p) or {}).get("views_3s") for p in PLAT} if day_base else {}
         v3parts = " · ".join(f"<span style='color:{COLOR[p]}'>●</span> <span class='nf'>{NAME[p]}</span><span class='ns'>{SHORT[p]}</span> {v3now[p]:,}" + (f" <small>(+{v3now[p] - v3b[p]:,} 24 h)</small>" if v3b.get(p) is not None and v3now[p] - v3b[p] >= 0 else "") for p in sorted(PLAT, key=lambda q: -(v3now[q] or 0)) if v3now[p] is not None)   # most to least
@@ -2673,7 +2674,7 @@ const YDL = {{id:'ysame', afterDatasetsDraw(ch) {{   // Guy, Oct 29: medium pale
   plugins:{{legend:{{display:false}}, tooltip:{{enabled:false, external:TT, itemSort:(a, b) => TTR(a) - TTR(b), callbacks:{{
    labelColor: c => ({{borderColor:'rgba(0,0,0,0)', backgroundColor: c.dataset.type === 'line' ? c.dataset.borderColor : c.dataset.backgroundColor, borderWidth:1, borderRadius:2}}),
    title: it => {{ const t = it.filter(c => c.dataset.type !== 'line' && c.dataset.stack !== 's').reduce((s, c) => s + (c.parsed.y || 0), 0); return (window.DDD ? DDD(it[0].label) : it[0].label) + ' · ' + sg(t) + ' views'; }},
-   label: c => c.dataset.stack === 's' ? 'Google Ads spend: $' + (c.parsed.y || 0).toFixed(2) : c.dataset.label === 'Earned' ? 'Earned: $' + c.parsed.y.toFixed(2) + (EP.has(c.dataIndex + O.v) ? ' (Ads only)' : '') + VSP(D.earned, c.dataIndex + O.v) : c.dataset.type === 'line' ? 'Installs: ' + (EST.has(c.dataIndex + O.v) ? '~' : '') + fmt(c.parsed.y) + (EST.has(c.dataIndex + O.v) ? ' (estimate)' : '') + VSP(D.installs, c.dataIndex + O.v) : c.dataset.label + ': ' + sg(c.parsed.y) }}}}}},
+   label: c => c.dataset.stack === 's' ? 'Google Ads spend: $' + (c.parsed.y || 0).toFixed(2) : c.dataset.label === 'Earned' ? 'Earned: $' + c.parsed.y.toFixed(3) + (EP.has(c.dataIndex + O.v) ? ' (Ads only)' : '') + VSP(D.earned, c.dataIndex + O.v) : c.dataset.type === 'line' ? 'Installs: ' + (EST.has(c.dataIndex + O.v) ? '~' : '') + fmt(c.parsed.y) + (EST.has(c.dataIndex + O.v) ? ' (estimate)' : '') + VSP(D.installs, c.dataIndex + O.v) : c.dataset.label + ': ' + sg(c.parsed.y) }}}}}},
   scales:{{x:{{stacked:true, grid:{{display:false}}, ticks:{{color:muted, maxRotation:0, autoSkip:false, font:{{size:12}}, callback(v) {{ return TWO(this.getLabelForValue(v).split(' ')[0]); }}}}}}, y:{{stacked:true, beginAtZero:true, min:0, grid:{{color:grid}}, ticks:{{color:muted, callback:v => v.toLocaleString()}}, title:{{display:true, text:'Views gained', color:muted}}}},
    ...(D.installs ? {{y2:{{position:'right', beginAtZero:true, grid:{{display:false}}, ticks:{{color:'#7B4FD6', precision:0}}, title:{{display:true, text:'Installs', color:'#7B4FD6'}}}}}} : {{}}),
    ...(D.earned ? {{y3:{{display:false, beginAtZero:true}}}} : {{}}),

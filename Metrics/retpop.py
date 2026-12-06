@@ -90,11 +90,11 @@ def ret_html(RET, GAME):
         x[0] += n; x[1] += b
         if d in m7:
             x[2] += m7[d][0]; x[3] += m7[d][1]
-    P = lambda a, b: f"{a / b * 100:.0f}%" if b else "—"
+    P = lambda a, b: f"{a / b * 100:.1f}%" if b else "—"   # Guy, Dec 6: one decimal
     wrows = "".join(f"<tr><td>Week of {dt.date.fromisoformat(w).strftime('%b %-d')}</td><td class='tmn'>{v[0]:,}</td><td class='tmn'><b>{P(v[1], v[0])}</b></td><td class='tmn'><b>{P(v[3], v[2]) if v[2] else 'not yet'}</b></td></tr>"
                     for w, v in sorted(wk.items(), reverse=True))
-    d7v = f"{RET['d7']:.0f}%" if RET.get("d7") is not None else "—"
-    head = (f"<div class='rph'><div><b>{RET['d1']:.0f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
+    d7v = f"{RET['d7']:.1f}%" if RET.get("d7") is not None else "—"
+    head = (f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
             f"<div><b>{d7v}</b><span>Day-7+ · {int(RET.get('d7_n') or 0):,} new players, last 7 start days old enough</span></div></div>")
     c7 = ("<h3 class='sh3' style='margin-top:18px'>Day-7+ return by start day</h3>"
           "<div class='chart' style='height:240px'><canvas id='rp7'></canvas></div>"
