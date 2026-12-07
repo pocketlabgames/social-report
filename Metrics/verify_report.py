@@ -458,7 +458,15 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Day-1 by version: no per-version rows under 1.5.3", "<div class='dvh'>1.5.3</div>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0 to 1.6.4</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         _qab = re.findall(r"<tr class='qv[^']*' hidden><td>(.*?)</td>", _qh)   # Guy, Dec 5: folded until 1.6.0+ is clicked
-        C.true("First levels: only 1.6.0+ has sub-rows (Group A, Group B, right after it)", _qab == ["Group A", "Group B"] and bool(re.search(r"<tr[^>]* data-ab=1><td><b>1\.6\.0 to 1\.6\.4</b>.*?</tr><tr class='qv", _qh)), f"{_qab}")   # Guy, Dec 3: A/B split for 1.6.0
+        # Guy, Dec 5 "show the a/b group split on anything 1.6.x" + Dec 7 ("Mistakes like this shouldn't happen"): every 1.6.x group in First levels
+        # AND Day-1 by version has its group rows (1.6.0 to 1.6.4: Group A/B; 1.6.5+: Group A · Classic / Group B · Tougher), folded right after it
+        _ABW = {"1.6.0 to 1.6.4": ["Group A", "Group B"], "1.6.5+": ["Group A · Classic", "Group B · Tougher"]}
+        for _vl, _gl in _ABW.items():
+            _m = re.search(r"<tr[^>]* data-ab=1><td><b>" + re.escape(_vl) + r"</b>.*?</tr>((?:<tr class='qv[^']*' hidden><td>.*?</td>.*?</tr>)*)", _qh)
+            C.true(f"First levels: {_vl} has its A/B group rows", bool(_m) and re.findall(r"<tr class='qv[^']*' hidden><td>(.*?)</td>", _m.group(1)) == _gl, f"{_m.group(1)[:120] if _m else 'no fold row'}")
+            _dm = re.search(r"<div class='dvg dva'><div class='dvh'>" + re.escape(html.escape(_vl)) + r"</div>", page)
+            _dsub = re.findall(r"<div class='dvg dvs' hidden><div class='dvh'>(.*?)</div>", page[_dm.end():][:20000]) if _dm else []
+            C.true(f"Day-1 by version: {_vl} has its A/B group rows", bool(_dm) and [html.unescape(x) for x in _dsub[:2]] == _gl, f"{_dsub[:2]}")
         _Q = G.get("quiet") or {}
         C.true("First levels: Group A + Group B = 1.6.0+ new players (no No group row)", "<td>No group</td>" not in _qh and sum((_Q.get("after160" + g) or {}).get("n", 0) for g in "AB") == (_Q.get("after160") or {}).get("n", 0), f"A {(_Q.get('after160A') or {}).get('n')} + B {(_Q.get('after160B') or {}).get('n')} vs {(_Q.get('after160') or {}).get('n')}")   # Guy, Dec 4: "Remove the no group player from 1.6.0+"
         C.true("First levels: no per-version rows under 1.5.3", "<td>1.5.3</td>" not in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0 to 1.6.4</b>" in _qh and "<b>1.6.5+</b>" in _qh, "sub-rows still on the page")
