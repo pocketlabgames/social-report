@@ -454,7 +454,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
         # Guy, Dec 3: Day-1 by version shows the 1.5.3+ total only, no per-version sub-groups
         _dvs = re.findall(r"<div class='dvg dvs' hidden><div class='dvh'>(.*?)</div>", page)   # Guy, Dec 5: folded until 1.6.0+ is clicked
-        C.true("Day-1 by version: only 1.6.0+ has sub-groups (Group A, Group B, right after it)", _dvs == ["Group A", "Group B"] and page.find("<div class='dvh'>1.6.0 to 1.6.4</div>") < page.find("<div class='dvg dvs' hidden>") and "<div class='dvg dva'><div class='dvh'>1.6.0 to 1.6.4</div>" in page, f"{_dvs}")   # Guy, Dec 3: A/B split for 1.6.0
+        C.true("Day-1 by version: sub-groups only under 1.6.x groups (1.6.0 to 1.6.4: Group A/B; 1.6.5+: Classic/Tougher)", _dvs == ["Group A", "Group B", "Group A · Classic", "Group B · Tougher"] and "<div class='dvg dva'><div class='dvh'>1.6.0 to 1.6.4</div>" in page and "<div class='dvg dva'><div class='dvh'>1.6.5+</div>" in page, f"{_dvs}")   # Guy, Dec 3 / Dec 7: A/B split on every 1.6.x group
         C.true("Day-1 by version: no per-version rows under 1.5.3", "<div class='dvh'>1.5.3</div>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0 to 1.6.4</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         _qab = re.findall(r"<tr class='qv[^']*' hidden><td>(.*?)</td>", _qh)   # Guy, Dec 5: folded until 1.6.0+ is clicked
