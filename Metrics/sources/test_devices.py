@@ -57,9 +57,9 @@ def _ct(s):
 # GA4 counts every distinct field a question names (its dimensions + every fieldName in its filters). Tested Dec 7: a report with 10 fields
 # fails ("Requests are limited to 9 dimensions"), a funnel with 10 works. So: report 9, funnel 10. Every question goes through fit() in
 # ga4quota.post. A question over the limit swaps in equal filters that use fewer fields, in this order, until it fits:
-#   1. NO_CT -> NO_CT_LITE (same devices left out, no "region" field)
-#   2. registered pairs, e.g. L1 -> L1X (the same level-1 players without customEvent:level; 148 = 148 checked Dec 5)
-#   3. NO_CT_LITE without the 1.5.8 rule (appVersion)
+#   1. registered pairs, e.g. L1 -> L1X (the same level-1 players without customEvent:level; 148 = 148 checked Dec 5)
+#   2. NO_CT -> NO_CT_LITE (no "region" field; also drops 3 real devices of 1,375, so only when 1 is not enough)
+#   3. both, then NO_CT_LITE without the 1.5.8 rule (appVersion)
 # A question still over the limit is listed in OVER (printed as "GA4 FIELD LIMIT") and sent as is, so GA4's own error names it.
 CAP = {"report": 9, "funnel": 10}
 EQUIV = []   # (full filter, smaller equal filter); modules register theirs with equal()
@@ -109,7 +109,7 @@ def fit(body):
     if _n(body) <= cap:
         return body
     lite_no15 = {"andGroup": {"expressions": [x for x in NO_CT_LITE["andGroup"]["expressions"] if "appVersion" not in json.dumps(x)]}}
-    tries = [[(NO_CT, NO_CT_LITE)], [(NO_CT, NO_CT_LITE)] + EQUIV, [(NO_CT, lite_no15)] + EQUIV]
+    tries = [list(EQUIV), [(NO_CT, NO_CT_LITE)], [(NO_CT, NO_CT_LITE)] + EQUIV, [(NO_CT, lite_no15)] + EQUIV]   # Dec 7: exact swaps (L1 -> L1X) first; NO_CT_LITE also drops 3 real devices (473 vs 471 new players)
     for t in tries:
         out = _swap(body, [p for a, b in t for p in ((a, b), (_fun_form(a), _fun_form(b)))])
         if _n(out) <= cap:
