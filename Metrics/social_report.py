@@ -1562,6 +1562,8 @@ def game_section():
             GR.append(_xb)
             if _xk == "v1_6_0":   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"
                 GR += [{**((G.get("d1ab") or {}).get(g) or {}), "label": f"Group {g}", "sub": 1} for g in "AB"]
+            if _xk == "v1_6_5" and G.get("d1dab"):   # Guy, Dec 7: 1.6.5+ (incl. 1.6.6) by difficulty group, folded like 1.6.0's
+                GR += [{**((G.get("d1dab") or {}).get(g) or {}), "label": f"Group {g} · {n}", "sub": 1} for g, n in (("A", "Classic"), ("B", "Tougher"))]
             # Guy, Dec 3: "remove the sub-items that break out 1.5.3": 1.5.3+ total only, no per-version rows
         if not GR:
             return ""
@@ -1624,8 +1626,10 @@ def game_section():
         for i in range(6):
             _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m]   # Guy, Dec 5: "Never asked for the limit of 20 players": the true highest, any group size
             BEST[i] = max(_v) if _v else None
-        ab_rows = lambda: "".join(f"<tr class='qv{'' if (Q.get('after160' + g) or {}).get('n') else ' w'}' hidden><td>Group {g}</td>{cells(Q.get('after160' + g) or {})}</tr>" for g in "AB")
-        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if a == '1.6.0 to 1.6.4' else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows() if a == "1.6.0 to 1.6.4" else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
+        ABQ = {"1.6.0 to 1.6.4": ("after160", {"A": "Group A", "B": "Group B"}), "1.6.5+": ("after165", {"A": "Group A · Classic", "B": "Group B · Tougher"})}   # Guy, Dec 7: 1.6.5+ by difficulty group too
+        ab_rows = lambda a: "".join(f"<tr class='qv{'' if (Q.get(ABQ[a][0] + g) or {}).get('n') else ' w'}' hidden><td>{nm}</td>{cells(Q.get(ABQ[a][0] + g) or {})}</tr>" for g, nm in ABQ[a][1].items())
+        _hasab = lambda a: a in ABQ and any(ABQ[a][0] + g in Q for g in "AB")
+        body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if _hasab(a) else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows(a) if _hasab(a) else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs td.hi{background:rgba(18,164,164,.16);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"

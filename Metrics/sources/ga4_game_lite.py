@@ -741,7 +741,8 @@ def fetch(keys_dir, today):
              "after153": ex.submit(quiet, [v for v in vers if (1, 5, 3) <= _ver(v) < (1, 6, 0)], QS_FROM, today),   # Guy, Dec 3: 1.6.0+ not inside 1.5.3+
              "after160": ex.submit(quiet, [v for v in vers if (1, 6, 0) <= _ver(v) <= (1, 6, 4)], QS_FROM, today, ABANY),   # Guy, Dec 4: no-group players out   # Guy, Dec 5: 1.6.0 to 1.6.4
              "after165": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 5)], QS_FROM, today),   # Guy, Dec 5: "Add a 1.6.5+ line below it"
-             **{"after160" + g: ex.submit(quiet, [v for v in vers if (1, 6, 0) <= _ver(v) <= (1, 6, 4)], QS_FROM, today, AB(g)) for g in "AB"}}   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
+             **{"after160" + g: ex.submit(quiet, [v for v in vers if (1, 6, 0) <= _ver(v) <= (1, 6, 4)], QS_FROM, today, AB(g)) for g in "AB"},
+             **({"after165" + g: ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 5)], QS_FROM, today, DAB_(g)) for g in "AB"} if any(_ver(v) >= (1, 6, 5) for v in vers) else {})}   # Guy, Dec 7: 1.6.5+ split into difficulty groups (A Classic / B Tougher)   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
         # Guy, Dec 3: per-version Day-1 rows under 1.5.3+ removed, so no per-version Day-1 pulls
         F = {k: ex.submit(block, *v, ABANY if k == "v1_6_0" else None) for k, v in J.items()}   # Guy, Dec 4: 1.6.0+ chart rows = Group A + Group B
         if "v1_6_0" in J:   # Guy, Dec 3: Day-1 chart, 1.6.0+ split into A/B groups (user property open_ab, registered in GA4 Dec 3)
@@ -750,12 +751,19 @@ def fetch(keys_dir, today):
             DAB = {g: ex.submit(d1part, {"andGroup": {"expressions": [_f6, AB(g)]}}, _s6, today) for g in "AB"}
         else:
             DAB = {}
+        if "v1_6_5" in J:   # Guy, Dec 7: Day-1 chart, 1.6.5+ split into difficulty groups (diff_ab), same as 1.6.0's A/B rows
+            _v65, _s65 = J["v1_6_5"][0], J["v1_6_5"][1]
+            _f65 = {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": _v65}}}]}}
+            DAB65 = {g: ex.submit(d1part, {"andGroup": {"expressions": [_f65, DAB_(g)]}}, _s65, today) for g in "AB"}
+        else:
+            DAB65 = {}
         TL = {"all": ex.submit(tiles, vers, True)}
         TL.update({k: ex.submit(tiles, v[0], False, START if k == "pre" else v[1], v[2]) for k, v in J.items()})
         if "v1_6_5" in J:   # Guy, Dec 5: "show the a/b group split on anything 1.6.x" (cards + pop-ups, both pages); the difficulty test is 1.6.5+, so on the 1.6.5+ cards
             TL.update({"v1_6_5" + g: ex.submit(tiles, J["v1_6_5"][0], False, J["v1_6_5"][1], J["v1_6_5"][2], DAB_(g)) for g in "AB"})   # Guy, Dec 5: "split by difficulty group"
     out["quiet"] = {k: f.result() for k, f in Q.items()}
     out["d1ab"] = {g: f.result() for g, f in DAB.items()}
+    out["d1dab"] = {g: f.result() for g, f in DAB65.items()}
     for k in ("vf", "pre"):
         if k in F:
             out[k] = F[k].result()
