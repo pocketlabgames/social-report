@@ -2041,6 +2041,17 @@ def rmap_html():
   document.querySelectorAll('.rclick').forEach(el => el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ov.hidden = false; document.body.style.overflow = 'hidden'; })); })();</script>""")
 
 
+def _reached():
+    """{country code: day of its first download on any device} from reach-cache.json (Guy, Dec 7: count every country the game was installed in)."""
+    r = {}
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reach-cache.json")
+    if os.path.exists(p):
+        for d, cs in sorted(json.load(open(p)).items()):
+            for c in cs:
+                r.setdefault(c, d)
+    return r
+
+
 def cmap_html():
     """Overlay + data + script for the countries map (empty without country data)."""
     if not COUNTRIES:
@@ -2048,7 +2059,7 @@ def cmap_html():
     tot = sum(COUNTRIES.values())
     lo = "rgb(41, 96, 214)"; hi = "rgb(231, 117, 35)"
     since = (dt.date.today() - dt.timedelta(days=6)).isoformat()   # Guy, Nov 16: countries whose first download came in the last 7 days, newest first
-    R = asc_lite.reached() if asc_lite else {}   # Guy, Dec 7: countries = first download on any device (Watch, Mac too)
+    R = _reached()   # Guy, Dec 7: countries = first download on any device (Watch, Mac too)
     RF = R or CFIRST
     new = [[c, COUNTRIES.get(c, 0), d] for c, d in sorted(RF.items(), key=lambda x: (x[1], COUNTRIES.get(x[0], 0)), reverse=True) if d >= since]
     nc = len(set(R) | set(COUNTRIES)); only = nc - len(COUNTRIES)
@@ -2273,7 +2284,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         lab = lambda full, short: f"<small><span class='nf'>{full}</span><span class='ns'>{short}</span></small>"   # Guy, Oct 30: short labels on phones
         top = ", ".join(f"{c} {n:,}" for c, n in sorted(COUNTRIES.items(), key=lambda x: -x[1])[:10])
         ctip = f" title='{html.escape(top)} (App Store first downloads since launch)'" if COUNTRIES else ""
-        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(asc_lite.reached() if asc_lite else {}) | set(COUNTRIES)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
+        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(_reached()) | set(COUNTRIES)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
         right = f"<div class='dayt'>{allv:,} {lab('total views', 'Views')}</div>" + (f"<div class='dayt'{ctip}>{tot_dl:,}{cn} {lab('total downloads', 'Downloads')}</div>" if tot_dl is not None else "")
         if REVIEWS.get("app_id"):   # Guy, Oct 30: App Store star ratings (every country with a download) + written reviews; no link
             avg = f" · {REVIEWS['avg']:.1f}★" if REVIEWS.get("avg") is not None else ""
