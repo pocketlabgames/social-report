@@ -15,9 +15,7 @@ import os
 import re
 import time
 
-NO_CT = {"andGroup": {"expressions": [{"notExpression": {"filter": {"fieldName": "region", "stringFilter": {"value": "Connecticut"}}}}, {"notExpression": {"andGroup": {"expressions": [{"filter": {"fieldName": "region", "stringFilter": {"value": "California"}}}, {"filter": {"fieldName": "city", "inListFilter": {"values": ["Cupertino", "Santa Clara", "Sunnyvale", "San Jose", "Los Altos", "Saratoga", "Mountain View", "Palo Alto"]}}}]}}},   # Guy, Nov 30 2026 "include California but not test devices": only Apple HQ-area cities left out (Apple review devices: newest version on review day); rest of California counts again (was all of California since Nov 25)
-                                     
-                                      {"notExpression": {"filter": {"fieldName": "deviceModel", "stringFilter": {"matchType": "BEGINS_WITH", "value": "iPhone99,"}}}}]}}   # Guy, Nov 24 "remove test devices": Apple test devices (model not sold)   # Nov 30: iOS 27.1 filter removed (every 27.1 player is an iPhone99 test model or in Cupertino, both still left out; keeps queries at 9 dimensions)   # iOS 27.1: 0 App Store downloads ever (27.2 has 86), all US   # Guy, Nov 21: Connecticut = Guy testing, left out of game stats (own copy so the check stays independent)
+from sources.test_devices import NO_CT, fit as _td_fit, load as _td_load   # Guy, Dec 7 2026: same test-device filter as the report
 from concurrent.futures import ThreadPoolExecutor
 
 import jwt
@@ -233,10 +231,12 @@ def _check_game(C, page, keys, today, G, on_sale):
     if not creds.valid:
         creds.refresh(Request())
     s = AuthorizedSession(creds)
+    _td_load(s)   # Dec 7: day's test-device list into NO_CT
 
     def run(dates, dims=(), metrics=("activeUsers",), flt=None):
         body = {"dateRanges": [{"startDate": dates[0].isoformat(), "endDate": dates[1].isoformat()}], "dimensions": [{"name": d} for d in dims], "metrics": [{"name": m} for m in metrics], "limit": 100000}   # Nov 21: 2,000 rows cut off date x eventName (per-level events), so super_solve on 11/17 read 0
         body["dimensionFilter"] = {"andGroup": {"expressions": [flt, NO_CT]}} if flt else NO_CT   # Guy, Nov 21: same as the report, Connecticut (Guy testing) left out
+        body = _td_fit(body)   # Dec 7: same 9-field rule as the report
         r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
         r.raise_for_status()
         rows = r.json().get("rows", [])
@@ -253,7 +253,7 @@ def _check_game(C, page, keys, today, G, on_sale):
 
     def funnel(a, b, steps):   # users through each step, in order
         f = lambda x: {("funnelFieldFilter" if k == "filter" else k): f(v) for k, v in x.items()} if isinstance(x, dict) else [f(v) for v in x] if isinstance(x, list) else x
-        body = {"dateRanges": [{"startDate": a.isoformat(), "endDate": b.isoformat()}], "funnel": {"steps": [{"name": f"s{i}", "filterExpression": f(AND(x, NO_CT))} for i, x in enumerate(steps)]}}
+        body = {"dateRanges": [{"startDate": a.isoformat(), "endDate": b.isoformat()}], "funnel": {"steps": [{"name": f"s{i}", "filterExpression": f(x)} for i, x in enumerate(_td_fit({"funnel": 1, "steps": [AND(x, NO_CT) for x in steps]})["steps"])]}}   # Dec 7: field limit
         r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
         r.raise_for_status()
         q = {x["dimensionValues"][0]["value"].split(".")[0]: int(x["metricValues"][0]["value"]) for x in r.json().get("funnelTable", {}).get("rows", [])}
@@ -327,9 +327,10 @@ def _check_game(C, page, keys, today, G, on_sale):
         def next_day(day, vs, lo=1, hi=1):   # own copy: players whose first day was on these released versions (funnel step 1) and who played the next day (step 2)
             f = lambda x: {("funnelFieldFilter" if k == "filter" else k): f(v) for k, v in x.items()} if isinstance(x, dict) else [f(v) for v in x] if isinstance(x, list) else x
             k1, n1d = day.strftime("%Y%m%d"), day + dt.timedelta(days=hi)
+            _st = _td_fit({"funnel": 1, "steps": [AND(released_only(day, day, vs), has("firstSessionDate", k1), has("date", k1), L1V, NO_CT), among("date", [(day + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(lo, hi + 1)])]})["steps"]   # Dec 7: field limit
             body = {"dateRanges": [{"startDate": day.isoformat(), "endDate": n1d.isoformat()}], "funnel": {"steps": [
-                {"name": "start", "filterExpression": f(AND(released_only(day, day, vs), has("firstSessionDate", k1), has("date", k1), L1V, NO_CT))},
-                {"name": "back", "filterExpression": f(among("date", [(day + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(lo, hi + 1)]))}]}}
+                {"name": "start", "filterExpression": f(_st[0])},
+                {"name": "back", "filterExpression": f(_st[1])}]}}
             r = ga4quota.post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
             r.raise_for_status()
             return sum(int(x["metricValues"][0]["value"]) for x in r.json().get("funnelTable", {}).get("rows", []) if x["dimensionValues"][0]["value"].startswith("2"))

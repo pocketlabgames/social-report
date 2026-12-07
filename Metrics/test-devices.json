@@ -1,0 +1,446 @@
+{
+ "day": "2026-12-07",
+ "rule": "first_open on 2+ versions since 2026-10-20, never level_start 2",
+ "devices": [
+  [
+   "(not set)",
+   "Tehran",
+   "iPhone14,5",
+   "27.0.1"
+  ],
+  [
+   "Baghdad Governorate",
+   "Baghdad",
+   "iPhone12,5",
+   "26.6.2"
+  ],
+  [
+   "Baghdad Governorate",
+   "Baghdad",
+   "iPhone16,2",
+   "26.6.1"
+  ],
+  [
+   "Bagmati Province",
+   "Kathmandu",
+   "iPhone14,5",
+   "26.6.2"
+  ],
+  [
+   "Calabarzon",
+   "Lipa City",
+   "iPhone12,1",
+   "18.3.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone17,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone19,4",
+   "27.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone99,7",
+   "26.5"
+  ],
+  [
+   "California",
+   "Mountain View",
+   "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPad15,3",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone17,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPhone16,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPhone16,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPhone17,2",
+   "27.2"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPhone17,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPad15,3",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone12,3",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone12,5",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
+   "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
+   "iPhone99,10",
+   "27.1"
+  ],
+  [
+   "Chhattisgarh",
+   "Raipur",
+   "iPhone15,5",
+   "18.6.2"
+  ],
+  [
+   "Colorado",
+   "(not set)",
+   "iPhone99,10",
+   "27.1"
+  ],
+  [
+   "Davao Region",
+   "Davao City",
+   "iPhone15,3",
+   "26.6.1"
+  ],
+  [
+   "Davao Region",
+   "Davao City",
+   "iPhone15,3",
+   "27.2"
+  ],
+  [
+   "England",
+   "Slough",
+   "iPhone18,2",
+   "27.2"
+  ],
+  [
+   "Erbil Governorate",
+   "Erbil",
+   "iPhone14,3",
+   "18.7.8"
+  ],
+  [
+   "Erbil Governorate",
+   "Erbil",
+   "iPhone16,2",
+   "26.0.1"
+  ],
+  [
+   "Ho Chi Minh",
+   "Ho Chi Minh City",
+   "iPhone16,2",
+   "27.0.1"
+  ],
+  [
+   "Kabul",
+   "Kabul",
+   "iPhone10,1",
+   "16.7.16"
+  ],
+  [
+   "Kabul",
+   "Kabul",
+   "iPhone13,4",
+   "18.7.8"
+  ],
+  [
+   "Kyiv city",
+   "Kyiv",
+   "iPhone14,8",
+   "26.6.2"
+  ],
+  [
+   "Lombardy",
+   "Milan",
+   "iPhone14,3",
+   "27.0.1"
+  ],
+  [
+   "Metro Manila",
+   "Caloocan",
+   "iPad15,7",
+   "27.0.1"
+  ],
+  [
+   "Metro Manila",
+   "Caloocan",
+   "iPhone15,3",
+   "27.0"
+  ],
+  [
+   "Metro Manila",
+   "Makati City",
+   "iPhone15,3",
+   "27.0"
+  ],
+  [
+   "Metro Manila",
+   "Mandaluyong City",
+   "iPhone15,4",
+   "27.2"
+  ],
+  [
+   "Metro Manila",
+   "Manila",
+   "iPhone12,1",
+   "17.7.2"
+  ],
+  [
+   "Metro Manila",
+   "Manila",
+   "iPhone13,2",
+   "26.1"
+  ],
+  [
+   "Metro Manila",
+   "Manila",
+   "iPhone14,5",
+   "18.6.2"
+  ],
+  [
+   "Metro Manila",
+   "Quezon City",
+   "iPad15,7",
+   "18.7.8"
+  ],
+  [
+   "Metro Manila",
+   "Quezon City",
+   "iPhone12,1",
+   "18.0"
+  ],
+  [
+   "Metro Manila",
+   "Quezon City",
+   "iPhone14,5",
+   "18.6.2"
+  ],
+  [
+   "Metro Manila",
+   "Quezon City",
+   "iPhone15,4",
+   "26.5.2"
+  ],
+  [
+   "Nevada",
+   "Las Vegas Valley",
+   "iPhone14,3",
+   "26.6.2"
+  ],
+  [
+   "Nghe An",
+   "(not set)",
+   "iPhone12,5",
+   "26.6.1"
+  ],
+  [
+   "Northern Mindanao",
+   "Iligan City",
+   "iPhone12,3",
+   "26.5.2"
+  ],
+  [
+   "Oregon",
+   "Prineville",
+   "iPhone99,10",
+   "27.1"
+  ],
+  [
+   "Tel Aviv District",
+   "Tel Aviv-Yafo",
+   "iPhone17,3",
+   "27.2.1"
+  ],
+  [
+   "Thies Region",
+   "Thies",
+   "iPhone11,8",
+   "18.7.11"
+  ],
+  [
+   "Vientiane Prefecture",
+   "Vientiane",
+   "iPhone9,4",
+   "15.8.8"
+  ],
+  [
+   "Wisconsin",
+   "De Pere",
+   "iPhone15,4",
+   "18.7.8"
+  ],
+  [
+   "Zamboanga Peninsula",
+   "Zamboanga City",
+   "iPhone12,3",
+   "26.5.2"
+  ]
+ ],
+ "ct": [
+  [
+   "(not set)",
+   "iPhone18,2",
+   "27.2.1"
+  ],
+  [
+   "Farmington",
+   "iPhone18,2",
+   "26.5.2"
+  ],
+  [
+   "Middletown",
+   "iPhone17,2",
+   "27.2.1"
+  ],
+  [
+   "Milford",
+   "iPhone18,2",
+   "27.2.1"
+  ],
+  [
+   "Montville",
+   "iPad15,7",
+   "26.6.1"
+  ],
+  [
+   "New Haven",
+   "arm64",
+   "27.0"
+  ],
+  [
+   "New Haven",
+   "arm64",
+   "27.1"
+  ],
+  [
+   "New Haven",
+   "arm64",
+   "27.2"
+  ],
+  [
+   "New Haven",
+   "iPad16,1",
+   "26.6.2"
+  ],
+  [
+   "New Haven",
+   "iPad16,1",
+   "27.2.1"
+  ],
+  [
+   "New Haven",
+   "iPad8,6",
+   "26.6"
+  ],
+  [
+   "New Haven",
+   "iPhone18,2",
+   "26.5.2"
+  ],
+  [
+   "New Haven",
+   "iPhone18,2",
+   "26.6.2"
+  ],
+  [
+   "New Haven",
+   "iPhone18,2",
+   "26.7.1"
+  ],
+  [
+   "New Haven",
+   "iPhone18,2",
+   "27.0.1"
+  ],
+  [
+   "New Haven",
+   "iPhone18,2",
+   "27.2"
+  ],
+  [
+   "New Haven",
+   "iPhone18,2",
+   "27.2.1"
+  ],
+  [
+   "Newtown",
+   "iPhone18,2",
+   "26.7.1"
+  ],
+  [
+   "Simsbury",
+   "iPad7,11",
+   "16.2"
+  ],
+  [
+   "Stafford",
+   "iPhone18,2",
+   "26.5.2"
+  ],
+  [
+   "Wallingford",
+   "iPhone18,2",
+   "26.5.2"
+  ],
+  [
+   "Waterford",
+   "iPhone14,7",
+   "26.6.2"
+  ],
+  [
+   "West Haven",
+   "iPhone18,2",
+   "27.2.1"
+  ],
+  [
+   "Windsor",
+   "iPad7,11",
+   "16.2"
+  ]
+ ]
+}

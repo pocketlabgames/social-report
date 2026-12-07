@@ -42,9 +42,7 @@ BASE = (1, 3, 11)   # reference line: new players who started on BASE..COMPARE-1
 EVENTS = ["level_end", "level_up", "ad_shown", "purchase_ok", "super_stir", "super_solve"]
 
 
-NO_CT = {"andGroup": {"expressions": [{"notExpression": {"filter": {"fieldName": "region", "stringFilter": {"value": "Connecticut"}}}}, {"notExpression": {"andGroup": {"expressions": [{"filter": {"fieldName": "region", "stringFilter": {"value": "California"}}}, {"filter": {"fieldName": "city", "inListFilter": {"values": ["Cupertino", "Santa Clara", "Sunnyvale", "San Jose", "Los Altos", "Saratoga", "Mountain View", "Palo Alto"]}}}]}}},   # Guy, Nov 30 2026 "include California but not test devices": only Apple HQ-area cities left out (Apple review devices: newest version on review day); rest of California counts again (was all of California since Nov 25)
-                                     
-                                      {"notExpression": {"filter": {"fieldName": "deviceModel", "stringFilter": {"matchType": "BEGINS_WITH", "value": "iPhone99,"}}}}]}}   # Guy, Nov 24 "remove test devices": Apple test devices (model not sold)   # Nov 30: iOS 27.1 filter removed (every 27.1 player is an iPhone99 test model or in Cupertino, both still left out; keeps queries at 9 dimensions)   # iOS 27.1: 0 App Store downloads ever (27.2 has 86), all US   # Guy, Nov 21: Connecticut = Guy's own test plays (11 of 12 "1.3.20 players"); left out of every game stat
+from .test_devices import NO_CT, fit as _td_fit, load as _td_load   # Guy, Dec 7 2026: test devices left out by device (was Apple HQ-area California cities)
 
 
 # Guy, Nov 27 2026 ("how come only 50% passed level one?" ... "fix the card. fix other areas of social report that have this bug too"):
@@ -62,7 +60,7 @@ l1of = lambda f: L1X if ("customUser:open_ab" in json.dumps(f) or "customUser:di
 def no_ct(body):
     """Same question without Connecticut players (Guy testing)."""
     f = body.get("dimensionFilter")
-    return {**body, "dimensionFilter": {"andGroup": {"expressions": [f, NO_CT]}} if f else NO_CT}
+    return _td_fit({**body, "dimensionFilter": {"andGroup": {"expressions": [f, NO_CT]}} if f else NO_CT})   # Dec 7: 9-field limit
 
 
 # Guy, Nov 24: refresh took almost 10 min (1,085 questions, one version group at a time). Now at most 8 at once over every group
@@ -214,6 +212,7 @@ def _back(s, days, flt, until=None):
 def _fun1(s, steps, start, end, fresh=False):
     """One funnel question: users through every step (each step = one event matching its filter, in order). Returns [users at step 1, step 2, ...].
     fresh=True asks GA4 again even if this run already has an answer (Dec 5: GA4 sometimes answers today's funnels from incomplete data)."""
+    steps = _td_fit({"funnel": 1, "steps": list(steps)})["steps"]   # Dec 7: GA4 field limit (10 in a funnel), same test devices left out
     body = {"dateRanges": [{"startDate": start, "endDate": end}], "funnel": {"steps": [{"name": f"s{i}", "filterExpression": _ff(x)} for i, x in enumerate(steps)]}}
     key = _hk("f", body)
     if key not in _BACK and key in _KEEP:
@@ -337,6 +336,7 @@ def fetch(keys_dir, today):
     if not creds.valid:
         creds.refresh(Request())
     s = AuthorizedSession(creds)
+    _td_load(s)   # Dec 7: day's test-device list into NO_CT
     rng = lambda days, end=0: {"startDate": max(today - dt.timedelta(days=days), START).isoformat(), "endDate": max(today - dt.timedelta(days=end), START).isoformat()}
     ev = lambda name: {"filter": {"fieldName": "eventName", "stringFilter": {"value": name}}}
     d14, d7, dall = rng(14), rng(6, 0), rng(9999)   # d7 = last 7 days incl. today (Guy, Nov 21: "All versions should include today too"); dall = everything since Nov 1

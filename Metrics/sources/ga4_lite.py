@@ -14,9 +14,7 @@ PROPERTY = "558070583"
 SCOPES = ["https://www.googleapis.com/auth/analytics.readonly"]
 
 
-NO_CT = {"andGroup": {"expressions": [{"notExpression": {"filter": {"fieldName": "region", "stringFilter": {"value": "Connecticut"}}}}, {"notExpression": {"andGroup": {"expressions": [{"filter": {"fieldName": "region", "stringFilter": {"value": "California"}}}, {"filter": {"fieldName": "city", "inListFilter": {"values": ["Cupertino", "Santa Clara", "Sunnyvale", "San Jose", "Los Altos", "Saratoga", "Mountain View", "Palo Alto"]}}}]}}},   # Guy, Nov 30 2026 "include California but not test devices": only Apple HQ-area cities left out (Apple review devices: newest version on review day); rest of California counts again (was all of California since Nov 25)
-                                     
-                                      {"notExpression": {"filter": {"fieldName": "deviceModel", "stringFilter": {"matchType": "BEGINS_WITH", "value": "iPhone99,"}}}}]}}   # Guy, Nov 24 "remove test devices": Apple test devices (model not sold)   # Nov 30: iOS 27.1 filter removed (every 27.1 player is an iPhone99 test model or in Cupertino, both still left out; keeps queries at 9 dimensions)   # iOS 27.1: 0 App Store downloads ever (27.2 has 86), all US   # Guy, Nov 21: his own test plays
+from .test_devices import NO_CT, load as _td_load   # Guy, Dec 7 2026: test devices left out by device
 
 
 def _cohorts(s, start, end, nth):
@@ -70,6 +68,7 @@ def fetch(keys_dir, today):
     if not creds.valid:
         creds.refresh(Request())
     s = AuthorizedSession(creds)
+    _td_load(s)   # Dec 7: day's test-device list into NO_CT
     span = lambda a, b: [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
     d1days = span(dt.date(2026, 11, 1), today - dt.timedelta(days=2))   # every complete start day since Nov 1 (chart) incl. the last 7 (badge)
     d7days = span(today - dt.timedelta(days=14), today - dt.timedelta(days=8))
