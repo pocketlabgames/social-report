@@ -130604,11 +130604,11 @@
     }
   },
   {
-    "checked_at": "2026-12-07 13:04",
+    "checked_at": "2026-12-07 13:14",
     "source": "social_report.py",
     "instagram": {
       "posts": 342,
-      "views": 181191,
+      "views": 181197,
       "top_views": 2210,
       "likes": 293,
       "comments": 0,
@@ -130620,14 +130620,14 @@
     },
     "facebook": {
       "posts": 345,
-      "views": 62661,
+      "views": 62668,
       "top_views": 670,
       "likes": 164,
       "comments": 0,
       "avg_watch_s": 2.8,
       "watch_pct": 25.4,
       "likes_per_k": 2.6,
-      "views_3s": 12101,
+      "views_3s": 12103,
       "followers": 12
     },
     "youtube": {
