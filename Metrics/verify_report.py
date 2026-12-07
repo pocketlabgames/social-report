@@ -282,7 +282,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     outcome = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "lv_left"))) if r[0][0] not in ("(not set)", "")}   # Dec 5: win rate per try (lv_left)
     kind = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:kind"], ["eventCount"], AND(wk, has("eventName", "ad_shown"))) if r[0][0] not in ("(not set)", "rewarded")}
     kind["rewarded"] = one(d7, metrics=("eventCount",), flt=AND(wk, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
-    parse = lambda blk: {html.unescape(l): (html.unescape(v), html.unescape(n)) for v, l, n in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>(?:<em class='gcmp[^']*'>.*?</em>)?</div>", blk)}
+    parse = lambda blk: {html.unescape(l): (html.unescape(v), html.unescape(n)) for v, l, n in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>(?:<em class='gcmp[^']*'>.*?</em>)?(?:<i class='gab'>.*?</i>)?</div>", blk)}   # Dec 7: 1.6.5+ cards carry a Classic/Tougher line
     def seg(i):   # one set of Game stats cards (view-period-players)
         x = page.find(f"id='{i}'"); y = page.find("<div class='gst'", x + 10); z = page.find("</div></div>", x)
         return "" if x < 0 else page[x:min(q for q in (y, z + 12) if q > x)]
