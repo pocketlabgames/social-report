@@ -3,6 +3,8 @@ Every GA4 question asks Google to return its quota with the answer (returnProper
 and keeps the latest "left this hour / left today" figures, then prints one line per step. Questions and answers are unchanged."""
 import threading
 
+from .test_devices import fit
+
 _LOCK = threading.Lock()
 USED = {"tokens": 0, "asked": 0, "hour_left": None, "day_left": None, "proj_hour_left": None, "day_start": None}
 
@@ -22,11 +24,11 @@ def _note(q):
 
 def post(s, url, json=None, **k):
     """Same as s.post(url, json=...) for a GA4 Data API call, plus the token count."""
-    if isinstance(json, dict):
+    if isinstance(json, dict):   # Dec 7: every question passes test_devices.fit (GA4 field limit: report 9, funnel 10)
         if "requests" in json:
-            json = {**json, "requests": [{**b, "returnPropertyQuota": True} for b in json["requests"]]}
+            json = {**json, "requests": [{**fit(b), "returnPropertyQuota": True} for b in json["requests"]]}
         else:
-            json = {**json, "returnPropertyQuota": True}
+            json = {**fit(json), "returnPropertyQuota": True}
     r = s.post(url, json=json, **k)
     try:
         if r.ok:

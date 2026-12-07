@@ -53,6 +53,23 @@ def _ct(s):
     return sorted(tuple(v["value"] for v in x.get("dimensionValues", [])) for x in r.json().get("rows", []))
 
 
+# ---- GA4 field limit (Guy, Dec 7 2026: "Please figure out the Google field limit. This issue comes up often and causes delays") ----
+# GA4 counts every distinct field a question names (its dimensions + every fieldName in its filters). Tested Dec 7: a report with 10 fields
+# fails ("Requests are limited to 9 dimensions"), a funnel with 10 works. So: report 9, funnel 10. Every question goes through fit() in
+# ga4quota.post. A question over the limit swaps in equal filters that use fewer fields, in this order, until it fits:
+#   1. NO_CT -> NO_CT_LITE (same devices left out, no "region" field)
+#   2. registered pairs, e.g. L1 -> L1X (the same level-1 players without customEvent:level; 148 = 148 checked Dec 5)
+#   3. NO_CT_LITE without the 1.5.8 rule (appVersion)
+# A question still over the limit is listed in OVER (printed as "GA4 FIELD LIMIT") and sent as is, so GA4's own error names it.
+CAP = {"report": 9, "funnel": 10}
+EQUIV = []   # (full filter, smaller equal filter); modules register theirs with equal()
+OVER = []
+
+
+def equal(full, small):
+    EQUIV.append((full, small))
+
+
 def _fields(x, out):
     if isinstance(x, dict):
         for k, v in x.items():
@@ -65,30 +82,41 @@ def _fields(x, out):
     return out
 
 
-def _swap(x, to):
-    if x is NO_CT:
-        return to
+def _fun_form(x):   # the same filter as a funnel filter ("filter" is "funnelFieldFilter" there)
     if isinstance(x, dict):
-        return {k: _swap(v, to) for k, v in x.items()}
-    if isinstance(x, list):
-        return [_swap(v, to) for v in x]
-    return x
+        return {("funnelFieldFilter" if k == "filter" else k): _fun_form(v) for k, v in x.items()}
+    return [_fun_form(v) for v in x] if isinstance(x, list) else x
 
 
 def _n(body):
-    return len(_fields({k: v for k, v in body.items() if k != "dimensions"}, set()) | {d.get("name") for d in body.get("dimensions", [])})
+    return len(_fields({k: v for k, v in body.items() if k not in ("dimensions", "metrics", "metricFilter")}, set()) | {d.get("name") for d in body.get("dimensions", [])})
+
+
+def _swap(x, pairs):
+    for a, b in pairs:
+        if x == a:
+            return b
+    if isinstance(x, dict):
+        return {k: _swap(v, pairs) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_swap(v, pairs) for v in x]
+    return x
 
 
 def fit(body):
-    """A question over GA4's field limit (9 in a report, 10 in a funnel) gets NO_CT_LITE in place of NO_CT (same devices, no "region");
-    if still over, also without the never-released 1.5.8 rule (appVersion). Every other question keeps the exact 4-field device filter."""
-    cap = 10 if "funnel" in body else 9
+    """The question with as few fields as it needs to stay under GA4's limit; unchanged if it already fits."""
+    cap = CAP["funnel" if "funnel" in body else "report"]
     if _n(body) <= cap:
         return body
-    b = _swap(body, NO_CT_LITE)
-    if _n(b) <= cap:
-        return b
-    return _swap(body, {"andGroup": {"expressions": [x for x in NO_CT_LITE["andGroup"]["expressions"] if "appVersion" not in json.dumps(x)]}})
+    lite_no15 = {"andGroup": {"expressions": [x for x in NO_CT_LITE["andGroup"]["expressions"] if "appVersion" not in json.dumps(x)]}}
+    tries = [[(NO_CT, NO_CT_LITE)], [(NO_CT, NO_CT_LITE)] + EQUIV, [(NO_CT, lite_no15)] + EQUIV]
+    for t in tries:
+        out = _swap(body, [p for a, b in t for p in ((a, b), (_fun_form(a), _fun_form(b)))])
+        if _n(out) <= cap:
+            return out
+    OVER.append(sorted(_fields({k: v for k, v in out.items() if k not in ("dimensions", "metrics", "metricFilter")}, set()) | {d.get("name") for d in out.get("dimensions", [])}))
+    print(f"GA4 FIELD LIMIT: still {_n(out)} fields after every swap (cap {cap}): {OVER[-1]}")
+    return out
 
 
 def load(s):
