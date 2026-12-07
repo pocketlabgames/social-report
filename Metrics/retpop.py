@@ -4,7 +4,7 @@
   Data: Metrics/terms-cache.json, written by ~/Developer/Beaker Lab/tools/terms-rank.py (3, 7 AM, 1, 7 PM ET).
 - ret_html(RET, GAME): retention pop-up opened by the D-1 badge ("charts for retention in a pop up when
   clicking D1 retention. We need a D7 and any other relevant charts").
-  Day-1 = RET d1days (same numbers as the D-1 badge); Day-7+ = game tiles all / last|all d7d; same method:
+  Day-1 = RET d1days (same numbers as the D-1 badge); Day-7 = game tiles all / last|all d7d; same method:
   new players who started level 1 on day one.
 """
 import datetime as dt, html, json, os
@@ -81,7 +81,7 @@ def ret_html(RET, GAME):
     if RET.get("d1") is None or len(d1) < 8:
         return ""
     S1, S7 = _series(d1), (_series(d7) if len(d7) >= 8 else None)
-    # weekly table: start week (Mon) -> new, Day-1 back, Day-7+ back (Day-7 only for start days already 7+ days old)
+    # weekly table: start week (Mon) -> new, Day-1 back, Day-7 back (Day-7 only for start days already 7+ days old)
     wk = {}
     m7 = {d: (n, b) for d, n, b in d7}
     for d, n, b in d1:
@@ -95,10 +95,10 @@ def ret_html(RET, GAME):
                     for w, v in sorted(wk.items(), reverse=True))
     d7v = f"{RET['d7']:.1f}%" if RET.get("d7") is not None else "—"
     head = (f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
-            f"<div><b>{d7v}</b><span>Day-7+ · {int(RET.get('d7_n') or 0):,} new players, last 7 start days old enough</span></div></div>")
-    c7 = ("<h3 class='sh3' style='margin-top:18px'>Day-7+ return by start day</h3>"
+            f"<div><b>{d7v}</b><span>Day-7 · {int(RET.get('d7_n') or 0):,} new players, last 7 start days old enough</span></div></div>")
+    c7 = ("<h3 class='sh3' style='margin-top:18px'>Day-7 return by start day</h3>"
           "<div class='chart' style='height:240px'><canvas id='rp7'></canvas></div>"
-          "<p class='sub' style='margin:4px 0 0'>Came back on day 7 or later. A start day shows once it is 7 days old.</p>") if S7 else "<p class='sub'>Day-7+ chart: not enough start days yet.</p>"
+          "<p class='sub' style='margin:4px 0 0'>Came back on day 7. A start day shows once it is 7 days old.</p>") if S7 else "<p class='sub'>Day-7 chart: not enough start days yet.</p>"
     data = json.dumps({"d1": S1, "d7": S7})
     return (
         "<style>.d1click{cursor:pointer} .d1click:hover{text-decoration:underline dotted;text-underline-offset:3px}"
@@ -112,7 +112,7 @@ def ret_html(RET, GAME):
         "<p class='sub' style='margin:4px 0 0'>Blue = last 7 start days (the D-1 badge) · grey dots = each start day · bars = new players (right) · dashed = average.</p>"
         f"{c7}"
         "<h3 class='sh3' style='margin-top:18px'>By start week</h3>"
-        f"<table class='cmnt rptab'><tr><th>Start week</th><th>New players</th><th>Day-1</th><th>Day-7+</th></tr>{wrows}</table>"
+        f"<table class='cmnt rptab'><tr><th>Start week</th><th>New players</th><th>Day-1</th><th>Day-7</th></tr>{wrows}</table>"
         "<p class='sub' style='margin:6px 0 0'>New players = started level 1 on their first day (same count as the D-1 badge and the Retention card).</p>"
         "</div></div>"
         "<script>(() => { const ov = document.getElementById('rpop'); if (!ov) return; const X = " + data + ";\n"
@@ -134,4 +134,4 @@ def ret_html(RET, GAME):
         " document.getElementById('rpx').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });\n"
         " addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });\n"
         " document.querySelectorAll('.d1click').forEach(el => el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ov.hidden = false; document.body.style.overflow = 'hidden';\n"
-        "  requestAnimationFrame(() => { mk('rp1', X.d1, 'Day-1'); mk('rp7', X.d7, 'Day-7+'); }); })); })();</script>")
+        "  requestAnimationFrame(() => { mk('rp1', X.d1, 'Day-1'); mk('rp7', X.d7, 'Day-7'); }); })); })();</script>")

@@ -2146,7 +2146,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         if ASCR.get("d1") is not None and ASC_D1_ON:   # Guy, Oct 27: hidden until Apple's Retention page shows data (opt-in sample too small); Firebase is the day-1 number for now
             tiles.append((f"{ASCR['d1']:.0f}%", "Day-1 return", f"of {ASCR.get('d1_n', 0):,} new devices opened it again the next day (estimate)"))
         if RET.get("d7") is not None:   # Guy, Oct 27: Day-7 return from Firebase (all players)
-            tiles.append((f"{RET['d7']:.1f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 or later (Firebase)"))
+            tiles.append((f"{RET['d7']:.1f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 (Firebase)"))
         if ASCR.get("spd") is not None:
             tiles.append((f"{ASCR['spd']:.1f}", "Sessions per device", f"app opens per active device per day (Apple, {wk})"))
         if ASCR.get("mins") is not None:
@@ -2273,7 +2273,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             un, ua = int(REVIEWS.get("us_n") or 0), REVIEWS.get("us_avg")   # Guy, Nov 26: "only display US ratings in the top card. Clicking it shows a list of ratings by country but only for countries with ratings"
             right += f"<div class='dayt rclick' title='{html.escape(tip)} Click for ratings by country.'>{un:,}{f' · {ua:.1f}★' if ua is not None and un else ''} {lab('US ratings', 'US Ratings')}</div>"
         if RET.get("d1") is not None:   # Guy, Oct 26: Firebase next-day return of new players (last 7 complete days)
-            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7+: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
+            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.3f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"

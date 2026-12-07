@@ -348,7 +348,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                     back += min(n0, next_day(day, vs))   # Guy, Nov 24: returners tied to their start version
             C.same(f"{name} Day-1: new players", n1(tl("Day-1 return")[1], r"of ([\d,]+) new"), base, 0)
             C.same(f"{name} Day-1: came back", n1(tl("Day-1 return")[1], r"^([\d,]+) of"), back, 0)
-        def d7_check(name, B, tl):   # Guy, Nov 21: Day-7 return tile (came back on day 7 or later), own pulls
+        def d7_check(name, B, tl):   # Guy, Nov 21: Day-7 return tile (Dec 7: came back on day 7 itself), own pulls
             d = B.get("d7")
             if not d:
                 C.true(f"{name} Day-7 tile says no data yet", "no player has reached day 7 yet" in tl("Day-7 return")[1], f"tile says {tl('Day-7 return')}")
@@ -361,7 +361,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                 n0 = one((day, day), flt=AND(released_only(day, day, vs), has("firstSessionDate", key), L1V))
                 base += n0
                 if n0:
-                    back += min(n0, next_day(day, vs, 7, (today - day).days))   # Guy, Nov 24: returners tied to their start version
+                    back += min(n0, next_day(day, vs, 7, 7))   # Guy, Nov 24: returners tied to their start version
             C.same(f"{name} Day-7: new players", n1(tl("Day-7 return")[1], r"of ([\d,]+) new"), base, 1)
             C.same(f"{name} Day-7: came back", n1(tl("Day-7 return")[1], r"^([\d,]+) of"), back, 1)
         # Guy, Nov 24: Quiet start card, own pulls per row (first-day wins, level 10, next day)
@@ -551,11 +551,11 @@ def _check_game(C, page, keys, today, G, on_sale):
             _x = (min(_rwi[0] * v_[2] / _sh, _ppa * v_[2]) if _ppa is not None else _rwi[0] * v_[2] / _sh) if _sh else 0
             C.same(f"Reward pop-up {_nm(t_)}: income (cents)", round(_cents(r_[2]) * 100) if r_ else 0, round(_x * 100), max(3, round(_x * 100 * 0.15)))
     C.same("Active players, last 7 days (1.3.1+, test days left out)", n1(tile("Active players")[0], r"([\d,]+)"), players, 2)
-    try:   # Guy, Nov 21: All versions Day-7 tile, own pull (first days 8-14 days ago, back on day 7 or later)
+    try:   # Guy, Nov 21: All versions Day-7 tile, own pull (first days 8-14 days ago, back on day 7 itself, Dec 7)
         _b7 = _k7 = 0
         for i in range(8, 15):
             _d = today - dt.timedelta(days=i); _key = _d.strftime("%Y%m%d")
-            _n, _k = funnel(_d, today, [AND(has("firstSessionDate", _key), has("date", _key), L1V), among("date", [(_d + dt.timedelta(days=j)).strftime("%Y%m%d") for j in range(7, (today - _d).days + 1)])])   # Nov 27: played level 1
+            _n, _k = funnel(_d, today, [AND(has("firstSessionDate", _key), has("date", _key), L1V), among("date", [(_d + dt.timedelta(days=j)).strftime("%Y%m%d") for j in (7,)])])   # Dec 7: on day 7 itself   # Nov 27: played level 1
             _b7 += _n; _k7 += _k
         _t7 = tile("Day-7 return")
         C.same("Day-7 return: new players (all versions)", n1(_t7[1], r"of ([\d,]+) new"), _b7, max(2, wobble(_b7)))

@@ -200,13 +200,13 @@ _KEEP_NEW = {}
 def _back(s, days, flt, until=None):
     """Guy, Nov 24: new players of each first day (YYYYMMDD) who played the next day, tied to the version they STARTED on (funnel: step 1 = first
     day on these versions, step 2 = next day). Before, anyone with that first day who came back on these or later versions was counted, so players
-    who started on 1.3.18/19 were added to "1.3.11 to 1.3.17" (29 shown, really 16). With until = day 7 OR LATER, up to that day (Day-7 tiles)."""
+    who started on 1.3.18/19 were added to "1.3.11 to 1.3.17" (29 shown, really 16). With until set: came back on day 7 itself (Day-7 tiles; Guy, Dec 7)."""
     from concurrent.futures import ThreadPoolExecutor
 
     # Nov 27: step 1 also needs a level-1 event that first day (L1), so reinstalls that got their progress back are not "new players"
     def nxt(d):
         d0 = dt.datetime.strptime(d, "%Y%m%d").date()
-        a, n = d0 + dt.timedelta(days=7 if until else 1), until or d0 + dt.timedelta(days=1)
+        a = d0 + dt.timedelta(days=7 if until else 1); n = a   # Guy, Dec 7: Day-7 = came back ON day 7 (was day 7 or later, which made recent start days look worse)
         return {"filter": {"fieldName": "date", "inListFilter": {"values": [(a + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((n - a).days + 1)]}}}, n
     return _fun(s, days, flt, nxt)
 
@@ -542,7 +542,7 @@ def fetch(keys_dir, today):
                 else: hi = m
             half[sr] = [v[lo], top, v[-1]]
             grp[sr] = [reach(x).get(sr, {}).get("n", 0) if x > v[0] else top for x in GB]   # Guy, Nov 28: players by furthest level, groups GB (count = reached this group or higher)
-        # first days: level 10 on day one, next day, day 7 or later
+        # first days: level 10 on day one, next day, day 7 (Dec 7: on day 7 itself)
         first = min(a for _, a, _ in PER); whole = {"startDate": first.isoformat(), "endDate": today.isoformat()}
         first14 = max(START, min(first, today - dt.timedelta(days=14))); fw = {"startDate": first14.isoformat(), "endDate": today.isoformat()}
         two = lambda *f: {(d, d2): int(n) for (d, d2), (n,) in _run(s, {"dateRanges": [fw], "dimensions": [{"name": "firstSessionDate"}, {"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, INN("firstSessionDate", [key(d) for d in span(first14, today)]), *f), "limit": 100000})}

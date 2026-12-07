@@ -77,7 +77,7 @@ def fetch(keys_dir, today):
         one = dict(zip(d1days, ex.map(lambda d: _fun(s, d, [d + dt.timedelta(days=1)]), d1days)))
         y = today - dt.timedelta(days=1)
         est = ex.submit(_fun, s, y, [today])   # Guy, Nov 30: yesterday's start day, back so far today (estimate until midnight)
-        seven = dict(zip(d7days, ex.map(lambda d: _fun(s, d, span(d + dt.timedelta(days=7), today)), d7days)))   # Guy, Nov 8: day 7 OR LATER
+        seven = dict(zip(d7days, ex.map(lambda d: _fun(s, d, [d + dt.timedelta(days=7)]), d7days)))   # Guy, Dec 7: on day 7 itself (Nov 8 to Dec 7: day 7 or later)
     last7 = [one[d] for d in d1days if d >= today - dt.timedelta(days=8)]
     n1, b1 = sum(x[0] for x in last7), sum(x[1] for x in last7)
     n7, b7 = sum(x[0] for x in seven.values()), sum(x[1] for x in seven.values())
