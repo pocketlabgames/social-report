@@ -67,7 +67,7 @@ def summary(money, installs, ret, game, labels, series, plat, today, est=None, m
     w = _wk(earn, today)
     if w:
         y = earn.get(w[2].isoformat())
-        T.append(("earn", f"${w[0]:,.3f}", f"Earned {rng(w[2])}", _chg(w[0], w[1]), so(f"${(mt if mt is not None else (earn.get(ts) or 0)):,.3f}")))
+        T.append(("earn", f"${w[0]:,.2f}", f"Earned {rng(w[2])}", _chg(w[0], w[1]), so(f"${(mt if mt is not None else (earn.get(ts) or 0)):,.3f}")))
     w = _wk({k: v for k, v in (installs or {}).items()}, today)
     if w:
         y = installs.get(w[2].isoformat())

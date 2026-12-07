@@ -2087,14 +2087,14 @@ EARN_JS = """
     btns.forEach(b => b.classList.toggle('on', b.dataset.by === by));
     const g = group(by), dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', ink = dark ? '#c3c2b7' : '#52514e';
     const ta = g.reduce((s, x) => s + x.a, 0), tp = g.reduce((s, x) => s + x.p, 0);
-    document.getElementById('etot').textContent = '$' + (ta + tp).toFixed(3) + ' earned since launch (ads $' + ta.toFixed(3) + ' + App Store $' + tp.toFixed(3) + ')';
+    document.getElementById('etot').textContent = '$' + (ta + tp).toFixed(2) + ' earned since launch (ads $' + ta.toFixed(2) + ' + App Store $' + tp.toFixed(2) + ')';
     if (ch) ch.destroy();
     ch = new Chart(document.getElementById('ecv'), {type: 'bar',
       data: {labels: g.map(x => x.lab), datasets: [
         {label: 'Ads', data: g.map(x => Math.round(x.a * 100) / 100), backgroundColor: '#1E9E55', borderColor: dark ? '#1a1a19' : '#fff', borderWidth: {top: 2}, borderSkipped: 'bottom', maxBarThickness: 60, stack: 'e'},
         {label: 'Purchases (App Store)', data: g.map(x => Math.round(x.p * 100) / 100), backgroundColor: '#2a78d6', borderRadius: 4, maxBarThickness: 60, stack: 'e'}]},
       options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-        plugins: {legend: {display: true, position: 'top', align: 'start', labels: {color: ink, boxWidth: 10, boxHeight: 10, generateLabels: c => c.data.datasets.map((d, i) => ({text: d.label + ' $' + (i ? tp : ta).toFixed(3), fillStyle: d.backgroundColor, strokeStyle: d.backgroundColor, fontColor: ink, datasetIndex: i}))}},
+        plugins: {legend: {display: true, position: 'top', align: 'start', labels: {color: ink, boxWidth: 10, boxHeight: 10, generateLabels: c => c.data.datasets.map((d, i) => ({text: d.label + ' $' + (i ? tp : ta).toFixed(2), fillStyle: d.backgroundColor, strokeStyle: d.backgroundColor, fontColor: ink, datasetIndex: i}))}},
         tooltip: {callbacks: {title: it => it.length && by === 'day' && window.DDD ? DDD((d => (d.getMonth() + 1) + '/' + d.getDate())(day(g[it[0].dataIndex].k))) : it.length ? it[0].label : '', label: c => c.dataset.label + ': $' + c.parsed.y.toFixed(3), footer: it => 'Total: $' + it.reduce((s, c) => s + c.parsed.y, 0).toFixed(3)}}},
         scales: {x: {stacked: true, grid: {display: false}, ticks: {color: ink, autoSkip: true, maxRotation: 0}},
                  y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: ink, callback: v => '$' + v}}}}});
@@ -2280,9 +2280,9 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
-            right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.3f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
-            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.3f}</b> yesterday · <b>${money['w']:,.3f}</b> last 7 days · <b>${money['m']:,.3f}</b> in {money['month']}"
-                     f" (ads ${money['mads']:,.3f} + App Store ${money['miap']:,.3f})</div>")
+            right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
+            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.3f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days · <b>${money['m']:,.2f}</b> in {money['month']}"   # Guy, Dec 7: 3 decimals only for today and yesterday
+                     f" (ads ${money['mads']:,.2f} + App Store ${money['miap']:,.2f})</div>")
         v3now = {p: (snap.get(p) or {}).get("views_3s") for p in PLAT}
         v3b = {p: (day_base.get(p) or {}).get("views_3s") for p in PLAT} if day_base else {}
         v3parts = " · ".join(f"<span style='color:{COLOR[p]}'>●</span> <span class='nf'>{NAME[p]}</span><span class='ns'>{SHORT[p]}</span> {v3now[p]:,}" + (f" <small>(+{v3now[p] - v3b[p]:,} 24 h)</small>" if v3b.get(p) is not None and v3now[p] - v3b[p] >= 0 else "") for p in sorted(PLAT, key=lambda q: -(v3now[q] or 0)) if v3now[p] is not None)   # most to least
