@@ -21,6 +21,10 @@ LAUNCH = pd.Timestamp("2026-09-26").date()
 CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "installs-cache.json")
 CCACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "countries-cache.json")
 COUNTRIES = {}   # {date: {country code: first downloads}}, filled by installs()
+# Guy, Dec 7: "if the game was installed in 113 countries the site should reflect that". Installs count iPhone + iPad only, but a country
+# counts as reached when it has a first download on ANY device (Apple Watch, Mac too): {date: [country codes]}.
+RCACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reach-cache.json")
+REACH = {}
 
 
 def _token(c, key):
@@ -35,13 +39,15 @@ def installs(keys_dir, today):
     key = open(os.path.join(keys_dir, c["key_file"])).read()
     cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
     ccache = json.load(open(CCACHE)) if os.path.exists(CCACHE) else {}
+    rcache = json.load(open(RCACHE)) if os.path.exists(RCACHE) else {}
     out, day = {}, LAUNCH
     while day < today:
         d = day.isoformat()
         age = (today - day).days
-        if d in cache and cache[d] is not None and age > 3 and (d in ccache or cache[d] == 0):
+        if d in cache and cache[d] is not None and age > 3 and (d in ccache or cache[d] == 0) and d in rcache:
             out[d] = cache[d]
             COUNTRIES[d] = ccache.get(d, {})
+            REACH[d] = rcache[d]
         else:
             r = requests.get(API + "/v1/salesReports", headers={"Authorization": "Bearer " + _token(c, key)}, timeout=60,
                              params={"filter[frequency]": "DAILY", "filter[reportType]": "SALES", "filter[reportSubType]": "SUMMARY",
@@ -50,6 +56,7 @@ def installs(keys_dir, today):
                 out[d] = None if age == 1 else 0
                 if out[d] == 0:
                     COUNTRIES[d] = {}
+                    REACH[d] = []
             elif not r.ok:
                 raise RuntimeError(f"salesReports {d} {r.status_code}: {r.text[:200]}")
             else:
@@ -59,12 +66,26 @@ def installs(keys_dir, today):
                 out[d] = int(units[first].sum())
                 by = units[first].groupby(df.loc[first, "Country Code"]).sum()
                 COUNTRIES[d] = {k: int(v) for k, v in by.items() if v > 0}
+                anyf = df["Product Type Identifier"].isin(FIRST) & (units > 0)   # every device: the country is reached
+                REACH[d] = sorted(set(df.loc[anyf, "Country Code"]))
         day += pd.Timedelta(days=1)
     cache.update({k: v for k, v in out.items() if v is not None})
     json.dump(cache, open(CACHE, "w"), indent=0, sort_keys=True)
     ccache.update({k: v for k, v in COUNTRIES.items() if out.get(k) is not None})
     json.dump(ccache, open(CCACHE, "w"), indent=0, sort_keys=True)
+    rcache.update({k: v for k, v in REACH.items() if out.get(k) is not None})
+    json.dump(rcache, open(RCACHE, "w"), indent=0, sort_keys=True)
     return out
+
+
+def reached():
+    """{country code: day of its first download on any device} (Guy, Dec 7: the country count = every country the game was installed in)."""
+    r = {}
+    if os.path.exists(RCACHE):
+        for d, cs in sorted(json.load(open(RCACHE)).items()):
+            for c in cs:
+                r.setdefault(c, d)
+    return r
 
 
 def fetch(keys_dir, today):

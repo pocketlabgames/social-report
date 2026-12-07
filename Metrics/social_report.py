@@ -2048,10 +2048,14 @@ def cmap_html():
     tot = sum(COUNTRIES.values())
     lo = "rgb(41, 96, 214)"; hi = "rgb(231, 117, 35)"
     since = (dt.date.today() - dt.timedelta(days=6)).isoformat()   # Guy, Nov 16: countries whose first download came in the last 7 days, newest first
-    new = [[c, COUNTRIES.get(c, 0), d] for c, d in sorted(CFIRST.items(), key=lambda x: (x[1], COUNTRIES.get(x[0], 0)), reverse=True) if d >= since]
+    R = asc_lite.reached() if asc_lite else {}   # Guy, Dec 7: countries = first download on any device (Watch, Mac too)
+    RF = R or CFIRST
+    new = [[c, COUNTRIES.get(c, 0), d] for c, d in sorted(RF.items(), key=lambda x: (x[1], COUNTRIES.get(x[0], 0)), reverse=True) if d >= since]
+    nc = len(set(R) | set(COUNTRIES)); only = nc - len(COUNTRIES)
+    xtra = f" · {only} {'country' if only == 1 else 'countries'} with Apple Watch or Mac downloads only" if only > 0 else ""
     return (f"<style>{CMAP_CSS}</style>"
             f"<div class='cmo' id='cmap' hidden><div class='cmc'><button class='cmx' id='cmx' aria-label='Close'>×</button>"
-            f"<div class='cmh'><h2>{len(COUNTRIES):,} countries</h2><small>{tot:,} App Store first downloads since launch</small></div>"
+            f"<div class='cmh'><h2>{nc:,} countries</h2><small>{tot:,} iPhone + iPad first downloads since launch{xtra}</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
             f"<div id='cmnew'></div><div class='cmreg' id='cmct'><span class='cmrh'>Downloads by country <small id='cmcts'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px'><select id='cmctp' class='psel' style='margin-left:0' aria-label='Dates'><option value='t'>Today</option><option value='y'>Yesterday</option><option value='3'>Last 3 days</option><option value='7'>Last 7 days</option><option value='lm'>Last month</option><option value='tm'>This month</option></select><button id='cmctd' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div id='cmctb'></div></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
@@ -2269,7 +2273,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         lab = lambda full, short: f"<small><span class='nf'>{full}</span><span class='ns'>{short}</span></small>"   # Guy, Oct 30: short labels on phones
         top = ", ".join(f"{c} {n:,}" for c, n in sorted(COUNTRIES.items(), key=lambda x: -x[1])[:10])
         ctip = f" title='{html.escape(top)} (App Store first downloads since launch)'" if COUNTRIES else ""
-        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(COUNTRIES):,}</span>)</span>" if COUNTRIES else ""   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
+        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(asc_lite.reached() if asc_lite else {}) | set(COUNTRIES)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
         right = f"<div class='dayt'>{allv:,} {lab('total views', 'Views')}</div>" + (f"<div class='dayt'{ctip}>{tot_dl:,}{cn} {lab('total downloads', 'Downloads')}</div>" if tot_dl is not None else "")
         if REVIEWS.get("app_id"):   # Guy, Oct 30: App Store star ratings (every country with a download) + written reviews; no link
             avg = f" · {REVIEWS['avg']:.1f}★" if REVIEWS.get("avg") is not None else ""

@@ -122,7 +122,8 @@ def _check_store(C, page, keys, today):
         C.true("Map pop-up: downloads by country add up to each day's downloads", not _bad and bool(_DC), f"{_bad[:5]}")
     sales, on_sale = _sales(keys); C.on_sale = on_sale   # Dec 2: the game check still runs if a later store step fails (AdMob 500)
     first = {"1", "1F", "1T"}
-    per = {d: int(sum(float(x["Units"] or 0) for x in rows if x["Product Type Identifier"] in first)) for d, rows in sales.items()}
+    dev = {"iPhone", "iPad"}   # Guy, Dec 7: installs = iPhone + iPad first downloads; countries = any device
+    per = {d: int(sum(float(x["Units"] or 0) for x in rows if x["Product Type Identifier"] in first and x.get("Device") in dev)) for d, rows in sales.items()}
     ds = sorted(per)
     y = (today - dt.timedelta(days=1)).isoformat()
     _dc = re.search(r"const CM_DC = (\{.*?\});", page)
@@ -130,7 +131,7 @@ def _check_store(C, page, keys, today):
         _DC = json.loads(_dc.group(1)); _own = {}
         for d in ds[-7:]:
             for x in sales[d]:
-                if x["Product Type Identifier"] in first and float(x["Units"] or 0):
+                if x["Product Type Identifier"] in first and x.get("Device") in dev and float(x["Units"] or 0):
                     _own[x["Country Code"]] = _own.get(x["Country Code"], 0) + int(float(x["Units"]))
         _pg = {}
         for d in ds[-7:]:
