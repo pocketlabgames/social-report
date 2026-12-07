@@ -1,4 +1,4 @@
-"""App Store Connect installs for the social report: daily SALES/SUMMARY reports (first downloads = installs)
+"""App Store Connect installs for the social report: daily SALES/SUMMARY reports (first downloads on iPhone + iPad = installs)
 from launch (Sep 26, 2026) to yesterday. Same key as sources/appstore.py (Private Keys/asc-metrics.json + .p8).
 Days are cached in Metrics/installs-cache.json; only missing days and the last 3 (Apple restates them) are fetched.
 First downloads by country (the report's Country Code column) are cached per day in Metrics/countries-cache.json (Guy, Oct 29)."""
@@ -14,6 +14,9 @@ import requests
 
 API = "https://api.appstoreconnect.apple.com"
 FIRST = {"1", "1F", "1T"}   # Apple product type codes for a first download
+# Guy, Dec 7: count iPhone + iPad only. Apple Watch (98) and Mac (14) downloads Nov 29-Dec 6 never open the phone game, so
+# Apple's total ran 37% above GA4 players. The sales report's "Device" column says where the download was made.
+DEVICES = {"iPhone", "iPad"}
 LAUNCH = pd.Timestamp("2026-09-26").date()
 CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "installs-cache.json")
 CCACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "countries-cache.json")
@@ -52,7 +55,7 @@ def installs(keys_dir, today):
             else:
                 df = pd.read_csv(io.StringIO(gzip.decompress(r.content).decode("utf-8")), sep="\t", dtype=str)
                 units = pd.to_numeric(df["Units"], errors="coerce").fillna(0)
-                first = df["Product Type Identifier"].isin(FIRST)
+                first = df["Product Type Identifier"].isin(FIRST) & df["Device"].isin(DEVICES)
                 out[d] = int(units[first].sum())
                 by = units[first].groupby(df.loc[first, "Country Code"]).sum()
                 COUNTRIES[d] = {k: int(v) for k, v in by.items() if v > 0}
