@@ -1541,7 +1541,57 @@ def game_section():
             out.append((x[0], x[1], x[2], line) + ((tab + x[3],) + tuple(x[4:]) if len(x) > 3 else (tab,)))
         return out
 
-    tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (grid(ab_tiles(v, t, w)) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
+    AU = _usage()
+    _vt = lambda x: tuple(int(p) if p.isdigit() else 0 for p in str(x).split("."))
+    _vf_lo = min((_vt(x) for x in ((G.get("vf") or {}).get("vers") or [])), default=None)
+    def _inview(view, ver):   # the same version groups as the drop-down
+        if view == "all":
+            return True
+        if not ver:
+            return False
+        v = _vt(ver)
+        if view == "pre":
+            return _vf_lo is not None and v < _vf_lo
+        if view == "vf":
+            vs = [_vt(x) for x in ((G.get("vf") or {}).get("vers") or [])]
+            return bool(vs) and min(vs) <= v <= max(vs)
+        rg = (XB.get(view) or {}).get("range") or [None, None]
+        return bool(rg[0]) and _vt(rg[0]) <= v <= (_vt(rg[1]) if rg[1] else (999,))
+    def apple_tiles(view, per, who):   # Guy, Dec 8: "add these cards to the game stats section ... so I can use the filters to determine trends"
+        r = RGS.get(per)
+        if not r:
+            return []
+        days = sorted(d for d in AU if r[0] <= d <= r[1] and (AU[d].get("s") or AU[d].get("d")))
+        rows, S, T, U, D, got = [], 0, 0, 0, 0, []
+        for d in days:
+            s_ = t_ = u_ = d_ = 0
+            for k, (a, b, c) in (AU[d].get("s") or {}).items():
+                v, dl = k.split("|", 1)
+                if _inview(view, v) and (who != "new" or (dl and r[0] <= dl <= r[1])):
+                    s_ += a; t_ += b; u_ += c
+            for k, n in (AU[d].get("d") or {}).items():
+                v, dl = k.split("|", 1)
+                if _inview(view, v) and (who != "new" or (dl and r[0] <= dl <= r[1])):
+                    d_ += n
+            if not (s_ or d_):   # this group had nothing on Apple that day
+                continue
+            S += s_; T += t_; U += u_; D += d_; got.append(d)
+            rows.append([DAY_(d), f"{s_ / u_:.1f}" if u_ else "—", f"{t_ / s_ / 60:.1f}" if s_ else "—", f"{d_:,}"])
+        late = "Apple posts 2–3 days late; none of these days yet" if not days else "no Apple data for these players in these days"
+        days = got
+        md = lambda d: dt.date.fromisoformat(d).strftime("%b %-d")
+        span = (md(days[0]) + ("" if days[0] == days[-1] else "–" + dt.date.fromisoformat(days[-1]).strftime("%-d" if days[0][:7] == days[-1][:7] else "%b %-d"))) if days else ""
+        nw = " · downloaded in these days" if who == "new" else ""
+        pop = tbl(["Day", "Sessions per device", "Avg session (min)", "Deletions"], rows,
+                  ["Total", f"{S / U:.1f}" if U else "—", f"{T / S / 60:.1f}" if S else "—", f"{D:,}"] if rows else None,
+                  "From Apple's App Analytics (only devices that share analytics with developers), 2–3 days late, so the newest days are missing. Version = the version that was open or deleted."
+                  + (" New = devices that downloaded the game in these days." if who == "new" else ""))
+        if not days:
+            return [("—", "Sessions per device", late, pop, "Apple app use by day"), ("—", "Avg session", late, pop, "Apple app use by day"), ("—", "Deletions", late, pop, "Apple app use by day")]
+        return [(f"{S / U:.1f}" if U else "—", "Sessions per device", f"app opens per active device per day · Apple, {span}{nw}", pop, "Apple app use by day"),
+                (f"{T / S / 60:.1f} min" if S else "—", "Avg session", f"time per app open · Apple, {span}{nw}", pop, "Apple app use by day"),
+                (f"{D:,}", "Deletions", f"Apple's count, {span}; misses many devices{nw}", pop, "Apple app use by day")]
+    tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (grid(ab_tiles(v, t, w) + apple_tiles(v, t, w)) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
     tiles_html += (f"<style>{CMAP_CSS} .gt.rwc{{cursor:pointer}} .gt .gab{{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}} .abtab{{margin-bottom:6px}} .gt.rwc span{{text-decoration:underline dotted;text-underline-offset:3px}} .rwtab td{{white-space:nowrap}} .rwtab tr.rwh td{{color:var(--muted);font-size:13px}} .rwtot td{{font-weight:600}} #rwbody{{overflow-x:auto}} .rwtab td.cmnm{{white-space:normal}} @media (max-width:500px){{.rwtab td{{padding-left:5px;padding-right:5px;font-size:13px}} .lvb{{width:60px!important}}}} .lvb{{width:90px}} .lvb i{{display:block;height:10px;border-radius:3px;background:#12A4A4;min-width:2px}}</style>"
                    "<div class='cmo' id='rwpop' hidden><div class='cmc' style='max-width:560px'><button class='cmx' id='rwx' aria-label='Close'>×</button><div class='cmh'><h2 id='rwh2'>Reward videos by type</h2><small id='rwsub'></small></div><div id='rwbody'></div></div></div>"
                    """<script>(() => { const ov = document.getElementById('rwpop'); if (!ov) return;
@@ -2039,6 +2089,13 @@ def rmap_html():
   document.getElementById('rmx').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
   document.querySelectorAll('.rclick').forEach(el => el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ov.hidden = false; document.body.style.overflow = 'hidden'; })); })();</script>""")
+
+
+def _usage():   # Guy, Dec 8: Apple app use per day (sources/asc_ret_lite.usage) for the Game stats Apple cards
+    try:
+        return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "app-usage-cache.json")))
+    except Exception:
+        return {}
 
 
 def _reached():

@@ -48,6 +48,7 @@ class _Client:
 def _frames(cl, today):
     since = (today - dt.timedelta(days=21)).isoformat()
     got = {v: [] for v in WANT.values()}
+    allf = {v: [] for v in WANT.values()}   # Guy, Dec 8: (processing date, file) per report, for the Game stats Apple cards (each day from its newest file)
     files = []   # Guy, Nov 16: (processing date, Discovery file); overlapping files repeat a day with slightly revised counts, so impressions take each day from its newest file
     for rq in cl.all(f"/v1/apps/{cl.c['app_id']}/analyticsReportRequests"):
         if rq["attributes"]["accessType"] != "ONGOING":
@@ -72,13 +73,53 @@ def _frames(cl, today):
                         f.write("\n".join(lines) + ("\n" if lines else ""))
                 if os.path.getsize(path):
                     got[folder].append(pd.read_csv(path, sep="\t", dtype=str))
+                    allf[folder].append((inst["attributes"].get("processingDate") or "", got[folder][-1]))
                     if folder == "ASC_Discovery":
                         files.append((inst["attributes"].get("processingDate") or "", got[folder][-1]))
     # Guy, Nov 24: Apple's files repeat days; after the 1.3.22 rename the same rows came back under a new App Name, so they no longer
     # looked identical and Nov 22 counted twice (244 downloads by source, really 122). The name is dropped before removing repeats.
     out = {k: (pd.concat(v, ignore_index=True).drop(columns="App Name", errors="ignore").drop_duplicates() if v else pd.DataFrame()) for k, v in got.items()}
     out["ASC_Discovery_files"] = files
+    out["_files"] = allf
     return out
+
+
+UCACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app-usage-cache.json")
+
+
+def usage(ses_files, ins_files):
+    """Guy, Dec 8: "add these cards to the game stats section ... so I can use the filters to determine trends".
+    Per Apple day, from that day's NEWEST file (Apple's daily files repeat the last few days with revised counts):
+    s = {"version|download date": [sessions, total seconds, devices]}, d = {"version|download date": deletions}.
+    Kept in app-usage-cache.json (committed) because the API only gives the last few weeks."""
+    num = lambda x: pd.to_numeric(x, errors="coerce").fillna(0)
+    try:
+        cache = json.load(open(UCACHE))
+    except Exception:
+        cache = {}
+    for kind, files in (("s", ses_files), ("d", ins_files)):
+        newest = {}
+        for _, f in sorted(files, key=lambda x: x[0]):
+            if f.empty or "Date" not in f:
+                continue
+            for d, g in f.groupby("Date"):
+                newest[d] = g
+        for d, g in newest.items():
+            out = {}
+            if kind == "s":
+                g = g.assign(S=num(g["Sessions"]), T=num(g["Total Session Duration"]), U=num(g["Unique Devices"]))
+                for (v, dl), r in g.fillna({"App Download Date": ""}).groupby(["App Version", "App Download Date"])[["S", "T", "U"]].sum().iterrows():
+                    out[f"{v}|{dl}"] = [int(r["S"]), int(r["T"]), int(r["U"])]
+            else:
+                g = g[g["Event"] == "Delete"]
+                g = g.assign(n=num(g["Counts"])).fillna({"App Download Date": "", "App Version": ""})
+                for (v, dl), n in g.groupby(["App Version", "App Download Date"])["n"].sum().items():
+                    if n:
+                        out[f"{v}|{dl}"] = int(n)
+            cache.setdefault(d, {})[kind] = out
+    with open(UCACHE, "w") as fh:
+        json.dump({d: cache[d] for d in sorted(cache)}, fh, separators=(",", ":"))
+    return cache
 
 
 def summary(ses, ins):
@@ -138,5 +179,9 @@ def sources(disc, dls, disc_files=()):
 
 def fetch(keys_dir, today):
     f = _frames(_Client(keys_dir), today)
+    try:
+        usage(f["_files"].get("ASC_Sessions", []), f["_files"].get("ASC_Installs", []))
+    except Exception as ex:   # the Game stats Apple cards keep the last cache
+        print("app usage cache:", ex)
     return {"ASC Retention Lite": (pd.DataFrame([summary(f["ASC_Sessions"], f["ASC_Installs"])]), None),
             "ASC Sources Lite": (sources(f["ASC_Discovery"], f["ASC_Downloads"], f.get("ASC_Discovery_files", ())), None)}

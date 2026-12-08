@@ -697,7 +697,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _ids = re.findall(r"id='(gst-[\w-]+)'", page)
         C.true("Time drop-down: Today, Yesterday, Last 7 days, This month, Last month", re.findall(r"<option value='(\w+)'(?: selected)?>([^<]+)</option>", (re.findall(r"<select id='tsel'.*?</select>", page) or [""])[0]) == [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")] and "bl_tsel_default" in page, "wrong or missing")
         C.true("Players filter on the page", "id='psel'" in page and "bl_psel_default" in page, "missing")
-        _NM = ["Active players", "Day-1 return", "Day-7 return", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Reminders on"]
+        _NM = ["Active players", "Day-1 return", "Day-7 return", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Reminders on", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
         _VW = {"all": want, **({"pre": [v for v in want if _ver(v) < (1, 3, 11)]} if G.get("pre") else {}), **({"vf": [v for v in want if (1, 3, 11) <= _ver(v) <= (1, 3, 17)]} if G.get("vf") else {}), **{k: B["vers"] for k, B in (G.get("vx") or {}).items()}}
         C.true("A card set for every version, time and player choice", sorted(_ids) == sorted(f"gst-{v}-{t}-{w}" for v in _VW for t in ("today", "yest", "d7", "month", "last") for w in ("all", "new")), f"{len(_ids)} sets")
 
@@ -718,6 +718,36 @@ def _check_game(C, page, keys, today, G, on_sale):
             return a, (one((r0, r1), flt=fl), sum(int(r[1][0]) for r in run((r0, r1), ["firstSessionDate", "date"], flt=AND(fl, L1V)) if r[0][0] == r[0][1]), o, kd)   # Nov 27: new = played level 1
         with ThreadPoolExecutor(5) as _ex:
             _res = dict(_ex.map(_own, [(v, t) for v in _VW for t in (G.get("periods") or {})]))
+        # Guy, Dec 8: the 3 Apple cards (Sessions per device, Avg session, Deletions) = Apple's per-day app use for this version group, period and players
+        try:
+            _AU = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "app-usage-cache.json")))
+        except Exception:
+            _AU = {}
+        _vt = lambda x: tuple(int(q) if q.isdigit() else 0 for q in str(x).split("."))
+        def _ain(v, ver):
+            if v == "all": return True
+            if not ver: return False
+            if v == "pre": return _vt(ver) < (1, 3, 11)
+            if v == "vf": return (1, 3, 11) <= _vt(ver) <= (1, 3, 17)
+            lo, hi = (G.get("vx") or {}).get(v, {}).get("range") or [None, None]
+            return bool(lo) and _vt(lo) <= _vt(ver) <= (_vt(hi) if hi else (999,))
+        for v in _VW:
+            for t, (r0, r1) in (G.get("periods") or {}).items():
+                for w in ("all", "new"):
+                    S = T = U = D = 0
+                    for d, x in _AU.items():
+                        if not (r0 <= d <= r1): continue
+                        for k, (a, b, c) in (x.get("s") or {}).items():
+                            ver, dl = k.split("|", 1)
+                            if _ain(v, ver) and (w == "all" or r0 <= dl <= r1): S += a; T += b; U += c
+                        for k, n in (x.get("d") or {}).items():
+                            ver, dl = k.split("|", 1)
+                            if _ain(v, ver) and (w == "all" or r0 <= dl <= r1): D += n
+                    P = parse(seg(f"gst-{v}-{t}-{w}")); nm = f"{v}/{t}/{w}"
+                    sp, av, de = P.get("Sessions per device", ("", ""))[0], P.get("Avg session", ("", ""))[0], P.get("Deletions", ("", ""))[0]
+                    C.true(f"{nm}: Apple sessions per device", sp == (f"{S / U:.1f}" if U else "—"), f"card {sp}, Apple {S}/{U}")
+                    C.true(f"{nm}: Apple avg session", av == (f"{T / S / 60:.1f} min" if S else "—"), f"card {av}, Apple {T}s/{S}")
+                    C.true(f"{nm}: Apple deletions", de == (f"{D:,}" if (S or D) else "—"), f"card {de}, Apple {D}")
         for (v, t), (na, nn, o, kd) in _res.items():
             A, N = parse(seg(f"gst-{v}-{t}-all")), parse(seg(f"gst-{v}-{t}-new")); nm = f"{v}/{t}"
             C.true(f"{nm}: the same 12 cards in the same order", list(A) == _NM and list(N) == ["New players"] + _NM[1:], f"{list(A)} / {list(N)}")
