@@ -1524,7 +1524,7 @@ def game_section():
     def ab_tiles(v, t, w):   # Guy, Dec 5: "show the a/b group split on anything 1.6.x": every 1.6.0+ card and pop-up gets Group A / Group B
         T = mk_tiles(v, t, w)
         TG = (G.get("tiles") or {})
-        if v != "v1_6_5" or not (TG.get(v + "A") or TG.get(v + "B")):
+        if v not in ("v1_6_5", "v1_6_8") or not (TG.get(v + "A") or TG.get(v + "B")):   # Guy, Dec 8: 1.6.5 to 1.6.7 and 1.6.8+
             return T
         k = t + "|" + w
         if not any(((TG.get(v + g) or {}).get(k) or {}).get("players") for g in "AB"):   # no player in either difficulty group yet (1.6.5 not out): plain cards
@@ -1618,8 +1618,9 @@ def game_section():
             GR.append(_xb)
             if _xk == "v1_6_0":   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"
                 GR += [{**((G.get("d1ab") or {}).get(g) or {}), "label": f"Group {g}", "sub": 1} for g in "AB"]
-            if _xk == "v1_6_5" and G.get("d1dab"):   # Guy, Dec 7: 1.6.5+ (incl. 1.6.6) by difficulty group, folded like 1.6.0's
-                GR += [{**((G.get("d1dab") or {}).get(g) or {}), "label": f"Group {g} · {n}", "sub": 1} for g, n in (("A", "Classic"), ("B", "Tougher"))]
+            _dk = {"v1_6_5": "d1dab", "v1_6_8": "d1dab168"}.get(_xk)   # Guy, Dec 7: 1.6.5+ by difficulty group, folded like 1.6.0's; Dec 8: 1.6.5 to 1.6.7 and 1.6.8+ each
+            if _dk and G.get(_dk):
+                GR += [{**((G.get(_dk) or {}).get(g) or {}), "label": f"Group {g} · {n}", "sub": 1} for g, n in (("A", "Classic"), ("B", "Tougher"))]
             # Guy, Dec 3: "remove the sub-items that break out 1.5.3": 1.5.3+ total only, no per-version rows
         if not GR:
             return ""
@@ -1648,12 +1649,13 @@ def game_section():
                         f"<div class='dvc{' open' if hi > MX else ''}' style='left:{min(lo, MX) / MX * 100:.1f}%;width:{(min(hi, MX) - min(lo, MX)) / MX * 100:.1f}%'></div>{cut}</div>"
                         f"<span class='dvv'>{p:.0f}%<small>{kn[0]:,} of {kn[1]:,}</small></span></div>")   # Guy, Dec 1: "this still looks wrong" (· too early wrapped rows to 2 lines; faded = too early, see the note)
             out += "</div>"
+        PH_AB = lambda lab: [("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0 to 1.6.4" else ([("dvg dvs", "Group A · Classic"), ("dvg dvs", "Group B · Tougher")] if lab.startswith("1.6.") else [])
         for lab in G.get("vxwait") or []:   # Guy, Nov 28: on the App Store, no new players in Google Analytics yet
-            for cls, hd in [("dvg", lab)] + ([("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0 to 1.6.4" else []):   # Guy, Dec 3: 1.6.0+ A/B groups
-                out += f"<div class='{cls}{" dva" if cls == "dvg" and lab == "1.6.0 to 1.6.4" else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+            for cls, hd in [("dvg", lab)] + PH_AB(lab):   # Guy, Dec 3: 1.6.0+ A/B groups; Dec 8: every 1.6.x group
+                out += f"<div class='{cls}{" dva" if cls == "dvg" and PH_AB(lab) else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         for lab in G.get("vxnext") or []:   # Guy, Nov 24: "make a new section for 1.4.0"; empty rows until it is on the App Store
-            for cls, hd in [("dvg", lab)] + ([("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0 to 1.6.4" else []):   # Guy, Dec 3: 1.6.0+ A/B groups
-                out += f"<div class='{cls}{" dva" if cls == "dvg" and lab == "1.6.0 to 1.6.4" else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+            for cls, hd in [("dvg", lab)] + PH_AB(lab):   # Guy, Dec 3: 1.6.0+ A/B groups; Dec 8: every 1.6.x group
+                out += f"<div class='{cls}{" dva" if cls == "dvg" and PH_AB(lab) else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         ax = "".join(f"<span class='{'dvo' if MX > 50 and t % 20 else ''}' style='left:{t / MX * 100:.0f}%'>{t}%</span>" for t in range(0, MX + 1, 10))   # phone: every 20% when the axis is long
         return (f"<h3 class='sh3'>Day-1 return by version</h3><div class='dv'>{out}<div class='dvx'>{ax}</div>"
                 "<p class='dvk'>Black line = likely range; overlapping ranges = no real difference yet. Faded = under 100 players (too early). Same new players and days as each version's Day-1 tile.</p></div>")
@@ -1664,7 +1666,7 @@ def game_section():
         B0 = Q.get("before") or {}
         if not B0.get("n"):
             return ""
-        GOAL, done = 200, sum((Q.get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160", "after165"))
+        GOAL, done = 200, sum((Q.get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160", "after165", "after168"))
         def parts(q):   # the 6 share columns as (count, out of)
             n, w = q.get("n", 0), q.get("w") or {}
             return [(w.get("1", 0), n), (w.get("2", 0), n), (w.get("3", 0), n), (w.get("7", 0), n), (q.get("l10", 0), n), tuple(q.get("back") or (0, 0))]
@@ -1678,11 +1680,11 @@ def game_section():
                 c = f" class='{cl}'" if cl else ""
                 return f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
             return f"<td>{n:,}</td>" + "".join(pc(i, k, m) for i, (k, m) in enumerate(parts(q)))
-        rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0 to 1.6.4", "from 1.6.0's App Store day", Q.get("after160") or {}), ("1.6.5+", "from its App Store day", Q.get("after165") or {})]   # Guy, Dec 5: "Close out the 1.6.0 group with up to 1.6.4. Add a 1.6.5+ line below it"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
+        rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0 to 1.6.4", "from 1.6.0's App Store day", Q.get("after160") or {}), ("1.6.5 to 1.6.7", "from 1.6.5's App Store day", Q.get("after165") or {}), ("1.6.8+", "from its App Store day", Q.get("after168") or {})]   # Guy, Dec 8: "close out 1.6.5 a 1.6.7 and add a 1.6.8+ section"   # Guy, Dec 5: "Close out the 1.6.0 group with up to 1.6.4. Add a 1.6.5+ line below it"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
         for i in range(6):
             _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m]   # Guy, Dec 5: "Never asked for the limit of 20 players": the true highest, any group size
             BEST[i] = max(_v) if _v else None
-        ABQ = {"1.6.0 to 1.6.4": ("after160", {"A": "Group A", "B": "Group B"}), "1.6.5+": ("after165", {"A": "Group A · Classic", "B": "Group B · Tougher"})}   # Guy, Dec 7: 1.6.5+ by difficulty group too
+        ABQ = {"1.6.0 to 1.6.4": ("after160", {"A": "Group A", "B": "Group B"}), "1.6.5 to 1.6.7": ("after165", {"A": "Group A · Classic", "B": "Group B · Tougher"}), "1.6.8+": ("after168", {"A": "Group A · Classic", "B": "Group B · Tougher"})}   # Guy, Dec 7: 1.6.5+ by difficulty group too
         ab_rows = lambda a: "".join(f"<tr class='qv{'' if (Q.get(ABQ[a][0] + g) or {}).get('n') else ' w'}' hidden><td>{nm}</td>{cells(Q.get(ABQ[a][0] + g) or {})}</tr>" for g, nm in ABQ[a][1].items())
         _hasab = lambda a: a in ABQ and any(ABQ[a][0] + g in Q for g in "AB")
         body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if _hasab(a) else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows(a) if _hasab(a) else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
