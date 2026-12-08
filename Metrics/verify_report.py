@@ -497,6 +497,17 @@ def _check_game(C, page, keys, today, G, on_sale):
                         C.fails.append(f"{BX['label']} release-day check could not run: {type(_e).__name__}"[:240])
     wins, tries = outcome.get("win", 0), sum(v for k, v in outcome.items() if k != "skip")   # Guy, Nov 19: skips left out of win rate
     _ft0 = _ftw(run(d7, ["customEvent:outcome", "customEvent:first_try", "customEvent:help"], ["eventCount"], AND(wk, has("eventName", "lv_left"))))
+    try:   # Guy, Dec 8: "Reward videos by version" grouped like the Game stats version filter; every day's group bars add up to all versions
+        _rm = re.search(r'"rwv": (\{"names": .*?\]\}\}, "c": \[.*?\]\})', page)
+        _RX = json.loads(_rm.group(1)) if _rm else None
+        if _RX and _RX["names"]:
+            _gl = {x["label"] for x in (G.get("vx") or {}).values()} | set(G.get("vxwait") or []) | {(G.get("vf") or {}).get("label"), (G.get("pre") or {}).get("label")}
+            C.true("Reward videos by version: bars are Game stats version groups", all(k in _gl or k.startswith("Before ") or " to " in k for k in _RX["names"]) and "Older" not in _RX["names"], f"{_RX['names']}")
+            _rw = G.get("rwv") or {}; _nd = len(_RX["g"][_RX["names"][0]]["w"]); _dd = sorted(_rw)[-_nd:]
+            _bad = [d for i, d in enumerate(_dd) if sum(_RX["g"][k]["w"][i] for k in _RX["names"]) != sum(n[0] for n in (_rw.get(d) or {}).values())]
+            C.true("Reward videos by version: each day's groups add up to all versions", not _bad, f"days off: {_bad[:5]}")
+    except Exception as _x:
+        C.true("Reward videos by version check ran", False, f"{type(_x).__name__}: {str(_x)[:120]}")
     _isft = "won first try" in (tile("Win rate")[1] or "")   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try
     C.true("Win rate: first try once 1.6.5+ sends it", _isft == (_ft0[1] > 0) or (not _isft and _ft0[1] <= 5), f"card {'first try' if _isft else 'per try'}, first-try tries {_ft0[1]}")
     if _isft:

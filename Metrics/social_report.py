@@ -1736,27 +1736,32 @@ def game_section():
     show_cmp = cn >= CMIN and co > 0
     md = lambda d: dt.date.fromisoformat(d).strftime("%-m/%-d")   # Guy, Nov 16: 11/16 (weekday added under it in the chart)
     wk = lambda d: (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
-    def _rwv():   # Guy, Dec 2: reward videos by version; Guy, Dec 4 ("Yes", fixed color per version): every version keeps one color; versions out 7+ days go grey "Older"
+    def _rwv():   # Guy, Dec 2: reward videos by version; Dec 8 ("group these like versions are grouped in game stats"): one bar per Game stats version group
         R = G.get("rwv") or {}
         vk = lambda v: tuple(int(x) if x.isdigit() else 0 for x in v.split("."))
-        vs = sorted({v for d in days for v in (R.get(d) or {})}, key=vk)
-        rel = G.get("released") or {}
-        allv = sorted(set(vs) | set(rel), key=vk)
-        PAL = ["#12A4A4", "#E8833A", "#6C7BD9", "#D45D9B", "#5BAE4A", "#C9A227", "#9B6BD1", "#E05A5A"]   # 8 colors: any 8 versions in a row never share one
-        A0 = vk("1.6.2")   # anchor (teal); 1.6.1 orange, 1.6.0 blue, 1.5.7 pink stay as Guy saw them Dec 4
-        ai = next((i for i, v in enumerate(allv) if vk(v) >= A0), len(allv))
-        col = lambda v: PAL[(ai - allv.index(v)) % len(PAL)]
-        cut = (dt.date.fromisoformat(days[-1]) - dt.timedelta(days=6)).isoformat() if days else ""
-        top = [v for v in vs[::-1] if (rel.get(v) or "0") >= cut and any((R.get(d) or {}).get(v, [0])[0] for d in days)][:len(PAL)]
-        top = [v for v in top if allv.index(v) > allv.index(top[0]) - len(PAL)] if top else top   # never two shown versions with the same color   # with finished videos only (no empty legend items) or vs[-4:][::-1]   # released in the last 7 days
-        grp = lambda v: v if v in top else "Older"
-        names = top + (["Older"] if any(v not in top for v in vs) else [])
+        try:
+            from sources import ga4_game_lite as _gg   # the group list lives with the Game stats source
+        except Exception:
+            _gg = None
+        VXG = getattr(_gg, "VX", None) or []
+        VF0, VF1 = getattr(_gg, "VF", (1, 3, 11)), getattr(_gg, "VF_TO", (1, 3, 17))
+        GRP = [("Before " + ".".join(map(str, VF0)), (0,), VF0[:2] + (VF0[2] - 1,)), (".".join(map(str, VF0)) + " to " + ".".join(map(str, VF1)), VF0, VF1)] + \
+              [(L or ".".join(map(str, X)) + "+", X, H or (999,)) for X, H, L in VXG]   # same names and ranges as the Game stats version filter
+        def grp(v):
+            x = vk(v)
+            for lab, lo, hi in GRP:
+                if lo <= x <= hi:
+                    return lab
+            return GRP[0][0] if x < GRP[0][2] else None
+        PAL = ["#5BAE4A", "#C9A227", "#9B6BD1", "#12A4A4", "#E8833A", "#6C7BD9", "#D45D9B", "#E05A5A"]   # newest group first: fixed color by place from the newest group
+        seen = {grp(v) for d in days for v, n in (R.get(d) or {}).items() if n[0] or n[1]} - {None}
+        names = [lab for lab, _, _ in GRP[::-1] if lab in seen]   # newest first, only groups with videos in these days
+        allg = [lab for lab, _, _ in GRP[::-1]]
         out = {k: {"w": [], "o": []} for k in names}
         for d in days:
             for k in names:
-                w = sum(n[0] for v, n in (R.get(d) or {}).items() if grp(v) == k); o = sum(n[1] for v, n in (R.get(d) or {}).items() if grp(v) == k)
-                out[k]["w"].append(w); out[k]["o"].append(o)
-        return {"names": names, "g": out, "c": [col(k) if k != "Older" else "#b4b2a9" for k in names]}
+                out[k]["w"].append(sum(n[0] for v, n in (R.get(d) or {}).items() if grp(v) == k)); out[k]["o"].append(sum(n[1] for v, n in (R.get(d) or {}).items() if grp(v) == k))
+        return {"names": names, "g": out, "c": [PAL[allg.index(k) % len(PAL)] if allg.index(k) < len(PAL) else "#b4b2a9" for k in names]}
     RWV = _rwv()
     LV = G.get("lv") or {}   # Guy, Nov 8: win rate per level (1.3.4+ lv_start_N / lv_win_N)
     lvn = sorted(int(k) for k, v in LV.items() if v.get("start"))
@@ -1787,7 +1792,7 @@ def game_section():
     rewarded = ("<h3 class='sh3'>Rewarded videos per day</h3>"
                 "<div class='chart' style='height:240px'><canvas id='grw' role='img' aria-label='Rewarded videos watched per day, with the same day one week earlier'></canvas></div>") if any(v is not None for v in data["rwd"]) else ""
     rewarded += ("<h3 class='sh3'>Reward videos by version</h3>"
-                 "<div class='chart' style='height:240px'><canvas id='grwv' role='img' aria-label='Reward videos finished per day by app version, with videos offered'></canvas></div>" + RNG('rngrv')) if RWV["names"] else ""
+                 "<div class='chart' style='height:240px'><canvas id='grwv' role='img' aria-label='Reward videos finished per day by version group, with videos offered'></canvas></div>" + RNG('rngrv')) if RWV["names"] else ""
     js = """<script>window.GAMECHART = () => { const X = __DATA__; if (!window.Chart) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), pl = (v, w) => `${n(v)} ${w}${v === 1 ? '' : 's'}`;
  const tip = f => ({chart: ch, tooltip: t}) => { let el = ch.canvas.parentNode.querySelector('.ctt');
@@ -1831,7 +1836,7 @@ def game_section():
     scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: innerWidth < 500 ? 9 : 11}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}, title: {display: true, text: 'Day', color: muted}},
      y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Rewarded videos', color: muted}}}}}); }
  const gv = document.getElementById('grwv');   // Guy, Dec 2: reward videos by version (finished bars, offered line)
- if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = R.c;   // Guy, Dec 4: one fixed color per version
+ if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = R.c;   // Guy, Dec 4: one fixed color per version; Dec 8: per version group
   const off = X.labels.map((_, i) => R.names.reduce((a, k) => a + R.g[k].o[i], 0));
   const f = i => `<div class="ctt-h">${X.full[i]}</div>` + R.names.map(k => `<div class="ctt-r">${k}: ${n(R.g[k].w[i])} finished of ${n(R.g[k].o[i])} offered</div>`).join('');
   const chv = new Chart(gv, {data: {labels: X.labels, datasets: [...R.names.map((k, j) => ({type: 'bar', label: k, data: R.g[k].w, backgroundColor: C[j], stack: 'w', yAxisID: 'y', maxBarThickness: 34})),
