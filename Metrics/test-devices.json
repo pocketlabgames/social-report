@@ -1,5 +1,5 @@
 {
- "day": "2026-12-07",
+ "day": "2026-12-08",
  "rule": "first_open on 2+ versions since 2026-10-20, never level_start 2",
  "devices": [
   [
@@ -49,6 +49,12 @@
    "Cupertino",
    "iPhone99,7",
    "26.5"
+  ],
+  [
+   "California",
+   "Los Altos",
+   "iPhone17,1",
+   "27.2.1"
   ],
   [
    "California",
@@ -114,6 +120,12 @@
    "California",
    "Saratoga",
    "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone17,2",
    "27.2.1"
   ],
   [
@@ -244,6 +256,12 @@
   ],
   [
    "Metro Manila",
+   "Marikina",
+   "iPad15,7",
+   "27.2.1"
+  ],
+  [
+   "Metro Manila",
    "Quezon City",
    "iPad15,7",
    "18.7.8"
@@ -265,6 +283,12 @@
    "Quezon City",
    "iPhone15,4",
    "26.5.2"
+  ],
+  [
+   "Metro Manila",
+   "Quezon City",
+   "iPhone17,3",
+   "27.2.1"
   ],
   [
    "Nevada",
