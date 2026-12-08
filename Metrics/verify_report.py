@@ -601,7 +601,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             return rows, (cl(tt.group(1))[1:] if tt else None)
         _i = lambda x: int(str(x).replace(",", "").replace("$", "") or 0)
         _usd = lambda x: 0.0 if str(x).startswith("<") else float(str(x).replace("$", "").replace(",", "") or 0)
-        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 12, 0)
+        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 15, 0)   # Dec 8: 12 game cards + 3 Apple cards
         _r, _t = _pop("Super Stir / Solve by type")   # Guy, Nov 28: "By type of use"
         C.true("Super pop-up: total = the card, rows add up", bool(_t) and _i(_t[0]) == n1(tile("Super Stir / Solve uses")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values()), f"{_t}")
         for (e_, k_), n_ in _supk.items():
