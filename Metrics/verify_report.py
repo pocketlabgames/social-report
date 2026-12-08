@@ -862,7 +862,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.same(f"Players on released versions, {lab}", X["newer"][i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
         C.same(f"App Store purchases on {lab}", X["purchase_ok"][i], C.iapn.get(d.isoformat(), 0))
         for e in ("super_solve", "super_stir", "ad_shown", "level_up", "level_end"):
-            C.same(f"{e} on {lab}", X[e][i], day_ev.get((k, e), 0), wobble(day_ev.get((k, e), 0)) if recent_day else 0)
+            C.same(f"{e} on {lab}", X[e][i], day_ev.get((k, e), 0), wobble(day_ev.get((k, e), 0)) if recent_day else 0, max(10, X[e][i] * 0.5) if d == today else 0)   # Dec 8 (run 48160933361: level_up 25 vs 32, level_end 27 vs 35 today): today's events keep arriving between build and check; room only when the source is higher
     _tc = n1((parse(seg("gst-all-today-all")).get("Active players") or ("",))[0], r"([\d,]+)")   # Guy, Dec 2: card said 29, chart 30
     C.same("Players per day, today = the Today card's Active players", X["players"][-1] if X["labels"] else None, _tc, 0)
     # rewarded videos per day (AdMob), Guy Nov 9; recent days move as AdMob updates
