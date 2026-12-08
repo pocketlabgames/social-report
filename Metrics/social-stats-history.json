@@ -132116,11 +132116,11 @@
     }
   },
   {
-    "checked_at": "2026-12-08 03:04",
+    "checked_at": "2026-12-08 03:17",
     "source": "social_report.py",
     "instagram": {
       "posts": 347,
-      "views": 182294,
+      "views": 182296,
       "top_views": 2210,
       "likes": 293,
       "comments": 0,
@@ -132146,7 +132146,7 @@
       "posts": 348,
       "views": 41958,
       "top_views": 3163,
-      "likes": 169,
+      "likes": 168,
       "comments": 0,
       "avg_watch_s": 15.2,
       "watch_pct": 120.0,
