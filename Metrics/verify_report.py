@@ -522,7 +522,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     _ak = sum(int(x.replace(",", "")) for x in re.findall(r"([\d,]+) (?:between levels|rewarded)", _at[1]))
     C.true("Ad views per player = its listed ads / its listed players", _ap is not None and _num(r"([\d.]+)", _at[0]) == round(_ak / _ap, 1), f"tile {_at[0]}, {_ak} ads, players {_ap}")
     C.same("Rewarded ads", n1(tile("Ad views per player")[1], r"([\d,]+) rewarded"), kind.get("rewarded", 0), wobble(kind.get("rewarded", 0)))
-    C.same("Ads between levels", n1(tile("Ad views per player")[1], r"([\d,]+) between levels"), kind.get("interstitial", 0), wobble(kind.get("interstitial", 0)))
+    C.same("Ads between levels", n1(tile("Ad views per player")[1], r"([\d,]+) between levels"), kind.get("interstitial", 0) + kind.get("rwi", 0), wobble(kind.get("interstitial", 0) + kind.get("rwi", 0)))   # Dec 8: + rwi (rewarded between levels)
     # Guy, Nov 27: "change this card to all reward videos. clicking it shows a pop up with reward video by type, income earned" (own pulls, every placement)
     _rwt = {}
     for (e_, pl_), (n_,) in run(d7, ["eventName", "customEvent:placement"], ["eventCount"], AND(wk, among("eventName", ["rewarded_watched", "rewarded_offer_shown", "rewarded_unavailable"]))):
@@ -745,9 +745,18 @@ def _check_game(C, page, keys, today, G, on_sale):
                             if _ain(v, ver) and (w == "all" or r0 <= dl <= r1): D += n
                     P = parse(seg(f"gst-{v}-{t}-{w}")); nm = f"{v}/{t}/{w}"
                     sp, av, de = P.get("Sessions per device", ("", ""))[0], P.get("Avg session", ("", ""))[0], P.get("Deletions", ("", ""))[0]
+                    if not (S or D):   # Dec 8: no Apple days for these players yet -> the cards use Firebase (sessions, time on screen); Deletions stays Apple-only
+                        fs = (((G.get("tiles") or {}).get(v) or {}).get(t + "|" + w) or {}).get("ses") or [0, 0, 0]
+                        C.true(f"{nm}: Firebase sessions per player (no Apple days)", sp == (f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—"), f"card {sp}, Firebase {fs}")
+                        C.true(f"{nm}: Firebase avg session (no Apple days)", av == (f"{fs[1] / fs[0] / 60:.1f} min" if fs[0] else "—"), f"card {av}, Firebase {fs}")
+                        C.true(f"{nm}: deletions Apple-only", de == "—", f"card {de}")
+                        if v == "all" and w == "all" and t in ("today", "yest"):   # own Firebase pull for the whole game
+                            _d = (dt.date.fromisoformat(r0), dt.date.fromisoformat(r1)); _o = next(iter(run(_d, (), ("sessions", "activeUsers"), released_only(*_d))), ([], [0, 0]))[1]
+                            C.same(f"{nm}: Firebase sessions (own pull)", fs[0], int(_o[0]), max(3, wobble(int(_o[0]))))
+                        continue
                     C.true(f"{nm}: Apple sessions per device", sp == (f"{S / U:.1f}" if U else "—"), f"card {sp}, Apple {S}/{U}")
                     C.true(f"{nm}: Apple avg session", av == (f"{T / S / 60:.1f} min" if S else "—"), f"card {av}, Apple {T}s/{S}")
-                    C.true(f"{nm}: Apple deletions", de == (f"{D:,}" if (S or D) else "—"), f"card {de}, Apple {D}")
+                    C.true(f"{nm}: Apple deletions", de == f"{D:,}", f"card {de}, Apple {D}")
         for (v, t), (na, nn, o, kd) in _res.items():
             A, N = parse(seg(f"gst-{v}-{t}-all")), parse(seg(f"gst-{v}-{t}-new")); nm = f"{v}/{t}"
             C.true(f"{nm}: the same 12 cards in the same order", list(A) == _NM and list(N) == ["New players"] + _NM[1:], f"{list(A)} / {list(N)}")
@@ -761,7 +770,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             _gr = grown(_ww) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), _gr)
-            C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0), max(2, wobble(kd.get("interstitial", 0))))
+            C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0) + kd.get("rwi", 0), max(2, wobble(kd.get("interstitial", 0) + kd.get("rwi", 0))))
             if v == "all" and t in ("today", "yest"):   # Guy, Dec 5: Today/Yesterday video card = AdMob's videos shown (every network); AdMob still adds to today, so it may only have grown since the build
                 _d = G["periods"][t][0]; _am = int(((_af.get(_d) or {}).get("rewarded") or [0, 0])[1])
                 _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")

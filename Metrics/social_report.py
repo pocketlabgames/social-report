@@ -1433,7 +1433,7 @@ def game_section():
 
     def ad_pop(B, n, inc, whole):   # Dec 2: income = AdMob's earnings by ad type (every ad network), not the game's own values
         kd = B.get("kind") or {}
-        nm = {"interstitial": "Between levels", "rewarded": "Reward videos"}
+        nm = {"interstitial": "Between levels", "rewarded": "Reward videos", "rwi": "Between levels (rewarded)"}
         ks = sorted(set(kd) | set(inc), key=lambda k: -kd.get(k, 0))
         usd = lambda v: f"${v:,.2f}" if v >= 0.005 or v == 0 else "&lt;$0.01"
         rows = [[e(nm.get(k, NAME_(k))), f"{kd.get(k, 0):,}", f"{kd.get(k, 0) / n:.1f}" if n else "—", usd(inc.get(k, 0))] for k in ks if kd.get(k, 0) or inc.get(k, 0)]
@@ -1503,7 +1503,7 @@ def game_section():
                  (pct(oc.get("win", 0), tries), "Win rate", f"{oc.get('win', 0):,} of {tries:,} tries · a restart counts as a try" if tries else "no tries yet", win_pop(B), "Win rate by level")),
                 (f"{hf[0]}" if hf else "—", "Typical furthest level", f"half of {pl(hf[1])} · top player {hf[2]:,}" if hf else "no players yet", lv_pop(B), "Players by furthest level"),
                 (pct(*l10), "Reached level 10 on day one", f"{l10[0]:,} of {l10[1]:,} new players" if l10[1] else "no new players yet", days_pop(B.get("l10d") or [], "Reached 10"), "Level 10 on day one by start day"),
-                (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{kd.get('interstitial', 0):,} between levels · {kd.get('rewarded', 0):,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
+                (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{kd.get('interstitial', 0) + kd.get('rwi', 0):,} between levels · {kd.get('rewarded', 0):,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
                 ((f"{amv:,}", "Reward videos watched", f"AdMob count · game sent {B.get('watched', 0):,} so far · of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad, amv)) if amv is not None else
                  (f"{B.get('watched', 0):,}", "Reward videos watched", f"of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad))),
                 (f"{B.get('stir', 0) + B.get('solve', 0):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
@@ -1586,8 +1586,14 @@ def game_section():
                   ["Total", f"{S / U:.1f}" if U else "—", f"{T / S / 60:.1f}" if S else "—", f"{D:,}"] if rows else None,
                   "From Apple's App Analytics (only devices that share analytics with developers), 2–3 days late, so the newest days are missing. Version = the version that was open or deleted."
                   + (" New = devices that downloaded the game in these days." if who == "new" else ""))
-        if not days:
-            return [("—", "Sessions per device", late, pop, "Apple app use by day"), ("—", "Avg session", late, pop, "Apple app use by day"), ("—", "Deletions", late, pop, "Apple app use by day")]
+        if not days:   # Guy, Dec 8: "Can some of these empty cards fallback on firebase": no Apple days yet -> Firebase sessions + foreground time, same players and days as the other cards
+            fs = (((G.get("tiles") or {}).get(view) or {}).get(per + "|" + who) or {}).get("ses") or [0, 0, 0]
+            fsrc = "Firebase " + ("today" if per == "today" else "yesterday" if per == "yest" else "these days") + ("; Apple posts 2–3 days late" if per in ("today", "yest") else "")
+            fpop = tbl(["Source", "Sessions", "Players", "Foreground time"], [["Firebase", f"{fs[0]:,}", f"{fs[2]:,}", f"{fs[1] / 60:,.0f} min"]] if fs[0] else [],
+                       None, "Apple hasn't posted these days yet (2–3 days late), so these two cards use Firebase: a session = the game in use, ending after 30 minutes away; time = time on screen. Apple counts each app open, so its numbers run a little different. Deletions: only Apple sees them; Firebase can't on iPhone.")
+            return [(f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—", "Sessions per device", (f"sessions per player · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
+                    (f"{fs[1] / fs[0] / 60:.1f} min" if fs[0] else "—", "Avg session", (f"time on screen per session · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
+                    ("—", "Deletions", "only Apple counts deletions, 2–3 days late; none of these days yet", pop, "Apple app use by day")]
         return [(f"{S / U:.1f}" if U else "—", "Sessions per device", f"app opens per active device per day · Apple, {span}{nw}", pop, "Apple app use by day"),
                 (f"{T / S / 60:.1f} min" if S else "—", "Avg session", f"time per app open · Apple, {span}{nw}", pop, "Apple app use by day"),
                 (f"{D:,}", "Deletions", f"Apple's count, {span}; misses many devices{nw}", pop, "Apple app use by day")]

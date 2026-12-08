@@ -497,6 +497,11 @@ def fetch(keys_dir, today):
                     x = o.setdefault((d[-1], who), {}); k = pick(d); x[k] = x.get(k, 0) + int(v[i])
             return o
         players = add(q([], ["activeUsers"]))
+        # Guy, Dec 8: "Can some of these empty cards fallback on firebase": sessions + foreground time for the Apple cards on days Apple hasn't posted (Today/Yesterday)
+        ses = {}
+        for d, v in q([], ["sessions", "userEngagementDuration", "activeUsers"]):
+            for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
+                x = ses.setdefault((d[-1], who), [0, 0, 0]); x[0] += int(float(v[0])); x[1] += int(float(v[1])); x[2] += int(float(v[2]))
         outc = add(q(["customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1])   # Dec 5 (Guy: "Can you do both?"): win rate per try from lv_left (a restart = a try; level_end only ended on a win or leave, so it read ~100%)
         kind = add(q(["customEvent:kind"], ["eventCount"], ev("ad_shown")), lambda d: d[1])   # Guy, Nov 30: "make them both finished": the tiles replace rewarded with finished videos (rewarded_watched)
         sf = AND(INN("eventName", SUPERS), {"notExpression": _tut()})
@@ -619,7 +624,7 @@ def fetch(keys_dir, today):
         for k, a, b in PER:
             for who in ("all", "new"):
                 g = lambda o: o.get((k, who), {})
-                S[k + "|" + who] = {"players": g(players).get("n", 0) if who == "all" else NEWN[k], "other": NEWN[k] if who == "all" else players.get((k, "all"), {}).get("n", 0), "outcome": {x: n for x, n in g(outc).items() if x not in ("", "(not set)")},
+                S[k + "|" + who] = {"ses": ses.get((k, who), [0, 0, 0]), "players": g(players).get("n", 0) if who == "all" else NEWN[k], "other": NEWN[k] if who == "all" else players.get((k, "all"), {}).get("n", 0), "outcome": {x: n for x, n in g(outc).items() if x not in ("", "(not set)")},
                                     "kind": {**{x: n for x, n in g(kind).items() if x not in ("", "(not set)", "rewarded")}, "rewarded": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|"))}, "stir": g(sup).get("super_stir", 0), "solve": g(sup).get("super_solve", 0), "superu": g(supu).get("n", 0),
                                     "offers": sum(n for x, n in g(mv).items() if x.startswith("rewarded_offer_shown|")), "watched": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|")), "missed": sum(n for x, n in g(mv).items() if x.startswith("rewarded_unavailable|")), "watchu": g(mvu).get("n", 0),
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
