@@ -1040,8 +1040,8 @@ document.addEventListener('selectstart', e => { const t = e.target && (e.target.
 window.DDD = s => { const m = /^(\\d+)\\/(\\d+)/.exec(s || ''); if (!m) return s; const t = new Date(), y = t.getFullYear() - (+m[1] > t.getMonth() + 1 ? 1 : 0); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y, m[1] - 1, m[2]).getDay()] + '. ' + s; };   // Guy, Nov 19: every pop-up header starts with the day, "Sun. 11/15"
 window.TWO = s => { if (typeof s !== 'string' || !/^\\d+\\/\\d+$/.test(s)) return s; const [m, d] = s.split('/').map(Number), t = new Date(), y = t.getFullYear() - (m > t.getMonth() + 1 ? 1 : 0);
  return [s, '(' + new Date(y, m - 1, d).toLocaleDateString('en-US', {weekday: 'short'}) + ')']; };   // 11/16 with (Mon) below
-window.RANGE = (ch, labels, tot, box, lab, onSet, start) => {   // drag bar like the views chart: 14 days on a computer, 8 on a phone
- const N = labels.length, win = matchMedia('(max-width:700px)').matches ? 8 : 14; if (!box || N <= win) return;
+window.RANGE = (ch, labels, tot, box, lab, onSet, start, wn) => {   // drag bar like the views chart: 14 days on a computer, 8 on a phone (wn = fixed window, Guy Dec 8: retention charts 7)
+ const N = labels.length, win = wn || (matchMedia('(max-width:700px)').matches ? 8 : 14); if (!box || N <= win) return;
  box.hidden = false; lab.hidden = false; const dark = matchMedia('(prefers-color-scheme: dark)').matches;
  const w = box.querySelector('.rng-w'), c2 = box.querySelector('.rng-c'), L = lab.children, mx = Math.max(1e-9, ...tot), FULL = ch.data.datasets.map(d => d.data.slice());
  const draw = () => { const r = devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight; c2.width = W * r; c2.height = H * r; const x = c2.getContext('2d'); x.scale(r, r);

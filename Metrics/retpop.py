@@ -68,6 +68,9 @@ def _series(days):
             "avg": round(sum(back) / sum(base) * 100, 1) if sum(base) else None}
 
 
+RNG = lambda i: f"<div class='rng' id='{i}' hidden><canvas class='rng-c'></canvas><div class='rng-w'><i></i><i></i></div></div><div class='rng-l' id='{i}l' hidden><span></span><span></span></div>"   # same drag bar as social_report.RNG
+
+
 def ret_html(RET, GAME):
     try:
         dd = json.loads(RET.get("d1days") or "{}")
@@ -97,7 +100,7 @@ def ret_html(RET, GAME):
     head = (f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
             f"<div><b>{d7v}</b><span>Day-7 · {int(RET.get('d7_n') or 0):,} new players, last 7 start days old enough</span></div></div>")
     c7 = ("<h3 class='sh3' style='margin-top:18px'>Day-7 return by start day</h3>"
-          "<div class='chart' style='height:240px'><canvas id='rp7'></canvas></div>"
+          "<div class='chart' style='height:240px'><canvas id='rp7'></canvas></div>" + RNG('rp7r') +
           "<p class='sub' style='margin:4px 0 0'>Came back on day 7. A start day shows once it is 7 days old.</p>") if S7 else "<p class='sub'>Day-7 chart: not enough start days yet.</p>"
     data = json.dumps({"d1": S1, "d7": S7})
     return (
@@ -108,7 +111,7 @@ def ret_html(RET, GAME):
         "<div class='cmo' id='rpop' hidden><div class='cmc' style='max-width:760px'><button class='cmx' id='rpx' aria-label='Close'>×</button>"
         f"<div class='cmh'><h2>Retention</h2></div>{head}"
         "<h3 class='sh3' style='margin-top:14px'>Day-1 return by start day</h3>"
-        "<div class='chart' style='height:240px'><canvas id='rp1'></canvas></div>"
+        "<div class='chart' style='height:240px'><canvas id='rp1'></canvas></div>" + RNG('rp1r') +
         "<p class='sub' style='margin:4px 0 0'>Blue = last 7 start days (the D-1 badge) · grey dots = each start day · bars = new players (right) · dashed = average.</p>"
         f"{c7}"
         "<h3 class='sh3' style='margin-top:18px'>By start week</h3>"
@@ -117,19 +120,21 @@ def ret_html(RET, GAME):
         "</div></div>"
         "<script>(() => { const ov = document.getElementById('rpop'); if (!ov) return; const X = " + data + ";\n"
         " const mk = (id, S, lab) => { const cv = document.getElementById(id); if (!S || !cv || !window.Chart || Chart.getChart(cv)) return;\n"
+        "  const o = c => (c.chart.$off || 0) + c.dataIndex;   // Guy, Dec 8: 7 start days at a time with a drag bar like the other charts\n"
         "  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';\n"
-        "  new Chart(cv, {data: {labels: S.labels, datasets: [\n"
+        "  const ch = new Chart(cv, {data: {labels: S.labels, datasets: [\n"
         "   {type: 'line', label: lab + ', 7 start days', data: S.roll, yAxisID: 'y', borderColor: '#2a78d6', borderWidth: 2.5, backgroundColor: 'rgba(42,120,214,.15)', fill: true, tension: .3, pointRadius: 0, order: 1},\n"
         "   {type: 'line', label: lab + ', that day', data: S.day, yAxisID: 'y', borderColor: '#888780', borderDash: [2, 3], borderWidth: 2, pointRadius: 2, pointBackgroundColor: '#888780', tension: .3, fill: false, order: 2},\n"
         "   {type: 'bar', label: 'New players', data: S.base, yAxisID: 'y2', backgroundColor: dark ? 'rgba(180,178,169,.18)' : 'rgba(180,178,169,.3)', barPercentage: .6, order: 3}]},\n"
         "   options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},\n"
-        "    plugins: {legend: {display: false}, tooltip: {callbacks: {title: i => S.full[i[0].dataIndex], label: c => c.dataset.type === 'bar' ? `New players: ${S.base[c.dataIndex]} (${S.back[c.dataIndex]} came back)` : `${c.dataset.label}: ${c.raw == null ? '-' : c.raw + '%'}`}}},\n"
+        "    plugins: {legend: {display: false}, tooltip: {callbacks: {title: i => S.full[o(i[0])], label: c => c.dataset.type === 'bar' ? `New players: ${S.base[o(c)]} (${S.back[o(c)]} came back)` : `${c.dataset.label}: ${c.raw == null ? '-' : c.raw + '%'}`}}},\n"
         "    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true}},\n"
         "     y: {beginAtZero: true, suggestedMax: 25, grid: {color: grid}, ticks: {color: muted, callback: v => v + '%'}},\n"
         "     y2: {beginAtZero: true, position: 'right', grid: {display: false}, ticks: {color: muted, precision: 0}}}},\n"
         "   plugins: [{id: 'avg', afterDatasetsDraw: c => { if (S.avg == null) return; const y = c.scales.y.getPixelForValue(S.avg), a = c.chartArea, x = c.ctx, t = S.avg.toFixed(1) + '% avg';\n"
         "    x.save(); x.setLineDash([6, 4]); x.lineWidth = 1.5; x.strokeStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke(); x.setLineDash([]);\n"
-        "    x.font = '600 12px -apple-system, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom'; x.fillStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.fillText(t, a.right - 3, y - 3); x.restore(); }}]}); };\n"
+        "    x.font = '600 12px -apple-system, system-ui, sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom'; x.fillStyle = dark ? '#c9c8c2' : '#5f5e5a'; x.fillText(t, a.right - 3, y - 3); x.restore(); }}]});\n"
+        "  window.RANGE && RANGE(ch, S.labels, S.base, document.getElementById(id + 'r'), document.getElementById(id + 'rl'), null, null, 7); };\n"
         " const close = () => { ov.hidden = true; document.body.style.overflow = ''; };\n"
         " document.getElementById('rpx').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });\n"
         " addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });\n"
