@@ -1,6 +1,6 @@
 {
-"at": "Dec 7, 1:01 PM ET",
-"prev_at": "Dec 7, 7:01 AM",
+"at": "Dec 7, 7:13 PM ET",
+"prev_at": "Dec 7, 1:01 PM",
 "rows": [
 [
 "beaker lab",
@@ -25,7 +25,7 @@ null
 [
 "beaker puzzle",
 3,
-4
+3
 ],
 [
 "liquid sort",
@@ -94,8 +94,8 @@ null
 ],
 [
 "test tube sort",
-109,
-91
+65,
+109
 ],
 [
 "bottle sort",
@@ -109,13 +109,13 @@ null
 ],
 [
 "pouring",
-109,
-111
+65,
+109
 ],
 [
 "color mixing puzzle",
-207,
-204
+145,
+207
 ],
 [
 "color mixing game",
@@ -134,7 +134,7 @@ null
 ],
 [
 "color mix puzzle",
-158,
+114,
 158
 ],
 [
@@ -144,8 +144,8 @@ null
 ],
 [
 "mixing puzzle",
-225,
-226
+146,
+225
 ],
 [
 "mixing game",
@@ -159,8 +159,8 @@ null
 ],
 [
 "blend colors",
-199,
-194
+174,
+199
 ],
 [
 "color blend",
