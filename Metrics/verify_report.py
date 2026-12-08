@@ -568,7 +568,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.same(f"Reward pop-up {_nm(t_)}: watched", r_[0] if r_ else 0, v_[0], wobble(v_[0]))
             C.same(f"Reward pop-up {_nm(t_)}: offers", r_[1] if r_ else 0, v_[1], wobble(v_[1]))
             _x = (min(_rwi[0] * v_[2] / _sh, _ppa * v_[2]) if _ppa is not None else _rwi[0] * v_[2] / _sh) if _sh else 0
-            C.same(f"Reward pop-up {_nm(t_)}: income (cents)", round(_cents(r_[2]) * 100) if r_ else 0, round(_x * 100), max(3, round(_x * 100 * 0.15)))
+            C.same(f"Reward pop-up {_nm(t_)}: income (cents)", round(_cents(r_[2]) * 100) if r_ else 0, round(_x * 100), max(3, round(_x * 100 * 0.15), round(100 * 0.2 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0])))   # Dec 8 (run 48172229108: Hint 3 vs 7 cents): today still filling in AdMob, same room as the total
     C.same("Active players, last 7 days (1.3.1+, test days left out)", n1(tile("Active players")[0], r"([\d,]+)"), players, 2)
     try:   # Guy, Nov 21: All versions Day-7 tile, own pull (first days 8-14 days ago, back on day 7 itself, Dec 7)
         _b7 = _k7 = 0
