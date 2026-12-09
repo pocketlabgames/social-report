@@ -372,9 +372,11 @@ def _check_game(C, page, keys, today, G, on_sale):
         _qn = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         _qd = dict(_qn); _qsum = 0
         # Guy, Dec 5: "highlight the highest metric in each column": each share column's highlighted cell(s) = its highest % among version rows (any size; 20+ rule dropped Dec 5)
-        _qr = [re.findall(r"<td( class='[^']*')?>(\d+)%<small>([\d,]+) of ([\d,]+)</small>", m[2]) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
+        _pc6 = lambda c: (lambda x: (x[1] or "", x[2], x[3], x[4]) if x else None)(re.match(r"<td( class='[^']*')?>(\d+)%<small>([\d,]+) of ([\d,]+)</small></td>", c))
+        # Dec 8 (run 48206436486): each of the 6 share cells read on its own; a row with a "—" cell (1.6.8+ had no "came back next day" yet) used to be skipped whole
+        _qr = [[_pc6(c) for c in re.findall(r"<td(?: class='[^']*')?>.*?</td>", m[2])[1:7]] for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         for _ci, _cn in enumerate(["Won level 1", "Won level 2", "Won level 3", "Won level 7 same day", "Reached level 10 on day one", "Came back next day"]):
-            _col = [r[_ci] for r in _qr if len(r) == 6]
+            _col = [r[_ci] for r in _qr if len(r) == 6 and r[_ci]]
             _ok = [int(p) for c, p, k, m in _col if int(m.replace(",", "")) > 0]
             _his = [int(p) for c, p, k, m in _col if "hi" in c]
             C.true(f"First levels: highest {_cn} is highlighted", (not _ok and not _his) or (bool(_his) and set(_his) == {max(_ok)} and len(_his) == sum(1 for x in _ok if x == max(_ok))), f"highlighted {_his}, highest {max(_ok) if _ok else None}")
