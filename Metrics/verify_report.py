@@ -365,7 +365,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.same(f"{name} Day-7: new players", n1(tl("Day-7 return")[1], r"of ([\d,]+) new"), base, 1)
             C.same(f"{name} Day-7: came back", n1(tl("Day-7 return")[1], r"^([\d,]+) of"), back, 1)
         # Guy, Nov 24: Quiet start card, own pulls per row (first-day wins, level 10, next day)
-        _qh = page[page.find("<div class='qs' id='quiet'>"):][:20000].split("</table>")[0] if "<div class='qs' id='quiet'>" in page else ""   # Dec 5: whole table (highlight classes made rows longer than 6,000 chars)
+        _qh = page[page.find("<div class='qs' id='quiet'>"):].split("</table>")[0] if "<div class='qs' id='quiet'>" in page else ""   # Dec 5: whole table (highlight classes made rows longer than 6,000 chars)
         C.true("Quiet start card on the page", bool(_qh), "missing")
         C.true("Quiet start rows are named by version (1.4.0 to 1.5.0, 1.5.1 to 1.5.2, 1.5.3 to 1.5.7, 1.6.0 to 1.6.4, 1.6.5 to 1.6.7, 1.6.8+; no Before/After)", "<b>1.4.0 to 1.5.0</b>" in _qh and "<b>1.5.1 to 1.5.2</b>" in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0 to 1.6.4</b>" in _qh and "<b>1.6.5 to 1.6.7</b>" in _qh and "<b>1.6.8+</b>" in _qh and not re.search(r"<b>(Earlier|Before|After)", _qh), "missing")   # Guy, Nov 25
         C.true("Quiet start table has no background of its own", ".qs .qsw table{width:100%;border-collapse:collapse;background:none}" in page, "white box behind the table")   # Guy, Nov 24
@@ -489,7 +489,14 @@ def _check_game(C, page, keys, today, G, on_sale):
                 if X == _ver(G.get("live", "0")):   # Guy, Nov 21: 1.3.18+ started a day late (Apple's cached lookup still said 1.3.17); start = Apple's release day (ET), fresh lookup
                     try:
                         import requests as _rq, time as _t
-                        _r = _rq.get("https://itunes.apple.com/lookup", params={"id": "6816478290", "country": "us", "t": f"{_t.time():.0f}rel"}, timeout=20).json()["results"][0]
+                        for _try in range(4):   # Dec 8 (run 48198089604: JSONDecodeError): Apple's lookup sometimes answers with a non-JSON page; ask again
+                            try:
+                                _r = _rq.get("https://itunes.apple.com/lookup", params={"id": "6816478290", "country": "us", "t": f"{_t.time():.0f}rel{_try}"}, timeout=20).json()["results"][0]
+                                break
+                            except ValueError:
+                                if _try == 3:
+                                    raise
+                                _t.sleep(5 * (_try + 1))
                         if _ver(_r["version"]) == X:
                             _rd = dt.datetime.fromisoformat(_r["currentVersionReleaseDate"].replace("Z", "+00:00")).astimezone(__import__("zoneinfo").ZoneInfo("America/New_York")).date()
                             C.true(f"{BX['label']} starts on Apple's release day", BX["since"] == _rd.isoformat(), f"report starts {BX['since']}, Apple released {_rd.isoformat()}")
