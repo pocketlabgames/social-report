@@ -1427,18 +1427,47 @@ def game_section():
                 continue
             x = g[max(i for i, v in enumerate(GB_) if v <= int(lv))] if lv.isdigit() and int(lv) >= 1 else ns if lv in ("", "(not set)") else oth
             x[1] += c; x[0] += c if oc == "win" else 0
-        KN = {"easy": "Easy", "normal": "Normal", "hard": "Hard", "super": "Super Hard"}   # Guy, Dec 9: "Win Rate by Level Type (easy, hard, puzzle, etc)": the type the game sends with each level (lvKind); recipe (puzzle) levels are off live (recipeOn 0)
-        kg = {}
-        for k, c in (B.get("winkd") or {}).items():
-            kd, oc = (k.split("|") + [""])[:2]
-            if oc in ("skip", "", "(not set)"):
+        # Guy, Dec 9: "Win Rate by Level Type (easy, hard, puzzle, etc)" on top, then "add recipe levels as a type in 1.7.1 ... also account for bonus levels,
+        # hard and super hard should be split out. Be thorough": every difficulty row always shown (Hard and Super Hard apart), the special level types
+        # the game sends from 1.7.1 (lv_left type, save 837), and the between-level bonus rounds (own events, not level tries)
+        KN = {"easy": "Easy", "normal": "Normal", "hard": "Hard", "super": "Super Hard"}
+        def part(src, names, other):
+            o = {n: [0, 0] for n in names.values()}
+            for k, c in (src or {}).items():
+                kd, oc = (k.split("|") + [""])[:2]
+                if oc in ("skip", "", "(not set)"):
+                    continue
+                x = o.setdefault(names.get(kd, other), [0, 0]); x[1] += c; x[0] += c if oc == "win" else 0
+            return o
+        row = lambda n, x: [n, f"{x[0]:,}", f"{x[1]:,}", P_(*x)]
+        kg = part(B.get("winkd"), KN, "Type not sent (older versions)")
+        kw, kt = sum(x[0] for x in kg.values()), sum(x[1] for x in kg.values())
+        top += ("<p class='cmsec'>Win rate by level type</p>" + tbl(["Difficulty", "Wins", "Tries", "Win rate"], [row(n, x) for n, x in kg.items() if n in KN.values() or x[1]], ["Total", f"{kw:,}", f"{kt:,}", P_(kw, kt)],
+                "Difficulty = what the game sends with each level try. Same tries as the level table below."))
+        TN = {"recipe": "Recipe", "mystery": "Mystery", "lock": "Lock", "ice": "Ice", "plain": "Plain (none of these)"}
+        tg = part(B.get("winty"), TN, "Not sent (before 1.7.1)")
+        _t17 = sum(x[1] for n, x in tg.items() if n != "Not sent (before 1.7.1)")
+        top += ("<p class='cmsec'>Special levels</p>" + tbl(["Type", "Wins", "Tries", "Win rate"], [row(n, x) for n, x in tg.items() if n in TN.values()],
+                ["Total (1.7.1+)", f"{sum(x[0] for n, x in tg.items() if n in TN.values()):,}", f"{_t17:,}", P_(sum(x[0] for n, x in tg.items() if n in TN.values()), _t17)],
+                "Type = the special level the player got (each is also in its difficulty row above). Sent from 1.7.1 on" + (f"; {tg.get('Not sent (before 1.7.1)', [0, 0])[1]:,} tries on older versions have no type." if tg.get("Not sent (before 1.7.1)", [0, 0])[1] else ".")))
+        BN = {"speed_round": "Beaker Blitz", "cork_frenzy": "Cork Frenzy", "slide_round": "Slide &amp; Solve", "bubble_burst": "Bubble Burst"}
+        bg = {n: [0, 0, 0] for n in BN.values()}   # wins, rounds with a result (1.7.1+), all rounds
+        for k, c in (B.get("bonus") or {}).items():
+            en, oc = (k.split("|") + [""])[:2]
+            if en not in BN:
                 continue
-            nm = KN.get(kd, "Type not sent (older versions)")
-            x = kg.setdefault(nm, [0, 0]); x[1] += c; x[0] += c if oc == "win" else 0
-        _ko = list(KN.values()) + ["Type not sent (older versions)"]
-        if kg:
-            kw, kt = sum(x[0] for x in kg.values()), sum(x[1] for x in kg.values())
-            top += "<p class='cmsec'>Win rate by level type</p>" + tbl(["Type", "Wins", "Tries", "Win rate"], [[n, f"{kg[n][0]:,}", f"{kg[n][1]:,}", P_(*kg[n])] for n in _ko if n in kg and kg[n][1]], ["Total", f"{kw:,}", f"{kt:,}", P_(kw, kt)], "Type = what the game sends with each level: Easy, Normal, Hard, Super Hard (event levels count under their type). Recipe (puzzle) levels are switched off live, so none show. Same tries as the table below.") + "<p class='cmsec'>Win rate by level</p>"
+            x = bg[BN[en]]; x[2] += c
+            if oc in ("win", "lose"):
+                x[1] += c; x[0] += c if oc == "win" else 0
+        SK = {"speed": "Beaker Blitz", "rush": "Cork Frenzy", "slide": "Slide &amp; Solve", "burst": "Bubble Burst"}
+        sk = {}
+        for k, c in (B.get("bonskip") or {}).items():
+            sk[SK.get(k, "Beaker Blitz")] = sk.get(SK.get(k, "Beaker Blitz"), 0) + c
+        bt = [sum(x[i] for x in bg.values()) for i in range(3)]
+        top += ("<p class='cmsec'>Bonus rounds</p>" + tbl(["Round", "Played", "Skipped", "Wins", "Win rate"], [[n, f"{x[2]:,}", f"{sk.get(n, 0):,}" if n != "Bubble Burst" else "—", f"{x[0]:,}" if x[1] else "—", P_(x[0], x[1])] for n, x in bg.items()],
+                ["Total", f"{bt[2]:,}", f"{sum(sk.values()):,}", f"{bt[0]:,}" if bt[1] else "—", P_(bt[0], bt[1])],
+                "The between-level mini games; not level tries, so not in the totals above. Bubble Burst has no Skip button. Win = Beaker Blitz and Slide &amp; Solve finished, Cork Frenzy and Bubble Burst earned Bucks. Wins come from 1.7.1 on (win rate counts only those rounds).")
+                + "<p class='cmsec'>Win rate by level</p>")
         rows = [[f"Levels {GN_(i)}", f"{w:,}", f"{t:,}", P_(w, t)] for i, (w, t) in enumerate(g) if t] + ([["Events and other", f"{oth[0]:,}", f"{oth[1]:,}", P_(*oth)]] if oth[1] else []) + ([["Level not sent (older versions)", f"{ns[0]:,}", f"{ns[1]:,}", P_(*ns)]] if ns[1] else [])
         tw, tt = sum(x[0] for x in g) + oth[0] + ns[0], sum(x[1] for x in g) + oth[1] + ns[1]
         return top + tbl(["Levels", "Wins", "Tries", "Win rate"], rows, ["Total", f"{tw:,}", f"{tt:,}", P_(tw, tt)], "Tries = every go at a new level: a win, a restart, or leaving it (skips and replays left out), same as the card. First-try wins (no restart, no paid help) come once the next game version sends them.")

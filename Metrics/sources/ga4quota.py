@@ -1,6 +1,7 @@
 """Guy, Dec 5 ("How often could social report refresh ... without an issue?" / "Yes"): measure Google Analytics token use.
 Every GA4 question asks Google to return its quota with the answer (returnPropertyQuota). This adds up the tokens each step used
 and keeps the latest "left this hour / left today" figures, then prints one line per step. Questions and answers are unchanged."""
+import requests
 import random, threading, time
 
 from .test_devices import fit
@@ -52,7 +53,15 @@ def post(s, url, json=None, **k):
             json = {**fit(json), "returnPropertyQuota": True}
     with _GATE:   # Dec 8 (Guy: "Fix it for good, it keeps happening"): one gate for every GA4 question in this process (game stats, retention, data check)
         for wait in _WAITS + [None]:
-            r = s.post(url, json=json, **k)
+            try:
+                r = s.post(url, json=json, **k)
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):   # Dec 9: one GA4 read timeout (60 s) stopped a whole pull; ask again like a busy answer
+                if wait is None:
+                    raise
+                with _LOCK:
+                    USED["retried"] = USED.get("retried", 0) + 1
+                time.sleep(wait + random.random() * 2)
+                continue
             if not _again(r) or wait is None:
                 break
             with _LOCK:

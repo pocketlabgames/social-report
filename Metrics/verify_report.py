@@ -677,7 +677,22 @@ def _check_game(C, page, keys, today, G, on_sale):
             x_ = _wk.setdefault(_KN.get(d_, "Type not sent (older versions)"), [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
         _tm = re.search(r"<template class='lvt' data-t='Win rate by level'>(.*?)</template>", _s0, re.S)
         _tots = re.findall(r"<tr class='rwtot'>(.*?)</tr>", _tm.group(1)) if _tm else []
-        C.true("Win rate pop-up: level type table on top, same total as the level table", bool(_tm) and _tm.group(1).find("Win rate by level type") >= 0 and len(_tots) == 2 and _tots[0] == _tots[1], f"{len(_tots)} tables")
+        _need = ["Easy", "Normal", "Hard", "Super Hard", "Recipe", "Mystery", "Lock", "Ice", "Beaker Blitz", "Cork Frenzy", "Slide & Solve", "Bubble Burst"]   # Guy, Dec 9: "Be thorough": every type always listed, Hard and Super Hard apart
+        C.true("Win rate pop-up: difficulty, special levels and bonus rounds on top; difficulty total = level table total", bool(_tm) and _tm.group(1).find("Win rate by level type") >= 0 and len(_tots) == 4 and _tots[0] == _tots[3] and all(n in (_r or {}) for n in _need),
+               f"{len(_tots)} tables, missing {[n for n in _need if n not in (_r or {})]}")
+        _TN = {"recipe": "Recipe", "mystery": "Mystery", "lock": "Lock", "ice": "Ice", "plain": "Plain (none of these)"}; _wt = {}
+        for (d_, o_), (n_,) in run(d7, ["customEvent:type", "customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "lv_left"))):
+            if o_ in ("skip", "", "(not set)") or d_ not in _TN:
+                continue
+            x_ = _wt.setdefault(_TN[d_], [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
+        for g_, (w_, n_) in _wt.items():
+            C.same(f"Win rate pop-up special {g_}: tries", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
+            C.same(f"Win rate pop-up special {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
+        _BN = {"speed_round": "Beaker Blitz", "cork_frenzy": "Cork Frenzy", "slide_round": "Slide & Solve", "bubble_burst": "Bubble Burst"}; _bp = {}
+        for (e_,), (n_,) in run(d7, ["eventName"], ["eventCount"], AND(wk, among("eventName", list(_BN)))):
+            _bp[_BN[e_]] = _bp.get(_BN[e_], 0) + int(n_)
+        for g_, n_ in _bp.items():
+            C.same(f"Win rate pop-up bonus {g_}: played", _i((_r or {}).get(g_, ["0"])[0]), n_, wobble(n_))
         for g_, (w_, n_) in _wk.items():
             C.same(f"Win rate pop-up type {g_}: attempts", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
             C.same(f"Win rate pop-up type {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
