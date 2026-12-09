@@ -749,7 +749,7 @@ def fetch(keys_dir, today):
              "after168": ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 8)], QS_FROM, today),   # Guy, Dec 8: "add a 1.6.8+ section"   # Guy, Dec 5: "Add a 1.6.5+ line below it"
              **{"after160" + g: ex.submit(quiet, [v for v in vers if (1, 6, 0) <= _ver(v) <= (1, 6, 4)], QS_FROM, today, AB(g)) for g in "AB"},
              **({"after165" + g: ex.submit(quiet, [v for v in vers if (1, 6, 5) <= _ver(v) <= (1, 6, 7)], QS_FROM, today, DAB_(g)) for g in "AB"} if any(_ver(v) >= (1, 6, 5) for v in vers) else {}),
-             **({"after168" + g: ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 8)], QS_FROM, today, DAB_(g)) for g in "AB"} if any(_ver(v) >= (1, 6, 8) for v in vers) else {})}   # Guy, Dec 7: 1.6.5+ split into difficulty groups (A Classic / B Tougher)   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
+             **({"after168" + g: ex.submit(quiet, [v for v in vers if _ver(v) >= (1, 6, 8)], QS_FROM, today, DAB_(g)) for g in "ABC"} if any(_ver(v) >= (1, 6, 8) for v in vers) else {})}   # Guy, Dec 7: 1.6.5+ split into difficulty groups (A Classic / B Tougher)   # Guy, Dec 3: "For 1.6.0 sections in tables and charts split out a/b groups"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Give 1.5.3 its own row"   # Guy, Nov 28: "add 1.5.1 and 1.5.2+" (0 until on the App Store)
         # Guy, Dec 3: per-version Day-1 rows under 1.5.3+ removed, so no per-version Day-1 pulls
         F = {k: ex.submit(block, *v, ABANY if k == "v1_6_0" else None) for k, v in J.items()}   # Guy, Dec 4: 1.6.0+ chart rows = Group A + Group B
         if "v1_6_0" in J:   # Guy, Dec 3: Day-1 chart, 1.6.0+ split into A/B groups (user property open_ab, registered in GA4 Dec 3)
@@ -762,13 +762,13 @@ def fetch(keys_dir, today):
         for _xk in ("v1_6_5", "v1_6_8"):
             if _xk in J:
                 _f65 = {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": J[_xk][0]}}}]}}
-                DABX[_xk] = {g: ex.submit(d1part, {"andGroup": {"expressions": [_f65, DAB_(g)]}}, J[_xk][1], today) for g in "AB"}
+                DABX[_xk] = {g: ex.submit(d1part, {"andGroup": {"expressions": [_f65, DAB_(g)]}}, J[_xk][1], today) for g in ("ABC" if _xk == "v1_6_8" else "AB")}   # Guy, Dec 8: "1.6.8+ (includes 1.6.9) has a group C"
         DAB65 = DABX.get("v1_6_5") or {}
         TL = {"all": ex.submit(tiles, vers, True)}
         TL.update({k: ex.submit(tiles, v[0], False, START if k == "pre" else v[1], v[2]) for k, v in J.items()})
         for _xk in ("v1_6_5", "v1_6_8"):   # Guy, Dec 5: "show the a/b group split on anything 1.6.x" (cards + pop-ups, both pages); difficulty test = 1.6.5 to 1.6.7 and 1.6.8+ cards
             if _xk in J:
-                TL.update({_xk + g: ex.submit(tiles, J[_xk][0], False, J[_xk][1], J[_xk][2], DAB_(g)) for g in "AB"})   # Guy, Dec 5: "split by difficulty group"
+                TL.update({_xk + g: ex.submit(tiles, J[_xk][0], False, J[_xk][1], J[_xk][2], DAB_(g)) for g in ("ABC" if _xk == "v1_6_8" else "AB")})   # Guy, Dec 8: group C (SAJ) on 1.6.8+   # Guy, Dec 5: "split by difficulty group"
     out["quiet"] = {k: f.result() for k, f in Q.items()}
     out["d1ab"] = {g: f.result() for g, f in DAB.items()}
     out["d1dab"] = {g: f.result() for g, f in DAB65.items()}
@@ -784,7 +784,7 @@ def fetch(keys_dir, today):
         try:
             out["tiles"][k] = f.result()
         except Exception as x:   # Dec 5: the 1.6.0+ difficulty-group cards (v1_6_0A / v1_6_0B) can never break the report; the cards just show no split
-            if k not in ("v1_6_5A", "v1_6_5B", "v1_6_8A", "v1_6_8B"):
+            if k not in ("v1_6_5A", "v1_6_5B", "v1_6_8A", "v1_6_8B", "v1_6_8C"):
                 raise
             print(f"GROUP TILES {k} SKIPPED: {str(x)[:120]}", flush=True)
     # active players on every app version (the game events above only come from 1.3.1+)

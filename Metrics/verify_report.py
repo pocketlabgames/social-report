@@ -455,19 +455,19 @@ def _check_game(C, page, keys, today, G, on_sale):
                 C.same(f"Quiet start {_lab}: reached level 10 on day one", n1(_cl[5], r"<small>([\d,]+) of") or 0, _l10, 1)
         # Guy, Dec 3: Day-1 by version shows the 1.5.3+ total only, no per-version sub-groups
         _dvs = re.findall(r"<div class='dvg dvs' hidden><div class='dvh'>(.*?)</div>", page)   # Guy, Dec 5: folded until 1.6.0+ is clicked
-        C.true("Day-1 by version: sub-groups only under 1.6.x groups (1.6.0 to 1.6.4: Group A/B; 1.6.5 to 1.6.7 and 1.6.8+: Classic/Tougher)", sorted(_dvs) == sorted(["Group A", "Group B"] + ["Group A · Classic", "Group B · Tougher"] * 2) and all(f"<div class='dvg dva'><div class='dvh'>{_l}</div>" in page for _l in ("1.6.0 to 1.6.4", "1.6.5 to 1.6.7", "1.6.8+")), f"{_dvs}")   # Guy, Dec 3 / Dec 7: A/B split on every 1.6.x group
+        C.true("Day-1 by version: sub-groups only under 1.6.x groups (1.6.0 to 1.6.4: Group A/B; 1.6.5 to 1.6.7 and 1.6.8+: Classic/Tougher)", sorted(_dvs) == sorted(["Group A", "Group B"] + ["Group A · Classic", "Group B · Tougher"] * 2 + ["Group C · SAJ"]) and all(f"<div class='dvg dva'><div class='dvh'>{_l}</div>" in page for _l in ("1.6.0 to 1.6.4", "1.6.5 to 1.6.7", "1.6.8+")), f"{_dvs}")   # Guy, Dec 3 / Dec 7: A/B split on every 1.6.x group
         C.true("Day-1 by version: no per-version rows under 1.5.3", "<div class='dvh'>1.5.3</div>" not in page and "<div class='dvh'>1.5.3 to 1.5.7</div>" in page and "<div class='dvh'>1.6.0 to 1.6.4</div>" in page, "sub-groups still on the page")
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         _qab = re.findall(r"<tr class='qv[^']*' hidden><td>(.*?)</td>", _qh)   # Guy, Dec 5: folded until 1.6.0+ is clicked
         # Guy, Dec 5 "show the a/b group split on anything 1.6.x" + Dec 7 ("Mistakes like this shouldn't happen"): every 1.6.x group in First levels
         # AND Day-1 by version has its group rows (1.6.0 to 1.6.4: Group A/B; 1.6.5+: Group A · Classic / Group B · Tougher), folded right after it
-        _ABW = {"1.6.0 to 1.6.4": ["Group A", "Group B"], "1.6.5 to 1.6.7": ["Group A · Classic", "Group B · Tougher"], "1.6.8+": ["Group A · Classic", "Group B · Tougher"]}   # Guy, Dec 8
+        _ABW = {"1.6.0 to 1.6.4": ["Group A", "Group B"], "1.6.5 to 1.6.7": ["Group A · Classic", "Group B · Tougher"], "1.6.8+": ["Group A · Classic", "Group B · Tougher", "Group C · SAJ"]}   # Guy, Dec 8
         for _vl, _gl in _ABW.items():
             _m = re.search(r"<tr[^>]* data-ab=1><td><b>" + re.escape(_vl) + r"</b>.*?</tr>((?:<tr class='qv[^']*' hidden><td>.*?</td>.*?</tr>)*)", _qh)
             C.true(f"First levels: {_vl} has its A/B group rows", bool(_m) and re.findall(r"<tr class='qv[^']*' hidden><td>(.*?)</td>", _m.group(1)) == _gl, f"{_m.group(1)[:120] if _m else 'no fold row'}")
             _dm = re.search(r"<div class='dvg dva'><div class='dvh'>" + re.escape(html.escape(_vl)) + r"</div>", page)
             _dsub = re.findall(r"<div class='dvg dvs' hidden><div class='dvh'>(.*?)</div>", page[_dm.end():][:20000]) if _dm else []
-            C.true(f"Day-1 by version: {_vl} has its A/B group rows", bool(_dm) and [html.unescape(x) for x in _dsub[:2]] == _gl, f"{_dsub[:2]}")
+            C.true(f"Day-1 by version: {_vl} has its A/B group rows", bool(_dm) and [html.unescape(x) for x in _dsub[:len(_gl)]] == _gl, f"{_dsub[:len(_gl)]}")   # Dec 8: 1.6.8+ has 3 (A, B, C)
         _Q = G.get("quiet") or {}
         C.true("First levels: Group A + Group B = 1.6.0+ new players (no No group row)", "<td>No group</td>" not in _qh and sum((_Q.get("after160" + g) or {}).get("n", 0) for g in "AB") == (_Q.get("after160") or {}).get("n", 0), f"A {(_Q.get('after160A') or {}).get('n')} + B {(_Q.get('after160B') or {}).get('n')} vs {(_Q.get('after160') or {}).get('n')}")   # Guy, Dec 4: "Remove the no group player from 1.6.0+"
         C.true("First levels: no per-version rows under 1.5.3", "<td>1.5.3</td>" not in _qh and "<b>1.5.3 to 1.5.7</b>" in _qh and "<b>1.6.0 to 1.6.4</b>" in _qh and "<b>1.6.5 to 1.6.7</b>" in _qh and "<b>1.6.8+</b>" in _qh, "sub-rows still on the page")

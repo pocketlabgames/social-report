@@ -1527,17 +1527,18 @@ def game_section():
         if v not in ("v1_6_5", "v1_6_8") or not (TG.get(v + "A") or TG.get(v + "B")):   # Guy, Dec 8: 1.6.5 to 1.6.7 and 1.6.8+
             return T
         k = t + "|" + w
-        if not any(((TG.get(v + g) or {}).get(k) or {}).get("players") for g in "AB"):   # no player in either difficulty group yet (1.6.5 not out): plain cards
+        GS = "ABC" if v == "v1_6_8" else "AB"   # Guy, Dec 8: "1.6.8+ (includes 1.6.9) has a group C" (C = SAJ economy)
+        if not any(((TG.get(v + g) or {}).get(k) or {}).get("players") for g in GS):   # no player in any difficulty group yet (1.6.5 not out): plain cards
             return T
-        TA, TB = mk_tiles(v + "A", t, w), mk_tiles(v + "B", t, w)
-        NM = {"A": "Classic", "B": "Tougher"}   # Guy, Dec 5: A = "existing difficulty", B = "increased difficulty", "or something catchy"
+        TX = {g: mk_tiles(v + g, t, w) for g in GS}
+        NM = {"A": "Classic", "B": "Tougher", "C": "SAJ"}   # Guy, Dec 5: A = "existing difficulty", B = "increased difficulty", "or something catchy"; Dec 8: C = SAJ economy
         out = []
         for i, x in enumerate(T):
-            a_, b_ = (TA[i] if i < len(TA) else ("—", "", "")), (TB[i] if i < len(TB) else ("—", "", ""))
-            line = f"<i class='gab'>Classic {e(a_[0])} · Tougher {e(b_[0])}</i>"
+            Y = {g: (TX[g][i] if i < len(TX[g]) else ("—", "", "")) for g in GS}
+            line = "<i class='gab'>" + " · ".join(f"{NM[g]} {e(Y[g][0])}" for g in GS) + "</i>"
             tab = ("<table class='cmnt abtab'><tr class='rwh'><td>Difficulty</td><td>" + e(x[1]) + "</td><td></td></tr>"
-                   + "".join(f"<tr><td class='cmnm'>{g} · {NM[g]}</td><td><b>{e(y[0])}</b></td><td>{e(y[2])}</td></tr>" for g, y in (("A", a_), ("B", b_)))
-                   + "</table><p class='cmne'>Difficulty test: A · Classic = existing difficulty, B · Tougher = increased difficulty. Players with no group are only in the main number.</p>")
+                   + "".join(f"<tr><td class='cmnm'>{g} · {NM[g]}</td><td><b>{e(Y[g][0])}</b></td><td>{e(Y[g][2])}</td></tr>" for g in GS)
+                   + "</table><p class='cmne'>Difficulty test: A · Classic = existing difficulty, B · Tougher = increased difficulty" + (", C · SAJ = SAJ economy" if "C" in GS else "") + ". Players with no group are only in the main number.</p>")
             out.append((x[0], x[1], x[2], line) + ((tab + x[3],) + tuple(x[4:]) if len(x) > 3 else (tab,)))
         return out
 
@@ -1620,7 +1621,7 @@ def game_section():
                 GR += [{**((G.get("d1ab") or {}).get(g) or {}), "label": f"Group {g}", "sub": 1} for g in "AB"]
             _dk = {"v1_6_5": "d1dab", "v1_6_8": "d1dab168"}.get(_xk)   # Guy, Dec 7: 1.6.5+ by difficulty group, folded like 1.6.0's; Dec 8: 1.6.5 to 1.6.7 and 1.6.8+ each
             if _dk and G.get(_dk):
-                GR += [{**((G.get(_dk) or {}).get(g) or {}), "label": f"Group {g} · {n}", "sub": 1} for g, n in (("A", "Classic"), ("B", "Tougher"))]
+                GR += [{**((G.get(_dk) or {}).get(g) or {}), "label": f"Group {g} · {n}", "sub": 1} for g, n in (("A", "Classic"), ("B", "Tougher"), ("C", "SAJ")) if g != "C" or _xk == "v1_6_8"]   # Guy, Dec 8: group C on 1.6.8+
             # Guy, Dec 3: "remove the sub-items that break out 1.5.3": 1.5.3+ total only, no per-version rows
         if not GR:
             return ""
@@ -1649,7 +1650,7 @@ def game_section():
                         f"<div class='dvc{' open' if hi > MX else ''}' style='left:{min(lo, MX) / MX * 100:.1f}%;width:{(min(hi, MX) - min(lo, MX)) / MX * 100:.1f}%'></div>{cut}</div>"
                         f"<span class='dvv'>{p:.0f}%<small>{kn[0]:,} of {kn[1]:,}</small></span></div>")   # Guy, Dec 1: "this still looks wrong" (· too early wrapped rows to 2 lines; faded = too early, see the note)
             out += "</div>"
-        PH_AB = lambda lab: [("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0 to 1.6.4" else ([("dvg dvs", "Group A · Classic"), ("dvg dvs", "Group B · Tougher")] if lab.startswith("1.6.") else [])
+        PH_AB = lambda lab: [("dvg dvs", "Group A"), ("dvg dvs", "Group B")] if lab == "1.6.0 to 1.6.4" else ([("dvg dvs", "Group A · Classic"), ("dvg dvs", "Group B · Tougher")] + ([("dvg dvs", "Group C · SAJ")] if lab == "1.6.8+" else []) if lab.startswith("1.6.") else [])
         for lab in G.get("vxwait") or []:   # Guy, Nov 28: on the App Store, no new players in Google Analytics yet
             for cls, hd in [("dvg", lab)] + PH_AB(lab):   # Guy, Dec 3: 1.6.0+ A/B groups; Dec 8: every 1.6.x group
                 out += f"<div class='{cls}{" dva" if cls == "dvg" and PH_AB(lab) else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>no players yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
@@ -1684,7 +1685,7 @@ def game_section():
         for i in range(6):
             _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m]   # Guy, Dec 5: "Never asked for the limit of 20 players": the true highest, any group size
             BEST[i] = max(_v) if _v else None
-        ABQ = {"1.6.0 to 1.6.4": ("after160", {"A": "Group A", "B": "Group B"}), "1.6.5 to 1.6.7": ("after165", {"A": "Group A · Classic", "B": "Group B · Tougher"}), "1.6.8+": ("after168", {"A": "Group A · Classic", "B": "Group B · Tougher"})}   # Guy, Dec 7: 1.6.5+ by difficulty group too
+        ABQ = {"1.6.0 to 1.6.4": ("after160", {"A": "Group A", "B": "Group B"}), "1.6.5 to 1.6.7": ("after165", {"A": "Group A · Classic", "B": "Group B · Tougher"}), "1.6.8+": ("after168", {"A": "Group A · Classic", "B": "Group B · Tougher", "C": "Group C · SAJ"})}   # Guy, Dec 8: 1.6.8+ has a group C   # Guy, Dec 7: 1.6.5+ by difficulty group too
         ab_rows = lambda a: "".join(f"<tr class='qv{'' if (Q.get(ABQ[a][0] + g) or {}).get('n') else ' w'}' hidden><td>{nm}</td>{cells(Q.get(ABQ[a][0] + g) or {})}</tr>" for g, nm in ABQ[a][1].items())
         _hasab = lambda a: a in ABQ and any(ABQ[a][0] + g in Q for g in "AB")
         body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if _hasab(a) else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows(a) if _hasab(a) else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
