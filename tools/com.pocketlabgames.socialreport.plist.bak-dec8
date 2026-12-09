@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.pocketlabgames.socialreport</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/gh</string>
+		<string>workflow</string>
+		<string>run</string>
+		<string>report.yml</string>
+		<string>-R</string>
+		<string>pocketlabgames/social-report</string>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/guydifa/Library/Logs/beakerlab-report-trigger.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/guydifa/Library/Logs/beakerlab-report-trigger.log</string>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Minute</key>
+			<integer>4</integer>
+		</dict>
+		<dict>
+			<key>Minute</key>
+			<integer>34</integer>
+		</dict>
+	</array>
+</dict>
+</plist>

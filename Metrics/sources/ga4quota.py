@@ -1,7 +1,7 @@
 """Guy, Dec 5 ("How often could social report refresh ... without an issue?" / "Yes"): measure Google Analytics token use.
 Every GA4 question asks Google to return its quota with the answer (returnPropertyQuota). This adds up the tokens each step used
 and keeps the latest "left this hour / left today" figures, then prints one line per step. Questions and answers are unchanged."""
-import threading
+import random, threading, time
 
 from .test_devices import fit
 
@@ -22,6 +22,27 @@ def _note(q):
                     USED["day_start"] = v + ((q.get(f) or {}).get("consumed") or 0)
 
 
+# Dec 8: GA4 refuses when more than 10 questions are open at once on the property ("Exhausted concurrent requests quota"), counting
+# everyone: this report, the data check, the hourly watch and other Mac tools. A refusal used to fail the whole Game stats pull, which
+# retried from scratch (5-12 min each) and after 3 tries showed old numbers ("Google Analytics didn't answer", 4 of 30 runs Dec 8).
+# Now: at most 5 open at once from this process, and a busy refusal (or a 500/503 hiccup) waits and asks the same question again.
+# A spent hourly/daily token quota is not retried (waiting minutes would not help).
+_GATE = threading.BoundedSemaphore(5)
+_WAITS = [2, 4, 8, 15, 25, 40]   # ~95 s in all before giving up on one question
+
+
+def _again(r):
+    if r.status_code in (500, 502, 503, 504):
+        return True
+    if r.status_code == 429:
+        try:
+            m = r.text
+        except Exception:
+            m = ""
+        return "concurrent" in m.lower()
+    return False
+
+
 def post(s, url, json=None, **k):
     """Same as s.post(url, json=...) for a GA4 Data API call, plus the token count."""
     if isinstance(json, dict):   # Dec 7: every question passes test_devices.fit (GA4 field limit: report 9, funnel 10)
@@ -29,7 +50,14 @@ def post(s, url, json=None, **k):
             json = {**json, "requests": [{**fit(b), "returnPropertyQuota": True} for b in json["requests"]]}
         else:
             json = {**fit(json), "returnPropertyQuota": True}
-    r = s.post(url, json=json, **k)
+    with _GATE:   # Dec 8 (Guy: "Fix it for good, it keeps happening"): one gate for every GA4 question in this process (game stats, retention, data check)
+        for wait in _WAITS + [None]:
+            r = s.post(url, json=json, **k)
+            if not _again(r) or wait is None:
+                break
+            with _LOCK:
+                USED["retried"] = USED.get("retried", 0) + 1
+            time.sleep(wait + random.random() * 2)   # wait for the busy moment to pass, then ask the SAME question again
     try:
         if r.ok:
             j = r.json()
@@ -47,5 +75,5 @@ def post(s, url, json=None, **k):
 
 def line(step):
     u = USED
-    return (f"GA4 TOKENS {step}: used {u['tokens']} in {u['asked']} calls; left this hour: project {u['proj_hour_left']} of 14,000, "
+    return (f"GA4 TOKENS {step}: used {u['tokens']} in {u['asked']} calls ({u.get('retried', 0)} asked again after a busy answer); left this hour: project {u['proj_hour_left']} of 14,000, "
             f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000")
