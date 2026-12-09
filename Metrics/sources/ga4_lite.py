@@ -68,7 +68,8 @@ def fetch(keys_dir, today):
     if not creds.valid:
         creds.refresh(Request())
     s = AuthorizedSession(creds)
-    _td_load(s)   # Dec 7: day's test-device list into NO_CT
+    from .ga4_game_lite import _live_known
+    _td_load(s, _live_known(keys_dir))   # Dec 7: day's test-device list into NO_CT
     span = lambda a, b: [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
     d1days = span(dt.date(2026, 11, 1), today - dt.timedelta(days=2))   # every complete start day since Nov 1 (chart) incl. the last 7 (badge)
     d7days = span(today - dt.timedelta(days=14), today - dt.timedelta(days=8))

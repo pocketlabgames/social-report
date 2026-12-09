@@ -331,12 +331,18 @@ def _live(keys_dir):
     return (ver, day) if ver else (FIRST, START)
 
 
+def _live_known(keys_dir):
+    """The App Store's version, or () when neither App Store Connect nor Apple's lookup answered (Dec 9: the test-device filter must never guess)."""
+    v, day = _live(keys_dir)
+    return () if (v, day) == (FIRST, START) else v
+
+
 def fetch(keys_dir, today):
     creds = Credentials.from_authorized_user_file(os.path.join(keys_dir, "ga4-token.json"), SCOPES)
     if not creds.valid:
         creds.refresh(Request())
     s = AuthorizedSession(creds)
-    _td_load(s)   # Dec 7: day's test-device list into NO_CT
+    _td_load(s, _live_known(keys_dir))   # Dec 7: day's test-device list into NO_CT; Dec 9: + versions not on the App Store yet
     rng = lambda days, end=0: {"startDate": max(today - dt.timedelta(days=days), START).isoformat(), "endDate": max(today - dt.timedelta(days=end), START).isoformat()}
     ev = lambda name: {"filter": {"fieldName": "eventName", "stringFilter": {"value": name}}}
     d14, d7, dall = rng(14), rng(6, 0), rng(9999)   # d7 = last 7 days incl. today (Guy, Nov 21: "All versions should include today too"); dall = everything since Nov 1

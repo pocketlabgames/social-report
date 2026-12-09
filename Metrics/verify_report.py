@@ -241,7 +241,8 @@ def _check_game(C, page, keys, today, G, on_sale):
     if not creds.valid:
         creds.refresh(Request())
     s = AuthorizedSession(creds)
-    _td_load(s)   # Dec 7: day's test-device list into NO_CT
+    from sources.ga4_game_lite import _live_known
+    _td_load(s, _live_known(keys))   # Dec 7: day's test-device list into NO_CT
 
     def run(dates, dims=(), metrics=("activeUsers",), flt=None):
         body = {"dateRanges": [{"startDate": dates[0].isoformat(), "endDate": dates[1].isoformat()}], "dimensions": [{"name": d} for d in dims], "metrics": [{"name": m} for m in metrics], "limit": 100000}   # Nov 21: 2,000 rows cut off date x eventName (per-level events), so super_solve on 11/17 read 0

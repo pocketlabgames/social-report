@@ -6,6 +6,10 @@ Same rules as Beaker Lab tools/test_devices.py. A device = region + city + devic
   3. Builds never released: appVersion 1.5.8.
   4. Reinstall-per-build devices: first_open on 2+ different app versions since Oct 20 AND never a level_start on level 2
      (App Review / test phones reinstall every build and stop in level 1; real players install once and update).
+  5. Apple reviewers (Guy, Dec 9 2026: "exclude Apple's reviewers from the report"): a device in an Apple-area California city (APPLE_CITIES)
+     that never reached level 2 or higher since Oct 20, even with one install. "Level 2 or higher", not "started level 2": a San Jose player on
+     levels 9-12 came in with saved progress and has no level 2 start. Inferred from place + pattern, not confirmed by Apple.
+  6. Versions newer than the one on the App Store now (App Review / TestFlight); read live, so a version comes back in by itself on release day.
 The device list is rebuilt once a day (Eastern) and saved in Metrics/test-devices.json.
 NO_CT is one shared dict: load() fills it in place, so every module that holds it uses the same filter."""
 import datetime as dt
@@ -16,6 +20,23 @@ from zoneinfo import ZoneInfo
 PROP = "558070583"
 SINCE = "2026-10-20"
 NEVER_RELEASED = ["1.5.8"]
+APPLE_CITIES = ["Cupertino", "San Jose", "Santa Clara", "Saratoga", "Sunnyvale", "Mountain View", "Los Altos", "Los Altos Hills", "Campbell", "Los Gatos", "Boulder Creek"]
+RULE = f"v2 Dec 9: 2+ versions since {SINCE} and no level_start 2; or Apple-area city and never level 2+"   # a new text rebuilds the saved list
+
+
+def _vt(v):
+    try:
+        return tuple(int(x) for x in v.split("."))
+    except ValueError:
+        return ()
+
+
+def _any(name, values):
+    return {"filter": {"fieldName": name, "inListFilter": {"values": list(values)}}}
+
+
+AREA = [_any("city", APPLE_CITIES), {"filter": {"fieldName": "region", "stringFilter": {"matchType": "EXACT", "value": "California"}}}]
+LV2 = [_any("eventName", ["level_start", "level_end"]), {"notExpression": _any("customEvent:level", ["1", "(not set)", ""])}]
 CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "test-devices.json")
 D = ["region", "city", "deviceModel", "operatingSystemVersion"]
 
@@ -43,6 +64,27 @@ def _rep(s, ev, extra=None):
     r = s.post(f"https://analyticsdata.googleapis.com/v1beta/properties/{PROP}:runReport", json=body, timeout=90)
     r.raise_for_status()
     return [tuple(v["value"] for v in x.get("dimensionValues", [])) for x in r.json().get("rows", [])]
+
+
+def _vals(s, dims, ex, end="yesterday"):
+    body = {"dateRanges": [{"startDate": SINCE, "endDate": end}], "dimensions": [{"name": d} for d in dims], "metrics": [{"name": "eventCount"}], "limit": 100000}
+    if ex:
+        body["dimensionFilter"] = {"andGroup": {"expressions": ex}}
+    r = s.post(f"https://analyticsdata.googleapis.com/v1beta/properties/{PROP}:runReport", json=body, timeout=90)
+    r.raise_for_status()
+    return {tuple(v["value"] for v in x.get("dimensionValues", [])) for x in r.json().get("rows", [])}
+
+
+UNRELEASED = []
+
+
+def _unreleased(s, live):
+    """Versions GA4 has seen that are newer than the App Store's (rule 6). live = version tuple, () = unknown: nothing is dropped."""
+    try:
+        return sorted(v for (v,) in _vals(s, ["appVersion"], [], "today") if _vt(v) > tuple(live)) if live else []
+    except Exception as e:
+        print(f"test devices: unreleased versions not read ({type(e).__name__})")
+        return list(UNRELEASED)
 
 
 def _ct(s):
@@ -119,8 +161,8 @@ def fit(body):
     return out
 
 
-def load(s):
-    """Fill NO_CT with the day's device list (rule 4). One rebuild per Eastern day; the saved list is used if GA4 fails."""
+def load(s, live=()):
+    """Fill NO_CT with the day's device list (rules 4 and 5) and the versions not released yet (rule 6; live = the App Store's version). One rebuild per Eastern day; the saved list is used if GA4 fails."""
     today = str(dt.datetime.now(ZoneInfo("America/New_York")).date())
     try:
         c = json.load(open(CACHE))
@@ -128,23 +170,26 @@ def load(s):
         c = {}
     devs = [tuple(d) for d in c.get("devices", [])]
     ct = [tuple(d) for d in c.get("ct", [])]
-    if c.get("day") != today or not ct:
+    if c.get("day") != today or c.get("rule") != RULE or not ct:
         try:
             vers = {}
             for k in _rep(s, "first_open"):
                 vers.setdefault(k[:4], set()).add(k[4])
             reached2 = {k[:4] for k in _rep(s, "level_start", [_f("customEvent:level", "2")])}
-            devs = sorted(d for d, v in vers.items() if len(v) >= 2 and d not in reached2)
+            apple = _vals(s, D, AREA) - _vals(s, D, AREA + LV2)   # rule 5
+            devs = sorted({d for d, v in vers.items() if len(v) >= 2 and d not in reached2} | apple)
             ct = _ct(s)
-            json.dump({"day": today, "rule": "first_open on 2+ versions since " + SINCE + ", never level_start 2", "devices": devs, "ct": ct}, open(CACHE, "w"), indent=1)
+            json.dump({"day": today, "rule": RULE, "devices": devs, "ct": ct}, open(CACHE, "w"), indent=1)
         except Exception as e:
             print(f"test devices: rebuild failed ({type(e).__name__}: {str(e)[:120]}), using the {len(devs)} saved")
     DEVICES[:] = devs
-    ex = list(FIXED)
+    UNRELEASED[:] = _unreleased(s, live)
+    new = [{"notExpression": _f("appVersion", v)} for v in UNRELEASED]
+    ex = list(FIXED) + new
     if devs:
         ex.append({"notExpression": {"orGroup": {"expressions": [{"andGroup": {"expressions": [_f(d, v) for d, v in zip(D, x)]}} for x in devs]}}})
     NO_CT["andGroup"]["expressions"][:] = ex
     keys = sorted({d[1:] for d in devs} | set(ct))
     CT_DEVICES[:] = ct
-    NO_CT_LITE["andGroup"]["expressions"][:] = list(LITE_FIXED) + ([{"notExpression": {"orGroup": {"expressions": [{"andGroup": {"expressions": [_f(d, v) for d, v in zip(D[1:], x)]}} for x in keys]}}}] if keys else [])
+    NO_CT_LITE["andGroup"]["expressions"][:] = list(LITE_FIXED) + new + ([{"notExpression": {"orGroup": {"expressions": [{"andGroup": {"expressions": [_f(d, v) for d, v in zip(D[1:], x)]}} for x in keys]}}}] if keys else [])
     return devs
