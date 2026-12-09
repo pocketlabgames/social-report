@@ -1,6 +1,6 @@
 {
  "day": "2026-12-09",
- "rule": "first_open on 2+ versions since 2026-10-20, never level_start 2",
+ "rule": "v2 Dec 9: 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
    "(not set)",
@@ -34,6 +34,42 @@
   ],
   [
    "California",
+   "Boulder Creek",
+   "iPhone12,8",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Campbell",
+   "iPhone12,3",
+   "27.0.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone12,1",
+   "27.0.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone16,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone17,2",
+   "27.0.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone17,2",
+   "27.2"
+  ],
+  [
+   "California",
    "Cupertino",
    "iPhone17,2",
    "27.2.1"
@@ -42,6 +78,12 @@
    "California",
    "Cupertino",
    "iPhone19,4",
+   "27.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone99,10",
    "27.1"
   ],
   [
@@ -58,8 +100,44 @@
   ],
   [
    "California",
+   "Los Altos",
+   "iPhone17,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Los Altos",
+   "iPhone99,10",
+   "27.1"
+  ],
+  [
+   "California",
+   "Los Altos Hills",
+   "iPhone17,1",
+   "27.0.1"
+  ],
+  [
+   "California",
+   "Los Gatos",
+   "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Mountain View",
+   "iPhone16,2",
+   "27.2.1"
+  ],
+  [
+   "California",
    "Mountain View",
    "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPad14,1",
    "27.2.1"
   ],
   [
@@ -71,7 +149,67 @@
   [
    "California",
    "San Jose",
+   "iPad8,9",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone12,3",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone12,5",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone13,2",
+   "18.5"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone17,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
    "iPhone17,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone18,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "San Jose",
+   "iPhone99,10",
+   "27.1"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPad13,8",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPhone12,3",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Santa Clara",
+   "iPhone14,6",
    "27.2.1"
   ],
   [
@@ -107,6 +245,12 @@
   [
    "California",
    "Saratoga",
+   "iPhone12,1",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
    "iPhone12,3",
    "27.2.1"
   ],
@@ -119,8 +263,32 @@
   [
    "California",
    "Saratoga",
+   "iPhone14,2",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone17,1",
+   "27.0.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone17,1",
+   "27.2"
+  ],
+  [
+   "California",
+   "Saratoga",
    "iPhone17,1",
    "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone17,2",
+   "27.0.1"
   ],
   [
    "California",
@@ -131,8 +299,26 @@
   [
    "California",
    "Sunnyvale",
+   "iPad8,11",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
+   "iPad8,9",
+   "27.2.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
    "iPhone17,1",
    "27.2.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
+   "iPhone17,2",
+   "27.0.1"
   ],
   [
    "California",
