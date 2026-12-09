@@ -1427,6 +1427,18 @@ def game_section():
                 continue
             x = g[max(i for i, v in enumerate(GB_) if v <= int(lv))] if lv.isdigit() and int(lv) >= 1 else ns if lv in ("", "(not set)") else oth
             x[1] += c; x[0] += c if oc == "win" else 0
+        KN = {"easy": "Easy", "normal": "Normal", "hard": "Hard", "super": "Super Hard"}   # Guy, Dec 9: "Win Rate by Level Type (easy, hard, puzzle, etc)": the type the game sends with each level (lvKind); recipe (puzzle) levels are off live (recipeOn 0)
+        kg = {}
+        for k, c in (B.get("winkd") or {}).items():
+            kd, oc = (k.split("|") + [""])[:2]
+            if oc in ("skip", "", "(not set)"):
+                continue
+            nm = KN.get(kd, "Type not sent (older versions)")
+            x = kg.setdefault(nm, [0, 0]); x[1] += c; x[0] += c if oc == "win" else 0
+        _ko = list(KN.values()) + ["Type not sent (older versions)"]
+        if kg:
+            kw, kt = sum(x[0] for x in kg.values()), sum(x[1] for x in kg.values())
+            top += "<p class='cmsec'>Win rate by level type</p>" + tbl(["Type", "Wins", "Tries", "Win rate"], [[n, f"{kg[n][0]:,}", f"{kg[n][1]:,}", P_(*kg[n])] for n in _ko if n in kg and kg[n][1]], ["Total", f"{kw:,}", f"{kt:,}", P_(kw, kt)], "Type = what the game sends with each level: Easy, Normal, Hard, Super Hard (event levels count under their type). Recipe (puzzle) levels are switched off live, so none show. Same tries as the table below.") + "<p class='cmsec'>Win rate by level</p>"
         rows = [[f"Levels {GN_(i)}", f"{w:,}", f"{t:,}", P_(w, t)] for i, (w, t) in enumerate(g) if t] + ([["Events and other", f"{oth[0]:,}", f"{oth[1]:,}", P_(*oth)]] if oth[1] else []) + ([["Level not sent (older versions)", f"{ns[0]:,}", f"{ns[1]:,}", P_(*ns)]] if ns[1] else [])
         tw, tt = sum(x[0] for x in g) + oth[0] + ns[0], sum(x[1] for x in g) + oth[1] + ns[1]
         return top + tbl(["Levels", "Wins", "Tries", "Win rate"], rows, ["Total", f"{tw:,}", f"{tt:,}", P_(tw, tt)], "Tries = every go at a new level: a win, a restart, or leaving it (skips and replays left out), same as the card. First-try wins (no restart, no paid help) come once the next game version sends them.")
@@ -1946,6 +1958,7 @@ CMAP_CSS = """
 .cmo[hidden]{display:none}
 .cmc{background:var(--card);color:var(--ink);border-radius:16px;max-width:980px;width:100%;padding:18px 20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.3);position:relative}
 .cmh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-right:40px}
+.cmsec{margin:16px 0 4px;font-weight:600;font-size:16px}
 .cmh h2{margin:0;font-size:22px} .cmh small{color:var(--muted);font-size:13px}
 .cmx{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--ink2);font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
 #cmsvg{width:100%;height:auto;display:block;margin:10px 0 4px}

@@ -39,7 +39,7 @@ def _again(r):
             m = r.text
         except Exception:
             m = ""
-        return "concurrent" in m.lower()
+        return "concurrent" in m.lower() or "<html" in m[:200].lower()   # Dec 9: Google's "Sorry..." busy page (HTML, not a JSON quota answer) is a short traffic block: ask again
     return False
 
 

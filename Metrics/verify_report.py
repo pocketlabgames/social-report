@@ -669,6 +669,18 @@ def _check_game(C, page, keys, today, G, on_sale):
         for g_, (w_, n_) in _wg.items():
             C.same(f"Win rate pop-up {g_}: attempts", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
             C.same(f"Win rate pop-up {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
+        # Guy, Dec 9: "Win Rate by Level Type" on top: own pull by level type; both tables count the same tries
+        _KN = {"easy": "Easy", "normal": "Normal", "hard": "Hard", "super": "Super Hard"}; _wk = {}
+        for (d_, o_), (n_,) in run(d7, ["customEvent:kind", "customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "lv_left"))):
+            if o_ in ("skip", "", "(not set)"):
+                continue
+            x_ = _wk.setdefault(_KN.get(d_, "Type not sent (older versions)"), [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
+        _tm = re.search(r"<template class='lvt' data-t='Win rate by level'>(.*?)</template>", _s0, re.S)
+        _tots = re.findall(r"<tr class='rwtot'>(.*?)</tr>", _tm.group(1)) if _tm else []
+        C.true("Win rate pop-up: level type table on top, same total as the level table", bool(_tm) and _tm.group(1).find("Win rate by level type") >= 0 and len(_tots) == 2 and _tots[0] == _tots[1], f"{len(_tots)} tables")
+        for g_, (w_, n_) in _wk.items():
+            C.same(f"Win rate pop-up type {g_}: attempts", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
+            C.same(f"Win rate pop-up type {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
         # Ads by type: views = the card; income own pull (ad_revenue by kind)
         _r, _t = _pop("Ads by type")
         C.true("Ads pop-up: views add up to the card", bool(_t) and _i(_t[0]) == sum(kind.values()) or abs(_i(_t[0] if _t else 0) - sum(kind.values())) <= wobble(sum(kind.values())), f"{_t}")

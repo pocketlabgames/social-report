@@ -514,6 +514,7 @@ def fetch(keys_dir, today):
         sh, shu = add(q(["customEvent:kind"], ["eventCount"], ev("share_done")), lambda d: d[1]), add(q([], ["totalUsers"], ev("share_done")))
         # Guy, Nov 28: "make all the cards in that area clickable": breakdowns for the card pop-ups
         byv = add(q(["appVersion"], ["activeUsers"]), lambda d: d[1])   # players by version (a player on two versions counts in both)
+        wkd = add(q(["customEvent:kind", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # 2 fields: level + type + outcome went past GA4's 9-field cap   # Guy, Dec 9: "Win Rate by Level Type (easy, hard, puzzle, etc)" on top of the Win rate pop-up
         wlv = add(q(["customEvent:key", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # tries by level and outcome (lv_left, Dec 5)
         # Guy, Dec 5: first-try win rate (first_try / help arrive as text from save 769, 1.6.5 (171)). GA4 allows 9 fields per question (filters count),
         # so two small questions: help is only sent on wins, so first_try 1 + help 0 = won first try with no paid help; skips come off the tries.
@@ -630,7 +631,7 @@ def fetch(keys_dir, today):
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
                                     "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7),
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], roff[k]], "rfull": rfull[k],
-                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh),
+                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh),
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}
