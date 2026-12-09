@@ -79,27 +79,36 @@ def _num(pattern, page, cast=float):
 def _sales(keys):
     """Every day since launch straight from Apple: {date: rows}; days Apple hasn't posted are left out."""
     c = json.load(open(os.path.join(keys, "asc-metrics.json")))
-    now = int(time.time())
-    tok = jwt.encode({"iss": c["issuer_id"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"}, open(os.path.join(keys, c["key_file"])).read(), algorithm="ES256", headers={"kid": c["key_id"], "typ": "JWT"})
-    head = {"Authorization": "Bearer " + tok}
+    _pk = open(os.path.join(keys, c["key_file"])).read()
+    def _head():   # Dec 8 (run 48210020794: one day answered 401): a fresh token per ask, so a refused or aged token is never reused
+        now = int(time.time())
+        return {"Authorization": "Bearer " + jwt.encode({"iss": c["issuer_id"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"}, _pk, algorithm="ES256", headers={"kid": c["key_id"], "typ": "JWT"})}
+    head = _head()
 
     def one(d):
-        for _ in range(3):
-            r = requests.get("https://api.appstoreconnect.apple.com/v1/salesReports", headers=head, timeout=60,
+        for _try in range(5):
+            r = requests.get("https://api.appstoreconnect.apple.com/v1/salesReports", headers=_head(), timeout=60,
                              params={"filter[frequency]": "DAILY", "filter[reportType]": "SALES", "filter[reportSubType]": "SUMMARY", "filter[vendorNumber]": c["vendor_number"], "filter[reportDate]": d, "filter[version]": "1_1"})
             if r.status_code == 404 or (r.status_code >= 500 and d == (dt.date.today() - dt.timedelta(days=1)).isoformat()):   # Dec 3: Apple answers 500 for yesterday before it posts
                 return d, None
             if r.ok:
                 return d, list(csv.DictReader(io.StringIO(gzip.decompress(r.content).decode()), delimiter="\t"))
-            time.sleep(3)
+            time.sleep(3 * (_try + 1))
         raise RuntimeError(f"Apple sales report {d}: {r.status_code}")
     today = dt.date.today()
     days = [(LAUNCH + dt.timedelta(days=i)).isoformat() for i in range((today - LAUNCH).days)]
     with ThreadPoolExecutor(6) as ex:
         sales = dict(ex.map(one, days))
+    return {d: r for d, r in sales.items() if r is not None}, _on_sale(keys, head)
+
+
+def _on_sale(keys, head=None):   # Dec 8 (run 48210020794): the Game stats check reads this on its own when the store check fails first
+    if head is None:
+        c = json.load(open(os.path.join(keys, "asc-metrics.json"))); now = int(time.time())
+        head = {"Authorization": "Bearer " + jwt.encode({"iss": c["issuer_id"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"}, open(os.path.join(keys, c["key_file"])).read(), algorithm="ES256", headers={"kid": c["key_id"], "typ": "JWT"})}
     versions = requests.get(f"https://api.appstoreconnect.apple.com/v1/apps/{APP_ID}/appStoreVersions", headers=head, timeout=30, params={"filter[platform]": "IOS", "filter[appStoreState]": "READY_FOR_SALE", "limit": 20, "fields[appStoreVersions]": "versionString"})
     versions.raise_for_status()
-    return {d: r for d, r in sales.items() if r is not None}, [x["attributes"]["versionString"] for x in versions.json()["data"]]
+    return [x["attributes"]["versionString"] for x in versions.json()["data"]]
 
 
 def _ver(v):
@@ -984,7 +993,7 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
     page = open(html_path, encoding="utf-8").read()
     C = Checks()
     for name, step in (("Views", lambda: _check_views(C, page, snap, prev, stale, errors, plats)), ("App Store, downloads and money", lambda: C.__setattr__("on_sale", _check_store(C, page, keys, today))),
-                       ("Game stats", lambda: _check_game(C, page, keys, today, G, C.on_sale)), ("Social (est.)", lambda: _check_social_split(C, page)), ("App Store search", lambda: _check_search_chart(C, page)), ("Download sources", lambda: _check_sources(C))):
+                       ("Game stats", lambda: _check_game(C, page, keys, today, G, getattr(C, "on_sale", None) or _on_sale(keys))), ("Social (est.)", lambda: _check_social_split(C, page)), ("App Store search", lambda: _check_search_chart(C, page)), ("Download sources", lambda: _check_sources(C))):
         try:
             step()
         except Exception as e:
