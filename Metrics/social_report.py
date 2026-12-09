@@ -1491,7 +1491,7 @@ def game_section():
     def rem_pop(B):
         on, nn, off = (B.get("remind") or [0, 0, 0])[:3]; full = min(B.get("rfull", 0), on)
         rows = [["Full reminders", f"{full:,}", P_(full, nn)], ["Quiet reminders only", f"{on - full:,}", P_(on - full, nn)], ["Turned off", f"{off:,}", P_(off, nn)], ["No answer yet", f"{max(0, nn - on - off):,}", P_(max(0, nn - on - off), nn)]]
-        return tbl(["", "New players", "%"], rows, ["New players", f"{nn:,}", ""], "Quiet = Apple's trial (Notification Center only). A player who turned reminders on and later off counts in both rows.")
+        return tbl(["", "New players", "%"], rows, ["New players", f"{nn:,}", "100%" if nn else "—"], "Quiet = Apple's trial (Notification Center only). Each player is in one row: how their reminders stand now.")
 
     def buy_pop(r):
         pr = {}

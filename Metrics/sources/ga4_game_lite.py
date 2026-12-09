@@ -455,7 +455,7 @@ def fetch(keys_dir, today):
             row[kind[3:]], row[kind[3:] + "s"] = int(u), int(c)
     # Guy, Nov 21: "add quiet reminders opt-in rate". New players (first opened in the window, on these versions) who get reminders:
     # soft_provisional = Apple's quiet trial (game save 290+, 1.3.19+), soft_authorized / remind_allow = full permission; off = soft_denied / remind_off
-    R_ON, R_OFF = ["soft_provisional", "soft_authorized", "remind_allow"], ["soft_denied", "remind_off"]
+    R_ON, R_OFF = ["soft_provisional", "soft_authorized", "remind_allow"], ["soft_denied", "remind_off", "remind_deny"]   # Dec 9: + remind_deny ("no" to Apple's prompt)
     # Guy, Nov 16: the same tiles for the newest versions only (1.3.11+), from the first one's release day to today
     # Guy, Nov 19: and for the versions before 1.3.11, over the same number of days just before 1.3.11 came out (each 1.3.11+ tile compares to it)
     # Guy, Nov 25: "add another drop down: Today, last 7 days, this month, last month" + "clean up the section to make the cards and data consistent":
@@ -598,6 +598,17 @@ def fetch(keys_dir, today):
         _ron = _fun(s, _rd, fil, lambda d: (AND(INN("eventName", R_ON), INN("date", [d])), D(d)), first=True)
         ron, roff = {k: sum(min(_ron.get(d, 0), base.get(d, 0)) for d in FD[k]) for k, _, _ in PER}, {k: rq2(R_OFF, FD[k]) for k, _, _ in PER}   # Nov 28: turned off read 0 with the launch-first order
         rfull = {k: rq2(["soft_authorized", "remind_allow"], FD[k]) for k, _, _ in PER}   # Guy, Nov 28: full reminders (the rest of "on" = quiet only)
+        # Guy, Dec 9 ("This math seems off": 1 + 6 + 1 = 8 of 7 players, 114%): each player is in ONE row, by how reminders stand now. On = still on:
+        # players who were on and later turned off leave "on"; off, then back on (remind_on) leaves "off". Asked only where someone turned off.
+        def rq3(a, b, c, ds):   # funnel of three steps in order, players at the last
+            fd = INN("firstSessionDate", sorted(ds)); st = lambda x: L1 if x == "L1" else INN("eventName", x)
+            return _fun1(s, [AND(fil, fd, st(x), NO_CT) for x in (a, b, c)], min(D(d) for d in ds).isoformat(), today.isoformat())[2]
+        for k, _, _ in PER:
+            if roff[k]:
+                back = min(roff[k], rq3("L1", R_OFF, ["remind_on"], FD[k]))
+                gone = min(ron[k], roff[k], rq3(R_ON, "L1", R_OFF, FD[k]))   # was on at launch, then turned off
+                fgone = min(rfull[k], rq3("L1", ["soft_authorized", "remind_allow"], R_OFF, FD[k]))
+                roff[k] -= back; ron[k] -= max(0, gone - back); rfull[k] -= max(0, fgone - back)
         NEWN = {k: sum(base.get(d, 0) for d in FD[k]) for k, _, _ in PER}   # new players = first day on these versions, one number on every card
         # Nov 27: typical / top level of new players (played level 1): funnel L1 -> max level >= lv, asked only where the plain count could pass
         for k, _, _ in PER:
@@ -639,7 +650,7 @@ def fetch(keys_dir, today):
                                     "offers": sum(n for x, n in g(mv).items() if x.startswith("rewarded_offer_shown|")), "watched": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|")), "missed": sum(n for x, n in g(mv).items() if x.startswith("rewarded_unavailable|")), "watchu": g(mvu).get("n", 0),
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
                                     "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7),
-                                    "remind": [min(NEWN[k], ron[k]), NEWN[k], roff[k]], "rfull": rfull[k],
+                                    "remind": [min(NEWN[k], ron[k]), NEWN[k], min(roff[k], NEWN[k] - min(NEWN[k], ron[k]))], "rfull": rfull[k],
                                     "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh),
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],

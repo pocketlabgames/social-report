@@ -610,6 +610,11 @@ def _check_game(C, page, keys, today, G, on_sale):
         for _i in range((today - d7[0]).days + 1):
             _dk = (d7[0] + dt.timedelta(days=_i)).strftime("%Y%m%d"); _dd = d7[0] + dt.timedelta(days=_i)
             _ro += funnel(_dd, _dd, [AND(wk, has("firstSessionDate", _dk), has("date", _dk), among("eventName", ["soft_provisional", "soft_authorized", "remind_allow"])), AND(wk, has("firstSessionDate", _dk), has("date", _dk), L1V)])[1]
+        # Dec 9 (Guy: "This math seems off"): on = still on, each player in one row; own funnels
+        _Roff, _Rl = among("eventName", ["soft_denied", "remind_off", "remind_deny"]), AND(_co, L1V)
+        _off = funnel(d7[0], d7[1], [_Rl, AND(_co, _Roff)])[1]; _bk = min(_off, funnel(d7[0], d7[1], [_Rl, AND(_co, _Roff), AND(_co, has("eventName", "remind_on"))])[2]) if _off else 0
+        _gone = min(_ro, _off, funnel(d7[0], d7[1], [AND(_co, among("eventName", ["soft_provisional", "soft_authorized", "remind_allow"])), _Rl, AND(_co, _Roff)])[2]) if _off else 0
+        _ro -= max(0, _gone - _bk); _off -= _bk
         _rt = tile("Reminders on")
         C.same("Reminders on: new players (7 days)", n1(_rt[1], r"of ([\d,]+) new players"), _rn, max(1, wobble(_rn)))
         C.same("Reminders on: players with reminders (7 days)", n1(_rt[1], r"^([\d,]+) of"), _ro, max(1, wobble(_ro)))
@@ -721,8 +726,9 @@ def _check_game(C, page, keys, today, G, on_sale):
             _rf = funnel(d7[0], d7[1], [AND(_co, L1V), AND(_co, among("eventName", ["soft_authorized", "remind_allow"]))])[1]
             C.same("Reminders pop-up: full + quiet = the card's on", _i(_r["Full reminders"][0]) + _i(_r["Quiet reminders only"][0]), n1(tile("Reminders on")[1], r"^([\d,]+) of"), 0)
             C.same("Reminders pop-up: turned off = the card", _i(_r["Turned off"][0]), n1(tile("Reminders on")[1], r"([\d,]+) turned off"), 0)
+            _fg = min(_rf, funnel(d7[0], d7[1], [AND(_co, L1V), AND(_co, among("eventName", ["soft_authorized", "remind_allow"])), AND(_co, _Roff)])[2]); _rf -= max(0, _fg - _bk)
             C.same("Reminders pop-up: full reminders", _i(_r["Full reminders"][0]), min(_rf, _ro), max(1, wobble(_rf)))
-            _off = funnel(d7[0], d7[1], [AND(_co, L1V), AND(_co, among("eventName", ["soft_denied", "remind_off"]))])[1]
+            C.same("Reminders pop-up: the four rows add up to the new players", sum(_i(_r[x][0]) for x in ("Full reminders", "Quiet reminders only", "Turned off", "No answer yet")), n1(tile("Reminders on")[1], r"of ([\d,]+) new players"), 0)
             C.same("Reminders: turned off (level 1 -> off)", n1(tile("Reminders on")[1], r"([\d,]+) turned off"), _off, max(1, wobble(_off)))
         else:
             C.true("Reminders pop-up", False, "missing")
