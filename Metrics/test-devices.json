@@ -1,5 +1,5 @@
 {
- "day": "2026-12-08",
+ "day": "2026-12-09",
  "rule": "first_open on 2+ versions since 2026-10-20, never level_start 2",
  "devices": [
   [
@@ -141,6 +141,12 @@
    "27.1"
   ],
   [
+   "Central Visayas",
+   "Cebu City",
+   "iPad15,7",
+   "27.2.1"
+  ],
+  [
    "Chhattisgarh",
    "Raipur",
    "iPhone15,5",
@@ -256,6 +262,12 @@
   ],
   [
    "Metro Manila",
+   "Manila",
+   "iPhone15,3",
+   "27.3"
+  ],
+  [
+   "Metro Manila",
    "Marikina",
    "iPad15,7",
    "27.2.1"
@@ -289,6 +301,12 @@
    "Quezon City",
    "iPhone17,3",
    "27.2.1"
+  ],
+  [
+   "Metro Manila",
+   "Taguig",
+   "iPad14,8",
+   "26.7.1"
   ],
   [
    "Nevada",
