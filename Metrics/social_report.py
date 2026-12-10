@@ -1522,7 +1522,7 @@ def game_section():
         oc = B.get("outcome") or {}; tries = sum(x for k, x in oc.items() if k not in ("skip", "", "(not set)"))
         fw, fn = (B.get("ft") or [0, 0])[:2]   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try; per try before that
         kd = B.get("kind") or {}; ads = sum(kd.values())
-        hf = B.get("half"); l10 = B.get("l10") or [0, 0]; rm = B.get("remind") or [0, 0, 0]; r = RGS.get(per)
+        hf = B.get("half"); l10 = B.get("l10") or [0, 0]; rm = B.get("remind") or [0, 0, 0]; rf = min(B.get("rfull", 0), rm[0]); r = RGS.get(per)
         buy = sum(v for k, v in RCTX.items() if r and r[0] <= k <= r[1])
         ALLB_ = ((G.get("tiles") or {}).get("all") or {}).get(per + "|all") or {}
         af = {}   # Guy, Dec 2: AdMob [usd, ads shown] by ad type for these days
@@ -1550,7 +1550,7 @@ def game_section():
                 (f"{B.get('stir', 0) + B.get('solve', 0):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
                 (f"{B.get('shares', 0):,}", "Shares", f"by {pl(B.get('shareu', 0))}", tbl(["What was shared", "Shares"], [[e(NAME_(k)), f"{c:,}"] for k, c in sorted((B.get("shkind") or {}).items(), key=lambda x: -x[1]) if c], ["Total", f"{B.get('shares', 0):,}"]), "Shares by type"),
                 (f"{buy:,}" if RCTX else "—", "Purchases", "all versions and players" if RCTX else "RevenueCat not loaded", buy_pop(r), "Purchases by product"),
-                (pct(rm[0], rm[1]), "Reminders on", f"{rm[0]:,} of {rm[1]:,} new players · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]
+                (pct(rf, rm[1]), "Full reminders", f"{rf:,} of {rm[1]:,} new players · {rm[0] - rf:,} quiet only · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]   # Guy, Dec 10 ("fix the reminders tile"): was "Reminders on" = full + quiet (83%), though quiet ones make no sound or banner
     def grid(T):   # a 1.6.0+ card (ab_tiles) carries its A/B line as item 3; the rest is unchanged
         o = ""
         for x in T:
