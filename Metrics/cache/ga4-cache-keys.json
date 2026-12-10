@@ -1,23 +1,23 @@
 {
-"b30d8ecddc1d136e4120c3336": {
-"requests": "[5 items #d5a09023]"
+"b433d6fc925fb3f257d87413d": {
+"requests": "[5 items #b0bafb1c]"
 },
-"b32d300a397aea54c99853758": {
-"requests": "[5 items #0d8b896a]"
+"b5df05d7d039f7d5eaf975079": {
+"requests": "[5 items #dca123e4]"
 },
-"b378fd0ead4414f74add0f5a2": {
-"requests": "[5 items #97d72dad]"
+"b7dbb6dccb4c43b6c7575d66f": {
+"requests": "[5 items #3907fddd]"
 },
-"b435ad5a62adc81133f67a9d4": {
-"requests": "[5 items #2d2336a4]"
+"b8e90bae3c1480da06c2fdcb8": {
+"requests": "[5 items #d14bdfc3]"
 },
-"b5ecc421f8f7e04c56cd98732": {
-"requests": "[5 items #58b9bfb6]"
+"b94d05b567b9518895068f15a": {
+"requests": "[5 items #520885ee]"
 },
-"ba92ad88c7ccff5d86de799ce": {
-"requests": "[5 items #ff5bb014]"
+"bfe840c26f1fff4218a1e59c8": {
+"requests": "[5 items #0507c11d]"
 },
-"f000b96f36395d6696baf2f81": {
+"f0028361a7b80ab4b46cfc431": {
 "dateRanges": [
 {
 "endDate": "2026-11-13",
@@ -25,934 +25,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #35e1e219]"
+"steps": "[2 items #5a79305a]"
 }
 },
-"f00268dadc8a5d6839bad462a": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #d39df60b]"
-}
-},
-"f0067e58a7cabe1882a603428": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #07048c95]"
-}
-},
-"f00a92304d955da644933ff0a": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #001cb23a]"
-}
-},
-"f00f970b877158e17c781521c": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #7b6f6a0a]"
-}
-},
-"f0123b600d889d9c7bf47e600": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #8c81769e]"
-}
-},
-"f014c427725a738c0984bfc15": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #f5bbc651]"
-}
-},
-"f0153157ae6273880cf2d9eb0": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #34a2bbd1]"
-}
-},
-"f019d951a04dba14f1c310f08": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #edf62ea4]"
-}
-},
-"f01daca64ad24c59cb1a6284f": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #f7d273b8]"
-}
-},
-"f024af19d8783acfcb86e1f11": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #73189693]"
-}
-},
-"f02f44c6cbb817f281cdc67a7": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #b25266f0]"
-}
-},
-"f02f69b944ce1096abb158975": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #ae72d6c5]"
-}
-},
-"f036af4ce47dcff7d02a33005": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #bda00111]"
-}
-},
-"f0382cb2ab8eb7b51581a861a": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-01"
-}
-],
-"funnel": {
-"steps": "[2 items #4641af98]"
-}
-},
-"f03dfeef0864436d719032f35": {
-"dateRanges": [
-{
-"endDate": "2026-11-03",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #0a08903b]"
-}
-},
-"f03eede813e9ba0a8ce7b4102": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #f9c69c92]"
-}
-},
-"f04098a48a8837b11ca6c48ca": {
-"dateRanges": [
-{
-"endDate": "2026-11-03",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #33f93822]"
-}
-},
-"f0454a143083f2571312d9b63": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #52a8f189]"
-}
-},
-"f04616beba1d311c8b30275cf": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #6ae351d1]"
-}
-},
-"f047331e60e639791e0eb4af6": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #e77a3d67]"
-}
-},
-"f060424b712b80e30735b01e5": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #e5e4d43c]"
-}
-},
-"f0624e65a1f29905d3bbfc65a": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #9332912e]"
-}
-},
-"f06ae4bcf3384557c1ed54e82": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #fb34a970]"
-}
-},
-"f07568822fe6f41c4966f980f": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #c9fe22a0]"
-}
-},
-"f08e29beee2e55cc8136d7748": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-01"
-}
-],
-"funnel": {
-"steps": "[2 items #f9ff0b14]"
-}
-},
-"f08ef40e17c8bd3767cdb13be": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #c32cb55c]"
-}
-},
-"f09157c51cfeaddb7674fa514": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #ec08b355]"
-}
-},
-"f098186920b5cf110a345a635": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #167806cc]"
-}
-},
-"f09e38081a136ffb94764edab": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #b20aaf6e]"
-}
-},
-"f0a32457eca82ad329de29f12": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #2f72b829]"
-}
-},
-"f0b175bc7906db425b5d01504": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #c8f6bfc1]"
-}
-},
-"f0bd5b1f1c7db6dbe6cdeec38": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #01014b68]"
-}
-},
-"f0c4bd648ecfb5d41b65d326d": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #be0000ed]"
-}
-},
-"f0c55a331c37532326ca00b04": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #f77b6d88]"
-}
-},
-"f0c8f38be1280ad0421850887": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #30182814]"
-}
-},
-"f0e42ad50b86c4ddd79ae86ba": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #969ab7a0]"
-}
-},
-"f0f9532b2643deb8f44fe0c56": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #8c84aae6]"
-}
-},
-"f100b835f22192f2c5bc307ac": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #1f75894a]"
-}
-},
-"f10b284d1dfc5f33c4a17b5c3": {
-"dateRanges": [
-{
-"endDate": "2026-11-05",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #c992969f]"
-}
-},
-"f10ee97c54482f6ee42cf6802": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #c8a9ad28]"
-}
-},
-"f111a433010b06c9aba25bd59": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #c6dfcfd4]"
-}
-},
-"f11c18e557bed8e8dc81b8c1a": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #ff4b4003]"
-}
-},
-"f132b1dcf06cdf6d9b134c331": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #37e39df6]"
-}
-},
-"f137919abc6cf6ad213934598": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #264962ea]"
-}
-},
-"f14072ad46d89dac63f4386f0": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #023d1405]"
-}
-},
-"f14c8b787501177864be3fa41": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #99bdf9e9]"
-}
-},
-"f151d5786793431fc15028221": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #05c7bbda]"
-}
-},
-"f155e60158791d79d30a9ac4d": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #7978cf70]"
-}
-},
-"f15d25f77c90927c94031474c": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #72705dab]"
-}
-},
-"f15f5b3989fa004819845ea0f": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #67a56e24]"
-}
-},
-"f161c731d76abed009baa9515": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #a78728b4]"
-}
-},
-"f1651cfaf96a6a8848584a8d0": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #c30c0d20]"
-}
-},
-"f16a82aec1e963ca947b2ac28": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #7b84c148]"
-}
-},
-"f17cfbc313a487d7cc960c9f1": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #808416a2]"
-}
-},
-"f184965b2d4cd4537ce6dee0b": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #aefadd73]"
-}
-},
-"f18afe2a16e1f3af70c274788": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #a4cbaae8]"
-}
-},
-"f19588af96a52bdffe76777b8": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #d3d69849]"
-}
-},
-"f1a3aaf09b6bc786dd9539f39": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #6f632c06]"
-}
-},
-"f1a824fe5ddf0760f89aa7c06": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #0de8349c]"
-}
-},
-"f1ac39d5f08d4ef45a242b770": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #d7f2a014]"
-}
-},
-"f1ace6721d817d6d60c03c5df": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #6141f3bd]"
-}
-},
-"f1c3dda55dae4bced02fb27cf": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #c0f4a12b]"
-}
-},
-"f1cfd2ddb52b382f2f4c22e76": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #5fd2e297]"
-}
-},
-"f1d843e93c3da43a3114a84a0": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #7df3abb6]"
-}
-},
-"f1da869942eaa9c2a48691880": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #8137651f]"
-}
-},
-"f1db00e8cf6e0f8bbda14de9a": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #ff10ef4f]"
-}
-},
-"f1ecb21c83c79753007109453": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #47f75c0a]"
-}
-},
-"f1ee7eaa0bfcfe27d237da71e": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #65dfd3bd]"
-}
-},
-"f204851d4fdcd5ed805d8c391": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #8928f772]"
-}
-},
-"f2149a589e1f2fe8003d098ec": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #b6372155]"
-}
-},
-"f2187c290d2f52732c6ab22cc": {
-"dateRanges": [
-{
-"endDate": "2026-11-03",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #7367adab]"
-}
-},
-"f222d64af66895bb991ce34df": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #e97d7f56]"
-}
-},
-"f2292800fe79c57806dab3eac": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #43e2cd17]"
-}
-},
-"f24395c446b4df5b8aaba78a2": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #9ed32f0d]"
-}
-},
-"f24803ec6989bf0512a0fc9fa": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #57d6dc79]"
-}
-},
-"f2523c279a8b8fbdba38375df": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #03b63f05]"
-}
-},
-"f257c7d39513f239142104145": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #06d846a1]"
-}
-},
-"f258e48afee58ccb8e3009f26": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #f1feffdc]"
-}
-},
-"f25bffbc7ac88ed8ed332f260": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #17fc5c82]"
-}
-},
-"f26b81a06e77462d819c4ac1e": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #40498920]"
-}
-},
-"f26f1fe1d53a4441356d8dca4": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #9fca6e8a]"
-}
-},
-"f27563c25121b9c9d8a02849e": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #7adbdeb0]"
-}
-},
-"f284bfff9812f7c727b6d9908": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #ef5904f6]"
-}
-},
-"f28dd1785e1e92e9741a62b1f": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #916e91d4]"
-}
-},
-"f297871c5569a6393ec82c54d": {
+"f006924b7d3974ec23c6ee92b": {
 "dateRanges": [
 {
 "endDate": "2026-11-04",
@@ -960,54 +36,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #64d71487]"
+"steps": "[2 items #636d0275]"
 }
 },
-"f298d7fbe8ca9f9d36e7b1d0d": {
+"f0112534ec0566634fe0102b2": {
 "dateRanges": [
 {
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
 }
 ],
 "funnel": {
-"steps": "[2 items #77cd3ee0]"
+"steps": "[2 items #c8ea2326]"
 }
 },
-"f29ca6cd3fa64225626728c88": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #d94efaab]"
-}
-},
-"f2af331f1e171708d4749dcbb": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #9224c8eb]"
-}
-},
-"f2bd715ddf108c3f27749a336": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #b5870791]"
-}
-},
-"f2c815ee5f41c1e265d6b4896": {
+"f0160c3ababaeb9ac59298f3c": {
 "dateRanges": [
 {
 "endDate": "2026-12-06",
@@ -1015,21 +58,417 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #49f55381]"
+"steps": "[2 items #962d62c0]"
 }
 },
-"f2cd48c9a900180cbba3bc136": {
+"f01651f8978e38e461f0ef81a": {
 "dateRanges": [
 {
-"endDate": "2026-12-03",
+"endDate": "2026-11-22",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #65579a52]"
+}
+},
+"f01da2baa9bdd95364cda5cd2": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #88695aec]"
+}
+},
+"f02903b44c7442b8662b79d18": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #a8017327]"
+}
+},
+"f02e33899c3cd6c70d10a9fbd": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #c1e731b9]"
+}
+},
+"f03727160463cb0da8e5ff54a": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #6751e000]"
+}
+},
+"f0372b2ea7cde5f489be20f48": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #cde37d2e]"
+}
+},
+"f038b3f8bb85cfaa0e711cc8d": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #30f4c0ae]"
+}
+},
+"f050d8719574b1be4616c50ae": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #e5ebe12a]"
+}
+},
+"f0530796141f9847e9d5b7e7c": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #1a08dcca]"
+}
+},
+"f0565483291ed740bf174c953": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #88bce2ad]"
+}
+},
+"f063b3fd36a109e5b2ac95f81": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #0f49939d]"
+}
+},
+"f0687f1c87a120f5b699442e1": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #476fab32]"
+}
+},
+"f073ec47288498c89a3fbc547": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #402951df]"
+}
+},
+"f0748ebfffc3ccc7ab2deacaf": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
 "startDate": "2026-11-26"
 }
 ],
 "funnel": {
-"steps": "[2 items #ed0693c7]"
+"steps": "[2 items #7ceb1f3f]"
 }
 },
-"f2d8b31de5e0380e9cd15682f": {
+"f077975463c7cb0c5fa26ab27": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #0b05444e]"
+}
+},
+"f07a49b9b97cacc23d8abcb71": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #eceb2364]"
+}
+},
+"f07a667af20bc571986672765": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #fbd1dbf0]"
+}
+},
+"f080f1d6bbcaf95fd523adf1b": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #fda19c90]"
+}
+},
+"f085543c72b32d45a3f4b7c3c": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #aa27bd15]"
+}
+},
+"f089bb5982a44d317014ade7f": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #2b05cf70]"
+}
+},
+"f08bfa191ebc3860d87b03db2": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #583b802f]"
+}
+},
+"f09a0e827ebb04a8d19f47a11": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #32d24a70]"
+}
+},
+"f0a0c7f975d85e7ef5f886d6f": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #23fa33fb]"
+}
+},
+"f0ac72aeff97b6da64d62faf3": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #3a4dc792]"
+}
+},
+"f0c046082376cb4f3ea0599f3": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #cdfd3083]"
+}
+},
+"f0c54aacde5ab681ee6042cb2": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #f8898d82]"
+}
+},
+"f0c7c25dcb52042782dc822ef": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #f4a11dce]"
+}
+},
+"f0cc0036d2c1afac6f5a61a12": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #2b627d6c]"
+}
+},
+"f0d945abf08c5b0287b65bc63": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #3dec3cc2]"
+}
+},
+"f0d9cd412bd2305de6a257569": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #7feb5609]"
+}
+},
+"f0da815ede0642c82e55a8916": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #f0df18bb]"
+}
+},
+"f0dff2ec794d05888e2cd6f82": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #1265b55e]"
+}
+},
+"f0e6447a61f46e05066330e27": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #43139160]"
+}
+},
+"f0e6ef9f9f5f803b5e55e9a7b": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-05"
+}
+],
+"funnel": {
+"steps": "[2 items #b7be9544]"
+}
+},
+"f0e735f32ec8b6d8a4fb26016": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #2015ce35]"
+}
+},
+"f0f363da419c0db9f4aadaec2": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #a215947d]"
+}
+},
+"f0f8bc37c087d2ccb74d25566": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #18887b43]"
+}
+},
+"f10f8faefceaa36b30a0138b0": {
 "dateRanges": [
 {
 "endDate": "2026-11-06",
@@ -1037,76 +476,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #05e821dd]"
+"steps": "[2 items #bc779c55]"
 }
 },
-"f2e39a65a9ea0217ff77f9efa": {
+"f113884f256c50c1a2381f37b": {
 "dateRanges": [
 {
-"endDate": "2026-11-23",
-"startDate": "2026-11-16"
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
 }
 ],
 "funnel": {
-"steps": "[2 items #16004fce]"
+"steps": "[2 items #f8850264]"
 }
 },
-"f2f33d5045a27b90e4385d808": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #38e3aff6]"
-}
-},
-"f2f600d95e5c2044910c46c36": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #cf7baeca]"
-}
-},
-"f2fab1eb660af0232010db520": {
-"dateRanges": [
-{
-"endDate": "2026-11-03",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #5251becd]"
-}
-},
-"f3032fe9fbd6bbe157c11a1b7": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #116c0839]"
-}
-},
-"f304aa7cd190582f694bbd88d": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #f5ac9689]"
-}
-},
-"f30ae2ffda60352ed3dc184b5": {
+"f1139d04b5f51613322a75d81": {
 "dateRanges": [
 {
 "endDate": "2026-12-04",
@@ -1114,1044 +498,65 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #8132cd39]"
+"steps": "[2 items #5504fd99]"
 }
 },
-"f30d9391f19a129a0da1259af": {
+"f1271838dde457f1637008335": {
 "dateRanges": [
 {
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
+"endDate": "2026-11-04",
+"startDate": "2026-11-04"
 }
 ],
 "funnel": {
-"steps": "[2 items #61c877cb]"
+"steps": "[2 items #fc1f5e66]"
 }
 },
-"f30e86aebe419294a08cb8632": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #98b3995e]"
-}
-},
-"f3192f2a294449f7d597cc302": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #0d832b30]"
-}
-},
-"f32046401911ca4a661e00453": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #a09415b8]"
-}
-},
-"f32742220fb69fb339c5b03de": {
+"f137cd956bc239956bea1e272": {
 "dateRanges": [
 {
 "endDate": "2026-11-09",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #7daf3737]"
-}
-},
-"f32b3dd3cb3f2a8e1f3577acd": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #429bad5c]"
-}
-},
-"f331c41368bceba4aeee0c5fd": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #2239462d]"
-}
-},
-"f338a9a2c1c2c33f6d1255132": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #bcfd7869]"
-}
-},
-"f33cf10320ed22c20ccc0d087": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #006f85f4]"
-}
-},
-"f33f64eac678f481f2ae0137c": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #df63b97e]"
-}
-},
-"f34117a47674b491d3dc6eb4e": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #2af8a07e]"
-}
-},
-"f34ae183a241e70f56a82eafa": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #17d09b0d]"
-}
-},
-"f34bfbe4bc47ac078555321b3": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #f715683e]"
-}
-},
-"f34d7e3665a566d1e26a90993": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #f23b5429]"
-}
-},
-"f352afde326cfab53e5a8baa9": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #f7f4873c]"
-}
-},
-"f3564e29e9f4f8ca166b9a215": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #b967cd01]"
-}
-},
-"f356c8d3b67cf4e6de3a004d8": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #adabf998]"
-}
-},
-"f35f31584063337f2b7f3a0e5": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #5ce15120]"
-}
-},
-"f36bad1e8256854182f56f9b0": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #0415ac07]"
-}
-},
-"f37017bbd1291c01075defce0": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #9c0b82d0]"
-}
-},
-"f3719c95a3b89b45c5347e4a2": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #d7f7dede]"
-}
-},
-"f37358fba29a2573809783087": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #cb3c4c19]"
-}
-},
-"f375004c4a0e4e311664fc07f": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #94134b02]"
-}
-},
-"f3787969da7eefec86e5388af": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #525a2a12]"
-}
-},
-"f37adaf33562d214521b51aa0": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #60ced7ef]"
-}
-},
-"f37e1ba9754bdbfb2995bb9d2": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-01"
-}
-],
-"funnel": {
-"steps": "[2 items #a7c50b80]"
-}
-},
-"f37e5c3555e263df87477d1a8": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #7c6ff420]"
-}
-},
-"f3882529a0dca405bcfc2612f": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #6050e754]"
-}
-},
-"f395a7234f3df37d33d5e1ff1": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #c96ae193]"
-}
-},
-"f3967d9200854e7ed07b76cd9": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #4f09da10]"
-}
-},
-"f3981c158f6739394c72d41d2": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #b7f59b31]"
-}
-},
-"f399e749fb3cf6a8845ed6eee": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #c1c2785b]"
-}
-},
-"f399f9da50ef6ddc06b9a0a37": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #050ecb31]"
-}
-},
-"f39e735e424ac69521b718e1f": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #1518ba02]"
-}
-},
-"f3a1bae6b8505e6a5f3badf6b": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #5ea7357b]"
-}
-},
-"f3a361e975126a8fd825a9440": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #6ebcb24f]"
-}
-},
-"f3c56960606b4c66c49ae02ce": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #9fe1f644]"
-}
-},
-"f3dc9305b6b8bb90c6676edbf": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #971fbb8a]"
-}
-},
-"f3e08f76488e9e5a5cb322da7": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #8d39385d]"
-}
-},
-"f3e6833c529f815ff5c7e7dc4": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #b6acc846]"
-}
-},
-"f3eb8dfe1f1899d813c007f8b": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #b00465e5]"
-}
-},
-"f41287556f449555624d22b96": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #21aa0d40]"
-}
-},
-"f42d7420ed820ac2f12087f2c": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #926f820d]"
-}
-},
-"f42ff46721b10bba39b0de401": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #7ad11a50]"
-}
-},
-"f43f39868f723ebe3370107b5": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-01"
-}
-],
-"funnel": {
-"steps": "[2 items #7b1649a2]"
-}
-},
-"f4537ff1dfd275c3606b670c5": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #8582d944]"
-}
-},
-"f455bf20b4a71bd28cb09ccea": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #d56df74c]"
-}
-},
-"f458fa06f567943368dcac211": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #808675d3]"
-}
-},
-"f45b5bbf9889778dd326f7115": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #66d6fe6b]"
-}
-},
-"f46e0bf348ca2b63d4ecef53e": {
-"dateRanges": [
-{
-"endDate": "2026-11-04",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #47fdb8d4]"
-}
-},
-"f4827d34772f83ed1330d284c": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #da06fa68]"
-}
-},
-"f48a6d512e0a7227693a13006": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #deee3595]"
-}
-},
-"f49110aeb3ad80d6fdaf3f8d0": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #53dd8df4]"
-}
-},
-"f4961f843dd2f199a265c4d0f": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #da527eea]"
-}
-},
-"f49660942875db83994f3811a": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #912b4762]"
-}
-},
-"f49db514f8c65ac0bd4814e89": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #2cad64d2]"
-}
-},
-"f49dfb2b77e9d178ce8c94e6d": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #705befb9]"
-}
-},
-"f49f29f60259cd1d458e9e6fd": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #bf7d3a09]"
-}
-},
-"f4a2ff710128cc8868ab82bdc": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #e02f46ef]"
-}
-},
-"f4a82036b544b4bf3e3fa51f7": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #98c9c8e2]"
-}
-},
-"f4ab1eb4ebd9bcb6935cd9f25": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #bdf8121d]"
-}
-},
-"f4ac37ea3b75a5fb16c9d0f18": {
-"dateRanges": [
-{
-"endDate": "2026-11-04",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #f0538bcf]"
-}
-},
-"f4ac4793d66aaff5c939ea858": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #d72856e1]"
-}
-},
-"f4b6107f22638e2679ed67c63": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #46224df3]"
-}
-},
-"f4bcef7aec8ca0e0a70c842d5": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #8d3ab5c4]"
-}
-},
-"f4c73e46cbeb5226752684f3d": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #c0fadc29]"
-}
-},
-"f4dd7023e356086b9a314728d": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #0feaef94]"
-}
-},
-"f4e5a5d03dee5534983262963": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
 "startDate": "2026-11-08"
 }
 ],
 "funnel": {
-"steps": "[2 items #5e574d82]"
+"steps": "[2 items #5eb1ce7e]"
 }
 },
-"f4eebd31b124745dd95bfe692": {
+"f13fdd38849842cfa35affd6d": {
 "dateRanges": [
 {
-"endDate": "2026-11-05",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #068ffc79]"
-}
-},
-"f4f490ae45f5c213eea430d9d": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #94116185]"
-}
-},
-"f4f8dd0453be0b910297201d4": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #795f8cbd]"
-}
-},
-"f4fc24fab1eefb2a1c81c6038": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #2d723b5b]"
-}
-},
-"f4fc838f3c0f21858eb05cc6e": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #14285938]"
-}
-},
-"f503ece226df4e362d9654d54": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #14c36310]"
-}
-},
-"f50e3f461de5356a75aca668c": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #3a8ba38a]"
-}
-},
-"f50f44a246c5f2a3b78829c76": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #c12743ef]"
-}
-},
-"f513ecc0a2159adce8d077902": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #8165687b]"
-}
-},
-"f5185c8498fe503f15dd2606e": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #49128d88]"
-}
-},
-"f52024f2acdda3ea72f0bab81": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #7393cca7]"
-}
-},
-"f5276a1a01a0f91da887c309f": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #e710260c]"
-}
-},
-"f5279896cca9c9502e6b5bbde": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #ed74f8e3]"
-}
-},
-"f52975d2a6d419c585d859137": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #c589c041]"
-}
-},
-"f52dae1549751dc8fce589b51": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #0ccce57e]"
-}
-},
-"f5349cea553dea56d3e180bd4": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #96015b91]"
-}
-},
-"f557cc8da5d4e9df50e33b192": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
+"endDate": "2026-11-24",
 "startDate": "2026-11-23"
 }
 ],
 "funnel": {
-"steps": "[2 items #dc16ed70]"
+"steps": "[2 items #cfa60141]"
 }
 },
-"f56433bb84157eb112fad3512": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #39629fd9]"
-}
-},
-"f56462c5dfcab311cb17afffe": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #06b14d78]"
-}
-},
-"f565097a9601038852fdea6f5": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #2f2b863a]"
-}
-},
-"f56957b9fe3c85c67e73621f1": {
-"dateRanges": [
-{
-"endDate": "2026-11-04",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #234424d1]"
-}
-},
-"f57759773b7d27a76d113a7f3": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #eb37ad93]"
-}
-},
-"f585061a0d8031cb6bb07e85b": {
-"dateRanges": [
-{
-"endDate": "2026-11-04",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #b9e005a3]"
-}
-},
-"f5868923c424614cbb98ef341": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #b771b5a2]"
-}
-},
-"f586d1f79b287acf3021c9416": {
+"f1422ed2188464a9cfcc033a5": {
 "dateRanges": [
 {
 "endDate": "2026-11-17",
-"startDate": "2026-11-17"
+"startDate": "2026-11-10"
 }
 ],
 "funnel": {
-"steps": "[2 items #c873e532]"
+"steps": "[2 items #3e20644a]"
 }
 },
-"f5892a40f86e95efe3191f483": {
+"f1470ed0a8c6680b4a35f1129": {
 "dateRanges": [
 {
-"endDate": "2026-11-19",
-"startDate": "2026-11-12"
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
 }
 ],
 "funnel": {
-"steps": "[2 items #a6c52594]"
+"steps": "[2 items #9eff8697]"
 }
 },
-"f58cd5721a90ba079d965cd0f": {
+"f148312bd0bef2800e6dab27a": {
 "dateRanges": [
 {
 "endDate": "2026-12-06",
@@ -2159,208 +564,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #01f1726b]"
+"steps": "[2 items #167b803f]"
 }
 },
-"f58d3e9d7468dc25ffc845324": {
+"f14d6b18a432e49a9fb966d02": {
 "dateRanges": [
 {
 "endDate": "2026-12-02",
-"startDate": "2026-12-01"
+"startDate": "2026-12-02"
 }
 ],
 "funnel": {
-"steps": "[2 items #f9ff06cf]"
+"steps": "[2 items #9bd95333]"
 }
 },
-"f590f73d18b2f95f42bd94dfd": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #bd2c53bd]"
-}
-},
-"f5981fb084e4ba3bd6a31fb4b": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #84d5ec74]"
-}
-},
-"f59ab945792bf02bbbe295d5f": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #b3999083]"
-}
-},
-"f59d3de140f368e859a456031": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #9114d1d8]"
-}
-},
-"f59f52e51f0d39ebd2f8921d7": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #b745ae6f]"
-}
-},
-"f5a2552569ad03d561104334a": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #0e9663f6]"
-}
-},
-"f5a27772991272a43fbdbca96": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #6cdedff2]"
-}
-},
-"f5aafbe9991f4ac2db366c49d": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #dc9983e6]"
-}
-},
-"f5b0ff88e7853c179e1035da4": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #acd49bb6]"
-}
-},
-"f5b43e9d49f5a4fb0ee3611a9": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #e0a770d0]"
-}
-},
-"f5b450e1169aea5524396386f": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #5ae7e0ee]"
-}
-},
-"f5b5e5e35abd09ea521f6012c": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #c41c824d]"
-}
-},
-"f5b73f1f68b8737ca7fa55ac5": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #0e8bc8c3]"
-}
-},
-"f5c1bf159bceef2fbb1a622bc": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #a07c968d]"
-}
-},
-"f5c39d17aa299b57a4f35890a": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #318b67b9]"
-}
-},
-"f5c5c8481952f616c8854654c": {
-"dateRanges": [
-{
-"endDate": "2026-11-04",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #a7505a26]"
-}
-},
-"f5d4e93ca81674fc5c72cef50": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #177b1651]"
-}
-},
-"f5d55839c9f379c7ea171df12": {
+"f157452f518fd1ae87a6f2032": {
 "dateRanges": [
 {
 "endDate": "2026-11-24",
@@ -2368,76 +586,10 @@
 }
 ],
 "funnel": {
-"steps": "[3 items #32fdb347]"
+"steps": "[3 items #c3bdff77]"
 }
 },
-"f5d5a9770fd9ae88dccaf363b": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #76b0c462]"
-}
-},
-"f5de1c808f96d87bd130daa37": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #8d3266ad]"
-}
-},
-"f5df6dc5bf7e99da2bc337014": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #2e758269]"
-}
-},
-"f5e3ad44fb255f4dcbf9c2dcc": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #b2274897]"
-}
-},
-"f5ebff1c69dac44b3fd3de55f": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #acac8940]"
-}
-},
-"f5f0bf7539fd6ecbbccc06e4d": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #ee41b33e]"
-}
-},
-"f5f56dac769b29e4e76a415f9": {
+"f16b4d9f941017ffeb8bebef6": {
 "dateRanges": [
 {
 "endDate": "2026-12-04",
@@ -2445,21 +597,219 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #d53e1643]"
+"steps": "[2 items #898f8265]"
 }
 },
-"f5f615f467c7b324615557ba2": {
+"f1785e3414b7299fbdad8498f": {
 "dateRanges": [
 {
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
 }
 ],
 "funnel": {
-"steps": "[2 items #223bd210]"
+"steps": "[2 items #042a2684]"
 }
 },
-"f5f9717ae51f2b91acaa6d4ea": {
+"f178e8fac5796371ba00116da": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #8f59550c]"
+}
+},
+"f17ba829fbb1cbc272f0cf69e": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #19fae011]"
+}
+},
+"f181aa8c909f8e4a0a8696de8": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #d661071e]"
+}
+},
+"f196dd1357a6bc785a9d2f2e4": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #626fcc3a]"
+}
+},
+"f1979d4894e10891e3b3d2a57": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[3 items #d032209c]"
+}
+},
+"f1a506ec4b135f55a73a163c8": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #b9517294]"
+}
+},
+"f1aaea944f7499b977aa992a7": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #7594310d]"
+}
+},
+"f1bf61b3833774f10bc335518": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #e584e7af]"
+}
+},
+"f1c769eb4621e9dad60ea28a6": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #c4d4ea02]"
+}
+},
+"f1cc288d4f7a18e393a950c11": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-03"
+}
+],
+"funnel": {
+"steps": "[2 items #81f578f9]"
+}
+},
+"f1deb839ddc8ed46545724a54": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #329026f7]"
+}
+},
+"f1e17dbab3cac864e9d6edfe7": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[3 items #5eefe84d]"
+}
+},
+"f1e2ff26136e6b7bdac174a33": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #7c27de50]"
+}
+},
+"f1e3a37dd99f32c43b2a3feab": {
+"dateRanges": [
+{
+"endDate": "2026-11-06",
+"startDate": "2026-11-05"
+}
+],
+"funnel": {
+"steps": "[2 items #38599391]"
+}
+},
+"f1e78451063f750c4e73fe062": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #d0d4b0ad]"
+}
+},
+"f1e9c2bc6253756dd88fe4697": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #7b33f8fd]"
+}
+},
+"f1ea06f20c05ac388dcfbe73d": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #8822411a]"
+}
+},
+"f1ea6ac5b57db072ec6a81195": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #2ecca40f]"
+}
+},
+"f1ed6706dd539cd2508123eaf": {
 "dateRanges": [
 {
 "endDate": "2026-11-26",
@@ -2467,10 +817,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #3c045329]"
+"steps": "[2 items #571cfacc]"
 }
 },
-"f618305558b36ec6186bbdffe": {
+"f1ee467206abeb396fc9f321c": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #09449ddd]"
+}
+},
+"f1fb4efd2f41a6d8b8c105eca": {
 "dateRanges": [
 {
 "endDate": "2026-11-16",
@@ -2478,10 +839,2320 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #8897f00d]"
+"steps": "[2 items #7d874a61]"
 }
 },
-"f62173399b035164a51ed4d48": {
+"f1fe89daf86de0aae3e0aba41": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #e615eef9]"
+}
+},
+"f20b612ff8cddfde77232db1c": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #94536612]"
+}
+},
+"f20cfe243f33a3fee0300cfec": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #c6eb877f]"
+}
+},
+"f20f22654dbfdf5fef5bfb778": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #2a158156]"
+}
+},
+"f210be7e8bc62e9b9caeb5831": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #2fdeac36]"
+}
+},
+"f21769e9199a6ce853e268853": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #fe1e92ba]"
+}
+},
+"f219b6462114f2be7ae40891f": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #a9a41a32]"
+}
+},
+"f21bb7c46f4f5efef6e3bacf0": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #e067dda0]"
+}
+},
+"f2200a0a18f3f8c0bec611722": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #498f4976]"
+}
+},
+"f233cc3fc5c0d60386dd9a59d": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #5855c79e]"
+}
+},
+"f24007b57a7aac8530e90e481": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #2c860aa9]"
+}
+},
+"f2420bac2cc0490e43a95671a": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #97171e83]"
+}
+},
+"f24917e7f7ac36f5dbdd93b75": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #703d8b16]"
+}
+},
+"f25821a2b406eb3cd90b43fe1": {
+"dateRanges": [
+{
+"endDate": "2026-11-05",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #2d308abe]"
+}
+},
+"f25c1ff2226aeef1f7ef339eb": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #eea66fad]"
+}
+},
+"f26960f03592796cc6f31afe9": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #046afe86]"
+}
+},
+"f271bb2cd5f9304da31ce9bea": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #d13c9326]"
+}
+},
+"f2764b1b33a57a18030dc8dfe": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #2ecacd85]"
+}
+},
+"f277565866a7f51aca7ffed1a": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #b3511993]"
+}
+},
+"f2786d1503aa986261f5dbfb0": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #81b0cccc]"
+}
+},
+"f2866b07e9544257533a70ca8": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #e88b02e8]"
+}
+},
+"f28806cb72127c3746991d697": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #e921dc19]"
+}
+},
+"f2910c30be10e65a3908e6d07": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #2814fba2]"
+}
+},
+"f2937cf1c0606cb297bbdf710": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #01ebedeb]"
+}
+},
+"f293b6105f1aaa2837b68a6a0": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #3b0c39e0]"
+}
+},
+"f297dbdab26b71ff8c897d6ed": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #e789ac20]"
+}
+},
+"f2a4a52e5737b2ca86a98bb5a": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #e1a4a20f]"
+}
+},
+"f2b6c5d06c5c4efce7482a83d": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #09d7c06b]"
+}
+},
+"f2b932a78235885ba2311ce1d": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #5a4f4174]"
+}
+},
+"f2d06b950786319e40034f0f1": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #107d202e]"
+}
+},
+"f2dc7e2a1e5125e23fa5f59b8": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #20fce619]"
+}
+},
+"f2ee9789bb2f39f9ee73e49fe": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #055c193d]"
+}
+},
+"f2f463298394044485f4b606d": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #891fd8d2]"
+}
+},
+"f2f59b155c10c174bb3ac4372": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #32999b33]"
+}
+},
+"f2faf086d76d466eb3f404074": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #10c75d72]"
+}
+},
+"f2fdcfb46eb77d1e18ccd729b": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #95684854]"
+}
+},
+"f3040530c913f9e2c38a8e53c": {
+"dateRanges": [
+{
+"endDate": "2026-11-05",
+"startDate": "2026-11-05"
+}
+],
+"funnel": {
+"steps": "[2 items #e953d614]"
+}
+},
+"f307f7531c15c2c502c4e0680": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #ef3f3bdc]"
+}
+},
+"f31162c387678b66b0b50f26e": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #a9da0fb4]"
+}
+},
+"f315d4f21bcfe8be518c4948d": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #b20d084a]"
+}
+},
+"f32ab1ca01735f42c38f7d4f2": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #760b97dd]"
+}
+},
+"f33511b2be07ce0764d76d7bb": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #84b157ad]"
+}
+},
+"f339f56a6223ca4e88f33fc99": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #5d3a2363]"
+}
+},
+"f33a37c35029ff38fa7933512": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #2887fbc8]"
+}
+},
+"f342e1e6d89fed5885c6102bd": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #0bec0986]"
+}
+},
+"f344d7374e5ff076a2e0fc897": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #e03df9e3]"
+}
+},
+"f346f2db658e770216ed6fdf6": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #9451174a]"
+}
+},
+"f34d459e62aeb5439b1a54a88": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #a28087a9]"
+}
+},
+"f34e2be49361ad90c85e69893": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #eaa30fd8]"
+}
+},
+"f3517013202760331943b3146": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #160c8532]"
+}
+},
+"f356da0d4d14f36be2a7058f9": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #1cb44511]"
+}
+},
+"f37b0165a418930d4b50c2106": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-01"
+}
+],
+"funnel": {
+"steps": "[2 items #b96f1d1c]"
+}
+},
+"f37cac3aea461c891680d13d4": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #841581c3]"
+}
+},
+"f37d666df3a6f6dfb6a0a5e93": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #4eae6266]"
+}
+},
+"f37da479d71f7fa328f9de122": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #5760e12e]"
+}
+},
+"f381a3587c11ce86f07b2a62e": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #34d1ec5f]"
+}
+},
+"f3876c17584c3174508a2d016": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #9d4be91d]"
+}
+},
+"f38f1e86587d451d5adaf55f4": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #2f49e0b6]"
+}
+},
+"f3917f096928de8b8a8e50630": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #1580a316]"
+}
+},
+"f393333cc7e6ed75fbf5c4ef8": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #18e27c62]"
+}
+},
+"f397f238efca44b366ad4d59a": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #8ab19ec5]"
+}
+},
+"f3a22e7bf90eabf07c3ac9d02": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #330771fe]"
+}
+},
+"f3a73ae628afbb7c7902b94bc": {
+"dateRanges": [
+{
+"endDate": "2026-11-03",
+"startDate": "2026-11-03"
+}
+],
+"funnel": {
+"steps": "[2 items #6bb107d1]"
+}
+},
+"f3ab43fdb17a20d829d94f6b9": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #e405171f]"
+}
+},
+"f3bf4cc5b1378f60b05a039aa": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #890b38c3]"
+}
+},
+"f3c25120e0d2547518ed66b1b": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-01"
+}
+],
+"funnel": {
+"steps": "[2 items #57f8174d]"
+}
+},
+"f3cbcb775dd83491228489b6a": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #1dc07f2e]"
+}
+},
+"f3cea8dc751e8a06960e8547a": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #ae7b2261]"
+}
+},
+"f3cfee6427340157d823feafc": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #157a3df4]"
+}
+},
+"f3d17461cb01247c59c6a1245": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #2dc1fe5a]"
+}
+},
+"f3de0f408fa3233db907b6628": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #91a6ee4b]"
+}
+},
+"f3e019f6d5288e837fb91ecc3": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #69a72cd2]"
+}
+},
+"f4006da6b01193ba04f91a988": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #faef8ead]"
+}
+},
+"f40218990d6c7a140b35f87ee": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #e3ace57f]"
+}
+},
+"f4087e43b27f3e1bd92e72631": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #937b8377]"
+}
+},
+"f40edb0fdd6eff48cb2e66603": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #19970c98]"
+}
+},
+"f41acb546caaa12f8579dc873": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #1b8024de]"
+}
+},
+"f421201373fae6c5cd8098227": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #fc708bef]"
+}
+},
+"f4249bbcbc280672e933e9fc4": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #deb79ad4]"
+}
+},
+"f425f89e36bbe1eda909a06b1": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #69327f72]"
+}
+},
+"f43556a24916f38313a6848d7": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #215797b4]"
+}
+},
+"f43c27802b4837fa5dd5958bc": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #7a3293b3]"
+}
+},
+"f43f692651d428c5e9fba42af": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #e6e49052]"
+}
+},
+"f43f9be9714019a44d670c7d3": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #47e66ff4]"
+}
+},
+"f441a2d1f702a1c57b67b5b74": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #47bd6b9d]"
+}
+},
+"f4490d1accbc7a91d0a043ce7": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #54ddbc0c]"
+}
+},
+"f452e485f87e52439c5d12509": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #80dea62b]"
+}
+},
+"f45765069fb59b5fba3efe362": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #a52a1423]"
+}
+},
+"f45841fac8aad371b65f94a39": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #97d947a2]"
+}
+},
+"f45ccc3316932bb37cbc495f8": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #25bcb3b0]"
+}
+},
+"f47606e04dae2aff34dc1bd36": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #25a6b212]"
+}
+},
+"f47cf91f3e1529906b18d41c2": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #46b27029]"
+}
+},
+"f47dde7177a9e83a4f8a1da89": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #c177f52f]"
+}
+},
+"f48a1cef9e543d71d9b6d8072": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #5634a750]"
+}
+},
+"f48ba1fad989f21d42b372425": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #a03842d6]"
+}
+},
+"f48f57e53df89725f5143ebe5": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #d0cfbf49]"
+}
+},
+"f48f6ae10706e4f8f60e5089f": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #50c98c4f]"
+}
+},
+"f49a39ba1d28909fae08a727f": {
+"dateRanges": [
+{
+"endDate": "2026-11-05",
+"startDate": "2026-11-05"
+}
+],
+"funnel": {
+"steps": "[2 items #e2c49d56]"
+}
+},
+"f49c3257168fc21870afa921f": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #89f5988e]"
+}
+},
+"f4b237e8accabd35d8c1c7729": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #5de6d048]"
+}
+},
+"f4b79f8b1b2151db7ea7dec79": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #796c3938]"
+}
+},
+"f4c5cb3bbc6a1ca5254aac19e": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #0d4bc6cd]"
+}
+},
+"f4ce90df55b59430dcb96ea1a": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #329023c2]"
+}
+},
+"f4db14a28e62dde188cd290f8": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #201c5ab1]"
+}
+},
+"f4db2bcdbeb1a71fbd11ae0c2": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #c3c94c76]"
+}
+},
+"f4decaff4d2b96fb86a4d05ef": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #a20c5966]"
+}
+},
+"f4e9d62e80f21b0eb890b670a": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #ff93378e]"
+}
+},
+"f4ea695dccc9987c4ee50a98c": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #418568cd]"
+}
+},
+"f4f2e2c13a9c0b8d8f637daf0": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #62130884]"
+}
+},
+"f4f66dc47998a22013593a77a": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #829e8a10]"
+}
+},
+"f4f97a3c196add4b8291fc393": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #abba0d54]"
+}
+},
+"f4faa25f4365cd1f2fe59810b": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #2f8458a1]"
+}
+},
+"f4ffc70504c4b0bc0e0bb761e": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #6e8455f5]"
+}
+},
+"f51197fdf94f81f7745f2b68e": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #0a752021]"
+}
+},
+"f5129bbf28e805eb2ac0466c1": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #0a8a5c7a]"
+}
+},
+"f51a6106188a8b9592d68d667": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #3dc743f3]"
+}
+},
+"f54bef9b66bb13aa6f534ef2b": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #378876dd]"
+}
+},
+"f56134f7d46e9292c9e795d8e": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #649bfee4]"
+}
+},
+"f566297e39f9ab2a97300470c": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #e232608b]"
+}
+},
+"f56948871a4eeae7239fd6507": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #2273fe29]"
+}
+},
+"f5720d4602d928ec7fff3022f": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #50a52c41]"
+}
+},
+"f573548d0aa956fef2ebe14c4": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #c4f24493]"
+}
+},
+"f5764eb3c0bc5a32c62846253": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #25c76fcb]"
+}
+},
+"f5777042f4530de250a9e8f2f": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #5b8a11dc]"
+}
+},
+"f57970902141534d1b938b59e": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #cafd10cf]"
+}
+},
+"f57bd045e3ab09f3aebd290d9": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #b8f643e6]"
+}
+},
+"f58178f77414a49fe4b34eab1": {
+"dateRanges": [
+{
+"endDate": "2026-11-05",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #e9d9af55]"
+}
+},
+"f58d9951f7036d062e027f68d": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #86a8c05c]"
+}
+},
+"f594b63c6a9321695979b14c6": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #ba23d35f]"
+}
+},
+"f59548438933f4cb22e1910d9": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #1d2fc76f]"
+}
+},
+"f59d39f6346b3aebbf5019f24": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #a784dca4]"
+}
+},
+"f5aac6d3736864713e5cabf4c": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #183a4b4e]"
+}
+},
+"f5ac78f5f8e32e60fbf783a86": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #44e45f2d]"
+}
+},
+"f5bf879d8f432c1306704231e": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #b2373229]"
+}
+},
+"f5c11431aa2d903481dfd523b": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #8d78af55]"
+}
+},
+"f5c6d29120f750daf03ecd80a": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #85658e2e]"
+}
+},
+"f5d457febe8932e9e4368b261": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #bcdeb3be]"
+}
+},
+"f5d8f66dca71418a0469bf9c2": {
+"dateRanges": [
+{
+"endDate": "2026-11-05",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #996ed4ee]"
+}
+},
+"f5e75a2d7753604207d37e024": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #e048f453]"
+}
+},
+"f5e7e09c608b704852dde6936": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #516108bf]"
+}
+},
+"f5ea461852498fafa30778849": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #3ff4e5b6]"
+}
+},
+"f5f59a0b339893e9a9cec411a": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #4ac6ca56]"
+}
+},
+"f5fafac1bb81e3199fa515179": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #ed4437b2]"
+}
+},
+"f5fba9c3d1f9608880cb3cbe9": {
+"dateRanges": [
+{
+"endDate": "2026-11-03",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #17154b6d]"
+}
+},
+"f5fc5a42f58e7456367620b4d": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #386e9676]"
+}
+},
+"f600fa8149636fbb56b8f20cd": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #6c327a52]"
+}
+},
+"f6108134bfbf2d26dff2b249a": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #36c67cd3]"
+}
+},
+"f61a56b3a20f2bcb6d3c0fe58": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #3e641b75]"
+}
+},
+"f6215ea16144095747dc63d3d": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #cf337a2a]"
+}
+},
+"f62278fa4e1c706fc142cd50c": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #cc0f4032]"
+}
+},
+"f6257bb1475032b00ef117080": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #52c3c537]"
+}
+},
+"f628a56c0144e117d237add71": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #ce8f9b85]"
+}
+},
+"f62e8745a936e8db00a888a7b": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #d1881c93]"
+}
+},
+"f63244c06e7fc81bc443cc936": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #95158a5c]"
+}
+},
+"f63280e7fd9f2625e5e3f1fd5": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-01"
+}
+],
+"funnel": {
+"steps": "[2 items #a4dc985d]"
+}
+},
+"f64df6d198665c1db116f6291": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #ebdd0bfb]"
+}
+},
+"f64e6c2e303adb3439559ec60": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #63cdc067]"
+}
+},
+"f6578116903f87094508f5497": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #299df9c5]"
+}
+},
+"f673c42ce5dae98d073cf507b": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #6d59f2ce]"
+}
+},
+"f6797ecf43bbd41e2bdfb3806": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #9c62ef80]"
+}
+},
+"f683bbb4c01d5806ca1209b84": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #5d6e7921]"
+}
+},
+"f68c27bb5c891b2f5c3e79215": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #7182129f]"
+}
+},
+"f68f048e3abb83a3d33ac03b5": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #b570b3e6]"
+}
+},
+"f69824bb906def34e749a5034": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #3f59300a]"
+}
+},
+"f698c486266f728b2d1b351ae": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #db7f5b16]"
+}
+},
+"f69a522bc9573b001a0b05df5": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #c15e75a5]"
+}
+},
+"f6a0d5174e3b12d17dce324a5": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #26209ed5]"
+}
+},
+"f6a0dac659c915a47bd2da689": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #97f539d9]"
+}
+},
+"f6a2b1eb610f7c8654d24d46b": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #f1677478]"
+}
+},
+"f6aac2e06de62153d9e7900df": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #c3a43d53]"
+}
+},
+"f6b285ec9225a55d7858e7f44": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #db56f1eb]"
+}
+},
+"f6b3915663f5123fca3ec4e22": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #ecadf078]"
+}
+},
+"f6b870be51258482ea8ede1af": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #8d990384]"
+}
+},
+"f6c1e2447734c101f45d03aab": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #bd255e25]"
+}
+},
+"f6c7653bb109e72df3e65ccb8": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #7ed41c96]"
+}
+},
+"f6da64dc330f02cb68a50ccb0": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #14119050]"
+}
+},
+"f6ebf1e025287ea0b00d1bd2e": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #4fbe0ddc]"
+}
+},
+"f6f16aa6059d05b8892405f21": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #d3e0af36]"
+}
+},
+"f6fc9d5ebf9d57c5c44e37ed5": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #c98c884b]"
+}
+},
+"f7043a997c8e109cb8e3b1146": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #a0a6438b]"
+}
+},
+"f707f40edf0af35981ed8ea5f": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #f7e71ae5]"
+}
+},
+"f713a69e45fc9e7dded17d00c": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #6c959d01]"
+}
+},
+"f71d76fad153ee18cba96e6b4": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #8616f289]"
+}
+},
+"f71d84c5b760ed9c78afaa956": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #4b3e7d3e]"
+}
+},
+"f72a52f0f62c393b245b2719e": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #7530ae74]"
+}
+},
+"f733291953c8b94db5adad6fd": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #6493dc44]"
+}
+},
+"f7334e6742f21a96556d735f3": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[3 items #3a5e12c4]"
+}
+},
+"f73efa7bb9a4c584ea5186cf2": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #af05b8f1]"
+}
+},
+"f758aedb39bf3defd1fe0ab95": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #47b215c9]"
+}
+},
+"f75f7de761a9567ae27e7a2b4": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #e4322b56]"
+}
+},
+"f76b27011ba169b5baf53d2ff": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #bdaf6bfc]"
+}
+},
+"f77128c9daa8d4a5a7282b477": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #417908ca]"
+}
+},
+"f774738ba187fe1cf23370522": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #ddd9a29c]"
+}
+},
+"f77718678eef62f3444bcfcae": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #3257f48f]"
+}
+},
+"f77dca8e03210f374c5de48af": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #c29e7958]"
+}
+},
+"f77f736dbc903a02310af7e60": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #499cebb5]"
+}
+},
+"f78333665b20f7d9ae567cfeb": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #07c07770]"
+}
+},
+"f78802eaa353dcd5c207af224": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #f8d70148]"
+}
+},
+"f789ad1d5eb31ac176e722aa8": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #7bd97ab0]"
+}
+},
+"f78d64059ab078834e8cf3e15": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #677629ed]"
+}
+},
+"f79302e0e1d0926bdc30afcae": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #f9553a03]"
+}
+},
+"f79a8fbf63cf64a6b1b9749d9": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #eafedc77]"
+}
+},
+"f7a434e09f0f3ac3924bf5135": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #4ffa1c8c]"
+}
+},
+"f7ab96d5cdbfd50c8d401b210": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #393428fc]"
+}
+},
+"f7b03ec4cb385b3a3708ff2df": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #ac6a0d11]"
+}
+},
+"f7b1f5bb24608ed70b64b9641": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #e314d812]"
+}
+},
+"f7b7c196d2ff08a6cdae6546e": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #14492320]"
+}
+},
+"f7b853e2064d8ae495be7dcdd": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #8b5c5504]"
+}
+},
+"f7b8f511fc9699eb420aa9cbd": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #df5a8b64]"
+}
+},
+"f7b90c6cf50e07c44d07e3712": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #500d7140]"
+}
+},
+"f7be8e42de496bfa242965706": {
 "dateRanges": [
 {
 "endDate": "2026-11-01",
@@ -2489,109 +3160,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #2be2162a]"
+"steps": "[2 items #0ffefc3b]"
 }
 },
-"f623000a0b6aef5ef4004bcf6": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #43652a71]"
-}
-},
-"f634e7558450a97479ac3383c": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #41da6484]"
-}
-},
-"f63572ae6f12c8d99cc47a2c5": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #51785eb3]"
-}
-},
-"f638e88b39613337c0bedd4f5": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #d7c1174b]"
-}
-},
-"f63bef64c1dd06cd347c8820e": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #942b8833]"
-}
-},
-"f64daa941ee823fbbde4aaa12": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #55bf9cb1]"
-}
-},
-"f65bef96f396bea40d47f9c20": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #6eb408ac]"
-}
-},
-"f66dd30ac74a2d261bf9f6cd9": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #863f9060]"
-}
-},
-"f67c574721b8093a9d43f7c40": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #9f8a949d]"
-}
-},
-"f6873e5182b613365f77bb172": {
+"f7c6b290c594bf207b37372a6": {
 "dateRanges": [
 {
 "endDate": "2026-11-03",
@@ -2599,164 +3171,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #28a9e1b4]"
+"steps": "[2 items #bd8388c9]"
 }
 },
-"f69c5dbe62dcd7b9444e44e03": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #23c0d58d]"
-}
-},
-"f69dec69439b13f351dab8b9d": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #52173c1c]"
-}
-},
-"f69f6a90da8e3bf9efcdb1a65": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #43868f27]"
-}
-},
-"f6aefb1e96b34ede39ed74ffd": {
-"dateRanges": [
-{
-"endDate": "2026-11-03",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #e415aa18]"
-}
-},
-"f6b34dad953a86f362561e543": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #469b8650]"
-}
-},
-"f6b385c7e327dc0f42e8d5b46": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #fa6a6bcb]"
-}
-},
-"f6b6a72654b6b13711e58a8f2": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #7530ad4f]"
-}
-},
-"f6c4526832c50c6a32a9f1754": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #1540ebf6]"
-}
-},
-"f6c9d07031fcb16703a7071da": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #8bdf4e32]"
-}
-},
-"f6d57b64a17bb63db45f6a2f2": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #83d15f5b]"
-}
-},
-"f6e9d698a22af636e1ddd5808": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #ca5e44a1]"
-}
-},
-"f6f9490784ad37649bcdb6a59": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #368ff46a]"
-}
-},
-"f702e06447cf033cd7ac5d85e": {
-"dateRanges": [
-{
-"endDate": "2026-11-05",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #cc7ef2a7]"
-}
-},
-"f70aa4ebff3d9c959cf19228f": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #950a87d7]"
-}
-},
-"f71e943ef3c0c725389a312b4": {
+"f7cfde990115dc6c15b35f1be": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
@@ -2764,186 +3182,76 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #fc67664c]"
+"steps": "[2 items #6d8ee469]"
 }
 },
-"f72266de496b02eba4a884bb6": {
+"f7d3a4bfe55a676421203c96d": {
 "dateRanges": [
 {
-"endDate": "2026-11-19",
-"startDate": "2026-11-18"
+"endDate": "2026-11-05",
+"startDate": "2026-11-05"
 }
 ],
 "funnel": {
-"steps": "[2 items #05d8ccff]"
+"steps": "[2 items #eb4663a1]"
 }
 },
-"f722ea1b8ad10b495c971adca": {
+"f7d59ed8260d5cead9578df40": {
 "dateRanges": [
 {
-"endDate": "2026-11-27",
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #d0c56068]"
+}
+},
+"f7d6fb9caba8292c6c91982fa": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[3 items #55e99752]"
+}
+},
+"f7d999b0d1f6f0c3b20f21feb": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #a904610c]"
+}
+},
+"f7defe5cff6708b3f5679a3f1": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #d4329e38]"
+}
+},
+"f7e1e65fc4476216076eed0a9": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
 "startDate": "2026-11-27"
 }
 ],
 "funnel": {
-"steps": "[2 items #22791ca9]"
+"steps": "[2 items #fb18a762]"
 }
 },
-"f725ba6f7e17e7fa5b8974352": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #5437e743]"
-}
-},
-"f7365c306bcc544a2c00e4fe3": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #cc25a2ba]"
-}
-},
-"f73fd85d4bf4af173720e4a8f": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #d2a6ba81]"
-}
-},
-"f7446ca89b04bae07805cf1f6": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #fa98db61]"
-}
-},
-"f747cf962ff09cdd000ddd041": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #ef743d6d]"
-}
-},
-"f74b16ec1bc4520821761cad5": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #b7021930]"
-}
-},
-"f74ec296f7a9b9b458703eaa7": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #8775c023]"
-}
-},
-"f7544cce34dfb97ff9ff92253": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #32989d85]"
-}
-},
-"f755d0d8afa4423062beb43d5": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #0b3909f0]"
-}
-},
-"f758423a0250063521b99bd45": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #1cdd7dc5]"
-}
-},
-"f766c0396339ffca8f446583e": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #a77e1f4f]"
-}
-},
-"f766c8fcab68ec4596be2936e": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #fa0de2f5]"
-}
-},
-"f7713d5f583557fc8a2573097": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #52e2232f]"
-}
-},
-"f772a6ca0443e83746772e36f": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #c6bcd02d]"
-}
-},
-"f77410a0e04eb6be9993bbc3a": {
+"f7f35d6bc8e9f49307090473d": {
 "dateRanges": [
 {
 "endDate": "2026-12-01",
@@ -2951,252 +3259,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #17065bd2]"
+"steps": "[2 items #fe4017d7]"
 }
 },
-"f77652ba5ee39ee8ed84601a7": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #fe8fbed8]"
-}
-},
-"f7771fbaeff255247c6c8afd7": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #03f57ead]"
-}
-},
-"f782358176a90a4e01e694937": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #1f0e6103]"
-}
-},
-"f782e5b19e1a3bc5a6e96b564": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #7741f885]"
-}
-},
-"f796c00f52aad83677c7f358d": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #d956f6f5]"
-}
-},
-"f7a55a200e6c35a6b2c93211e": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #9dd35a8d]"
-}
-},
-"f7aa6ac0fd5fc1b2001e46d13": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #1d1c8234]"
-}
-},
-"f7aad6d7db2e1dd873fae4f32": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #ddbbd886]"
-}
-},
-"f7af2d647d9af9903e4a5694b": {
-"dateRanges": [
-{
-"endDate": "2026-11-06",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #d6aa29a0]"
-}
-},
-"f7af8fdbe8204c84a7b93318f": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #bb1f7a3a]"
-}
-},
-"f7b4aa9065228ec3fdb7aa2af": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #3470aeec]"
-}
-},
-"f7bd147d0ebbd84f5fede038a": {
-"dateRanges": [
-{
-"endDate": "2026-11-06",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #3b475613]"
-}
-},
-"f7bd276da3b398a460e96cf26": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #bafb71df]"
-}
-},
-"f7be4ffafd82c4941142c436b": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #cc376605]"
-}
-},
-"f7bfc2a798ea61619ce687019": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #7139ba54]"
-}
-},
-"f7c15492cd884b1f3861d6c5e": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #9494bfe7]"
-}
-},
-"f7c16a061377f5a0e5c951cbe": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #7188203e]"
-}
-},
-"f7c1794ebfb07667b392a46b2": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #908e0337]"
-}
-},
-"f7c709701b4773c015d5dcf6e": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #ccb135ee]"
-}
-},
-"f7c77c1f0c520aca2998ddd2b": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #670843d8]"
-}
-},
-"f7c78dab98889700ee779b94a": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #97968da4]"
-}
-},
-"f7cea196a9a11d699e3551b63": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #ba78104f]"
-}
-},
-"f7cfe63b8cbe72271652aa6d6": {
+"f80425ea949e620c940c8bd46": {
 "dateRanges": [
 {
 "endDate": "2026-11-22",
@@ -3204,54 +3270,32 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #15e01c8e]"
+"steps": "[2 items #93c19a65]"
 }
 },
-"f7d23c8066366e8aca9b39702": {
+"f80dbbff7ba85842fb81a91e6": {
 "dateRanges": [
 {
-"endDate": "2026-11-12",
-"startDate": "2026-11-05"
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
 }
 ],
 "funnel": {
-"steps": "[2 items #7d67579e]"
+"steps": "[2 items #ba993bb3]"
 }
 },
-"f7dcdbecdbf62e730f4aa063c": {
+"f8191da09f1921b4c572b8b47": {
 "dateRanges": [
 {
-"endDate": "2026-11-17",
-"startDate": "2026-11-10"
+"endDate": "2026-11-13",
+"startDate": "2026-11-13"
 }
 ],
 "funnel": {
-"steps": "[2 items #f2cdebf8]"
+"steps": "[2 items #62f79d89]"
 }
 },
-"f7e5958d7fbf9045c6e785ae8": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #799fa4c4]"
-}
-},
-"f7eae37107efc70e3b8581491": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #bb3797c2]"
-}
-},
-"f7f2e7b0c184e96c0bb795211": {
+"f81be797b99750a863db907c1": {
 "dateRanges": [
 {
 "endDate": "2026-11-20",
@@ -3259,131 +3303,43 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #dc8b656a]"
+"steps": "[2 items #b62d0582]"
 }
 },
-"f7f45caabe34a30d9e54ebbef": {
+"f8224cfbc6eaf5e40526f397c": {
 "dateRanges": [
 {
-"endDate": "2026-11-15",
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #9d5b7ed6]"
+}
+},
+"f823fab1c23a8060a404e875e": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #c8334d40]"
+}
+},
+"f82d5702c97db7b91067f0ce9": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
 "startDate": "2026-11-15"
 }
 ],
 "funnel": {
-"steps": "[2 items #74036f91]"
+"steps": "[2 items #9b253a1d]"
 }
 },
-"f7f70bf50e285471476f42175": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #a0376345]"
-}
-},
-"f7f96eeb08010a810e7a4f2e6": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #b7ecb7f4]"
-}
-},
-"f7fb7c9d0938775ef313e0467": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #01225983]"
-}
-},
-"f7ff94af00d9322db95826c59": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #317cb56a]"
-}
-},
-"f801e10807ee69e4812650a09": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #4a07bf85]"
-}
-},
-"f801f4f7efc2d17337ecf50ae": {
-"dateRanges": [
-{
-"endDate": "2026-11-06",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #ea469989]"
-}
-},
-"f817bc63e30e0d0b5f92dd2a8": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #da2ea362]"
-}
-},
-"f81c19c9b2cd0efb1b0a0cb79": {
-"dateRanges": [
-{
-"endDate": "2026-11-05",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #eb6c6ae6]"
-}
-},
-"f823dd92e2f7a290e494d3f40": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #6732c053]"
-}
-},
-"f828a4de16f7da6d5e74059ff": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #8c195b39]"
-}
-},
-"f82b2352e3cbd798159bb1634": {
+"f82fc641fea92ad8d5c4d1e08": {
 "dateRanges": [
 {
 "endDate": "2026-11-30",
@@ -3391,164 +3347,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #92e67c68]"
+"steps": "[2 items #3b4aeda3]"
 }
 },
-"f82b65a3fd17bae9921ea5f37": {
+"f8317c794ba3e1e44aa91c398": {
 "dateRanges": [
 {
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
+"endDate": "2026-11-06",
+"startDate": "2026-11-05"
 }
 ],
 "funnel": {
-"steps": "[2 items #b049bed2]"
+"steps": "[2 items #2eb815ce]"
 }
 },
-"f8311869d72eac29839ae5752": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #6e723932]"
-}
-},
-"f83ad13b39989b8957df490e0": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #a8ffeb6c]"
-}
-},
-"f8473b4cff9dd04ccaacb0d1e": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #b2255c56]"
-}
-},
-"f84806c8bbca268358355c111": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #e1fb52ef]"
-}
-},
-"f84ff4cc10d1318caff7e1a9b": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #550ed124]"
-}
-},
-"f8553f1ca0b9c493a01d46e01": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #bc982a62]"
-}
-},
-"f87a0f863cf5bd431b3ee75e8": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #e003cd83]"
-}
-},
-"f87ea4ff7f08c698939abad88": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #473c6f94]"
-}
-},
-"f87ebcae1bcafc8874903af5c": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #9f1c1ff7]"
-}
-},
-"f88404091024159c0d2f66b62": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #65f06591]"
-}
-},
-"f88631135a8a6ae303b90d998": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #00922b4c]"
-}
-},
-"f889450406b76db9ef43472fc": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #e0d8c3c8]"
-}
-},
-"f88a5bb02baf19d60fde90a0d": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #cb0453c2]"
-}
-},
-"f88e749d10853a7774ff7b6b0": {
+"f831c22ed81c64e2730f45598": {
 "dateRanges": [
 {
 "endDate": "2026-11-09",
@@ -3556,10 +3369,725 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #b1c01563]"
+"steps": "[2 items #48833190]"
 }
 },
-"f89404ec0e686933a84e7f6a1": {
+"f834bce2071f355def18c398b": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #5918ff9e]"
+}
+},
+"f836d4265e95a04fdadfe4834": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #c47366d5]"
+}
+},
+"f838c6a368fe8ce6d5b944b94": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #b3830cf1]"
+}
+},
+"f83de7216ea0fc094111a3486": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #87f67a23]"
+}
+},
+"f845e9be4ccb8cb5a72b7458d": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #63633ab6]"
+}
+},
+"f84b95a83f17ba88c21d79406": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #36d61877]"
+}
+},
+"f85178219fa936eaa538f24c8": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #1fae2dc4]"
+}
+},
+"f852c177ea35e19d2ca0902eb": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #32b1a569]"
+}
+},
+"f8558eefc1d0b37d39ccb631f": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #4667b725]"
+}
+},
+"f855b1ebb8dbebaddaa4fa909": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #863ba5fe]"
+}
+},
+"f85b171837262a439ab7825d0": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #548bca79]"
+}
+},
+"f86b07ea65462b051569e04af": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #6f92aaee]"
+}
+},
+"f86cf3d49680d94eafdbb603c": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #443a3424]"
+}
+},
+"f86fbe9bbc3d6ce7448c5e395": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #db32a825]"
+}
+},
+"f875c95fbf2578c4faa86eaf9": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #0989a930]"
+}
+},
+"f8763bcab32479e86039745ce": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #c18e9fac]"
+}
+},
+"f883dbdb9ca2fe03a1b5a9ddc": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #bb8adbc0]"
+}
+},
+"f888f981a91707fb13f97dd2d": {
+"dateRanges": [
+{
+"endDate": "2026-11-03",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #8f172952]"
+}
+},
+"f88db6f0c6e4cf5c4cfe91c94": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[3 items #15eecc3f]"
+}
+},
+"f8a625ac59764aa6f7389a613": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #a07c93f2]"
+}
+},
+"f8a947bc1c443d7b608305bf7": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #7348b71e]"
+}
+},
+"f8ab6a4eb6ce22f697801115e": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #bd22c0e3]"
+}
+},
+"f8ae87310f601e8b0eb096a0c": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #9a8e7f1a]"
+}
+},
+"f8b0c9fd7239dd0b90d73808d": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #46bc0a9c]"
+}
+},
+"f8b393616d0942623169bc595": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #4c1572fc]"
+}
+},
+"f8b6e9515e4f3cedce1cdba1c": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #516bca6c]"
+}
+},
+"f8ba6bc738b0cd2f72e3f1a89": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #61d40b3a]"
+}
+},
+"f8c20fe7db9a203153cf8dfd6": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #a3046981]"
+}
+},
+"f8c33a2cb3ecaf6661772baf2": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #78271b01]"
+}
+},
+"f8dfa48f5d17e57e4797535ae": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #da343844]"
+}
+},
+"f8e45a646b0795c5ea87a610c": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #d5806b59]"
+}
+},
+"f8eba04cb62209ed6591de075": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #c2a540cc]"
+}
+},
+"f8f540eae83886da43c3e2f9f": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #db9f1093]"
+}
+},
+"f8f9511224f4f87cd50cd023e": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #72fe992f]"
+}
+},
+"f8faea3203415cbe67ee00653": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #c85a10ba]"
+}
+},
+"f9061c494161a43394661e730": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #f34255a7]"
+}
+},
+"f90bcb0ffc3ca4e5df870f809": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #08f1ed4b]"
+}
+},
+"f90c77887270d5c32094c0807": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #b145951b]"
+}
+},
+"f91215dd98b192ccfd6c9ec90": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-05"
+}
+],
+"funnel": {
+"steps": "[2 items #af7d62c6]"
+}
+},
+"f9166527aa11f1d7ca7fae432": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #0ec8e619]"
+}
+},
+"f91e704ad506a63ca3fa6d814": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #6fe68d51]"
+}
+},
+"f91f9ad41690fd4252c966a16": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #f07d6aa1]"
+}
+},
+"f9234bd1edafc1b1a38c47a2e": {
+"dateRanges": [
+{
+"endDate": "2026-11-02",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #b1608663]"
+}
+},
+"f92b022a83e434b583743080f": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #ebdbd879]"
+}
+},
+"f93010d3f6f16c9b5b4a52c8c": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #5d9e3e21]"
+}
+},
+"f94004878bc6ce70c07a85fcc": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-03"
+}
+],
+"funnel": {
+"steps": "[2 items #3f8ed6b3]"
+}
+},
+"f946b3715feea9adb4ac26356": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #a8a9eb49]"
+}
+},
+"f9547a47592d0bfe465159a38": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #612d3ff2]"
+}
+},
+"f95db492c4fbc20582d78c0eb": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #0f51cae3]"
+}
+},
+"f9614bdbe6ff8084daba773ab": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #2319a4e7]"
+}
+},
+"f9657a4efc736932cb19dcb86": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #c0a17318]"
+}
+},
+"f96a86f9f5e6168bd081544fb": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #a96e1e9a]"
+}
+},
+"f9729aaf768a5f84f15b757ec": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #9e600803]"
+}
+},
+"f986f903d57bf540144ed3ce7": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #e1083cd2]"
+}
+},
+"f98c6e837b1028879701eddcd": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #6842089a]"
+}
+},
+"f98e7a571009bdb814c86ba69": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #3f473f29]"
+}
+},
+"f997e603bc3ec3eb55ab6c171": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #95acc4b9]"
+}
+},
+"f99ccba66bd23c3e4d68d4b25": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #225233f2]"
+}
+},
+"f9a37c174e51a68f6c3cbfccc": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #981bfcf8]"
+}
+},
+"f9b8c080eab1ab73a3fab588f": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #d073e8d7]"
+}
+},
+"f9bd2d9086ff53ee4ea091036": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #6260baef]"
+}
+},
+"f9bd6a01adb77573d21f71874": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #ddad88ef]"
+}
+},
+"f9c7ac749886c4df09fbd719a": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #348f7f2a]"
+}
+},
+"f9d58b8a471cd0fbd47efbd98": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #086f774d]"
+}
+},
+"f9d5ead7a8f2bf1a00d0972a2": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #ace23a1a]"
+}
+},
+"f9dd7427f7980ba2cddb66fd3": {
 "dateRanges": [
 {
 "endDate": "2026-12-01",
@@ -3567,54 +4095,142 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #07fdd395]"
+"steps": "[2 items #42ad4e04]"
 }
 },
-"f8a098398e4a6dbbf5de0d2be": {
+"f9ddd6929e9de4b9bffc9ff76": {
 "dateRanges": [
 {
-"endDate": "2026-11-15",
-"startDate": "2026-11-14"
+"endDate": "2026-11-13",
+"startDate": "2026-11-13"
 }
 ],
 "funnel": {
-"steps": "[2 items #57ebd4f0]"
+"steps": "[2 items #aa31be75]"
 }
 },
-"f8a2b2dc1e0618e3e79ff770f": {
+"f9e5fba3a96957dae477c1917": {
 "dateRanges": [
 {
-"endDate": "2026-11-30",
-"startDate": "2026-11-29"
+"endDate": "2026-12-02",
+"startDate": "2026-12-01"
 }
 ],
 "funnel": {
-"steps": "[2 items #d7e4d194]"
+"steps": "[2 items #413b36ce]"
 }
 },
-"f8b097646e138b622e9069509": {
+"f9ee8ec2a1529bca7efa929ca": {
 "dateRanges": [
 {
-"endDate": "2026-11-15",
-"startDate": "2026-11-14"
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
 }
 ],
 "funnel": {
-"steps": "[2 items #aba6919d]"
+"steps": "[2 items #dec4b1df]"
 }
 },
-"f8bb379c7261cf0a7b5e84f18": {
+"f9fa99e94374e3cf1653035c8": {
 "dateRanges": [
 {
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
 }
 ],
 "funnel": {
-"steps": "[2 items #7ad0ec9f]"
+"steps": "[2 items #15bf5f78]"
 }
 },
-"f8d800917740a2b6daf0f213c": {
+"fa0376320e8e846ff30dd0613": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #ae853f4d]"
+}
+},
+"fa03b30cd44976ed4a35706ac": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #a806da4d]"
+}
+},
+"fa085209cd29682f1fda7e31b": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #b285d0ca]"
+}
+},
+"fa0d8951041ef28814573fde1": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #b45e3369]"
+}
+},
+"fa0e75bc08bbebdc13e06e1ec": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #9efb2515]"
+}
+},
+"fa16da182b8f2306b01ca48ba": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #712dc13c]"
+}
+},
+"fa1720dfbc414858b781028b2": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #2c0f1ca6]"
+}
+},
+"fa17d003bbbb66ebebde35278": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #3fc35aa1]"
+}
+},
+"fa28bc7abccd8baba82d4b344": {
 "dateRanges": [
 {
 "endDate": "2026-11-08",
@@ -3622,131 +4238,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #492be67e]"
+"steps": "[2 items #ec0730a9]"
 }
 },
-"f8dd8fcc574d7c7813833ae98": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #7831690d]"
-}
-},
-"f8e89512d4d618c3a6a75b0be": {
-"dateRanges": [
-{
-"endDate": "2026-11-04",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #43fe4aaf]"
-}
-},
-"f8f14842e517f7bf8e4ce403f": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #814e9efd]"
-}
-},
-"f8f41c0d2b9584e5340c8081c": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #5bb120cd]"
-}
-},
-"f8f5c2796dab79bb0939f300f": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #9854f5b8]"
-}
-},
-"f8f721e72607cdf48d713945c": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #a6a082ee]"
-}
-},
-"f8fa9f7c2a3f823557b9bce77": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #2fd9f496]"
-}
-},
-"f8fcae429ff9a89033148fa7b": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #6407f9a9]"
-}
-},
-"f8ff524b008046d953a727239": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #2e882ed7]"
-}
-},
-"f90d678927f0e7cf77db0dc36": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #6f06d978]"
-}
-},
-"f9238a0cb0e97b3939a4f73f5": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #3f6744fc]"
-}
-},
-"f92ce4c679d99e63ce4d4f769": {
+"fa2aa4218e6782652ebdb08ff": {
 "dateRanges": [
 {
 "endDate": "2026-11-29",
@@ -3754,186 +4249,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #5a7fae4d]"
+"steps": "[2 items #8ecff9d1]"
 }
 },
-"f930ce77bae12be1664aa6606": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #26822cd9]"
-}
-},
-"f9412b1ff55485add5f4285b8": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #32b6014d]"
-}
-},
-"f94243646b5a798468e6525ac": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #0b2d25e3]"
-}
-},
-"f94681ac2c83b0b598ef39380": {
-"dateRanges": [
-{
-"endDate": "2026-11-03",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #0ca33ea1]"
-}
-},
-"f9484802df535ac0b9384d0a2": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #4139406b]"
-}
-},
-"f951616cae261f0efed0b2423": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #f51a4923]"
-}
-},
-"f95af2d402563e91c2f1778a4": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #ec4c9454]"
-}
-},
-"f9603e0ae71290fcd37fc1d4e": {
+"fa2e9f71430aa3769a7e78ecb": {
 "dateRanges": [
 {
 "endDate": "2026-12-05",
-"startDate": "2026-12-05"
+"startDate": "2026-11-28"
 }
 ],
 "funnel": {
-"steps": "[2 items #db89fafb]"
+"steps": "[2 items #f7a7a54d]"
 }
 },
-"f9626145a976ae7e168225f15": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #df3c1d8f]"
-}
-},
-"f9631a62aa1b436462e4b170b": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #26693c39]"
-}
-},
-"f96869b42bdf49dacfefb1af2": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #334f5751]"
-}
-},
-"f96eb437f9de25f880895b4f0": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #175813b2]"
-}
-},
-"f97a3ba9519d3f44d016e8817": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #8d4b763f]"
-}
-},
-"f97afe1f9e9f4cdc27f741512": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #5d3c4d84]"
-}
-},
-"f97e13dcec404f5a9568d9058": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #3051857c]"
-}
-},
-"f984f7e9a7a46649d757d4680": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #caf2fab8]"
-}
-},
-"f992ef0cd6edf5ea83b4f9f63": {
+"fa3181762a374d6a47ad18066": {
 "dateRanges": [
 {
 "endDate": "2026-12-03",
@@ -3941,923 +4271,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #00d69812]"
+"steps": "[2 items #c9aef114]"
 }
 },
-"f9a09e44e4b2eea2671cb3c78": {
+"fa34618959d9f02d64e377827": {
 "dateRanges": [
 {
-"endDate": "2026-11-26",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #e14270c0]"
-}
-},
-"f9a1dc93b5f9592d107c8e177": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #c879ae34]"
-}
-},
-"f9a69e9d7a5becf8693845138": {
-"dateRanges": [
-{
-"endDate": "2026-11-05",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #4cb62ac9]"
-}
-},
-"f9b2d1170598574b1f9dbd593": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #889f884d]"
-}
-},
-"f9b517b0a0fe4c856ace9f649": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #ea764549]"
-}
-},
-"f9c47c0a618e4e1e5c755c626": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
+"endDate": "2026-11-15",
 "startDate": "2026-11-15"
 }
 ],
 "funnel": {
-"steps": "[2 items #7eef9bc6]"
+"steps": "[2 items #f50bcf73]"
 }
 },
-"f9c588ab1004df296f64f834e": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #73ede064]"
-}
-},
-"f9c810c3155a80fa867ac734c": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #3f148825]"
-}
-},
-"f9c9bee7ad42e44ac85a5c32e": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #eeb6456d]"
-}
-},
-"f9ccc131d5c258819e01191c3": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #9d9de18f]"
-}
-},
-"f9e204f0ea2437486cbc1551e": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #ce17bd4f]"
-}
-},
-"f9e8e34f7a96d146d8715482c": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #53e57565]"
-}
-},
-"f9f78e7432339831f2d46a30b": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #fefca4ac]"
-}
-},
-"f9f9afa2ac24e11814c7eea12": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #afb94dcc]"
-}
-},
-"f9fac36102e99b3136c54a348": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #dd203606]"
-}
-},
-"fa011f0bedcea30267ccfa9ea": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #5066625b]"
-}
-},
-"fa01917febf9cfe33f7684d61": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #d561f3c5]"
-}
-},
-"fa07d66b1a15bcbb6a4497176": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #1aad55b6]"
-}
-},
-"fa0cd94c7cd7a7796dd225e94": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #9810d51a]"
-}
-},
-"fa13779db58e9ed952cc4fcde": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #37d005f0]"
-}
-},
-"fa1477520c65b9361238a8fb2": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #a7392d80]"
-}
-},
-"fa1a651e20470ec378dba7f22": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #bb134242]"
-}
-},
-"fa1dae2b590179cefe3801d3a": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #113f9786]"
-}
-},
-"fa33f3e61830983edd8474a9e": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #a0553dd9]"
-}
-},
-"fa393cad39bcaa88c16126dc9": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #17468fa9]"
-}
-},
-"fa4138e120fa59fed8b6c36ae": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #e1fb621f]"
-}
-},
-"fa48f373d148062717d8b5465": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #5a9b522d]"
-}
-},
-"fa4f8961de5d17b17330cc68c": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #f55f9bfa]"
-}
-},
-"fa618df0bd1978a7588b2618a": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #864f0b87]"
-}
-},
-"fa6a9e326a07819070274f064": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #ae1a9f76]"
-}
-},
-"fa6d3c97b6a8d72528e8fbbba": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #50277c91]"
-}
-},
-"fa7ced14512940c3af3200532": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #6eb31512]"
-}
-},
-"fa7eea689b3ef50e50b47bf8d": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #82825ada]"
-}
-},
-"fa875bddb82270a1ba7d07da0": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #51dc26cc]"
-}
-},
-"fa87c7ed6ae264009fc1ee4a4": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #379be1e8]"
-}
-},
-"fa899473d56ba8793f88abdc9": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #decc5e91]"
-}
-},
-"fa9955b9c0a83cdac8042982f": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #d4ed0312]"
-}
-},
-"faa28886be0eb007c91f12f6b": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #f5f6216e]"
-}
-},
-"faa8dee52680defb01694e0d3": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #335ad762]"
-}
-},
-"faad878b9910fc87819dc5b98": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #d83dfa78]"
-}
-},
-"faaf905a336ec7a0f697007f1": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #b25260ba]"
-}
-},
-"fac307b841b6a6e2d0389ba3d": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #7355141d]"
-}
-},
-"fac76665dbc7c98f637ca072a": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #16400ea2]"
-}
-},
-"facaec41858240bd07939dba1": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #d91ab971]"
-}
-},
-"face40edc0b57106a7a6c1124": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #a85020eb]"
-}
-},
-"faddbf7dd5ef1cd21084137e4": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #b03fc5e1]"
-}
-},
-"fae757e32433106dbb85cb012": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #1c345cba]"
-}
-},
-"faef3fd33683297dd5c534926": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #2ac31109]"
-}
-},
-"faf7de6120b19e4fc5e7b50c0": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #a1673c26]"
-}
-},
-"fb0c89df3472d0ae05f7962bb": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #c7c0eeb0]"
-}
-},
-"fb12c30af5ef0fc7ee7d729c6": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #b9ee22b2]"
-}
-},
-"fb1650d7171213012317fad60": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #a4bf51c8]"
-}
-},
-"fb1e0953da6e522b90aa80863": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #aaf3b5c1]"
-}
-},
-"fb222ef7ecbf23264ff9570d0": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #8cd62d10]"
-}
-},
-"fb25625128b9dbead546d0ab4": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #9640a506]"
-}
-},
-"fb36d91e48bb296880a5d53ff": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #965709fe]"
-}
-},
-"fb3728d8337d87b61448dc013": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #e70a2a67]"
-}
-},
-"fb3a22c77b5fa7bf8bbb192ad": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[3 items #c7217895]"
-}
-},
-"fb4cbb55846cc52c472adba72": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #6676c5ef]"
-}
-},
-"fb508e22ad1d290c55ef26ab3": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #38370691]"
-}
-},
-"fb50bacc43713d76549ccce93": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #179d5c53]"
-}
-},
-"fb60d7018125e7fa8c74ba353": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #0d608334]"
-}
-},
-"fb63e7109ac4f3172e531e009": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #8e0c8057]"
-}
-},
-"fb660a83af9e49daf542e5477": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #847e5373]"
-}
-},
-"fb6a4cbb61c7524f0f56c6f1a": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #853cbd88]"
-}
-},
-"fb6f436755608ae8dd53bf1c1": {
-"dateRanges": [
-{
-"endDate": "2026-11-05",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #7ed0802e]"
-}
-},
-"fb74da8185584cfefa8314e5a": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #b5520e17]"
-}
-},
-"fb78768917acb4c7be5d34a25": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #097401ab]"
-}
-},
-"fb91638036944fe202fa5af5c": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #b265de24]"
-}
-},
-"fb920eaad53ddcbb1d5cd3442": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #68a982cf]"
-}
-},
-"fb93c1dd2df20f2973e7adf32": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #5afcf00c]"
-}
-},
-"fb9e38ce207446281eef96e9a": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #cf7d5a7d]"
-}
-},
-"fba11eba3bbf146cafa3c99e0": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #af15aa35]"
-}
-},
-"fbae7be578b4745270976038e": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #2d389636]"
-}
-},
-"fbb456c4f42f706e05e4d41d4": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #c5dffcc2]"
-}
-},
-"fbb47475cee86c33d5bad6268": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #624317a2]"
-}
-},
-"fbbfc558c9dcebbab129fcddf": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #ce3660e2]"
-}
-},
-"fbcfee0d10c0a077f9f12ea08": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-02"
-}
-],
-"funnel": {
-"steps": "[2 items #114ce0ea]"
-}
-},
-"fbd6a1e759550ec5dc29f473e": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #81c7f587]"
-}
-},
-"fbd814f840227e1dba3a9d1b6": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #48818227]"
-}
-},
-"fbdf231cf2bf061a792cb0aef": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #25e5b948]"
-}
-},
-"fbf077f06ed32aa51050b1f38": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-03"
-}
-],
-"funnel": {
-"steps": "[2 items #aa418e3e]"
-}
-},
-"fbf2f5415da2fdd7ac7e72d1a": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #0dc43877]"
-}
-},
-"fc04b31fe5e642fe1d2cc5d6a": {
+"fa3617e4a8d7e040c27b2ff9f": {
 "dateRanges": [
 {
 "endDate": "2026-11-05",
@@ -4865,252 +4293,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #505bbc78]"
+"steps": "[2 items #e73d150f]"
 }
 },
-"fc0db8300d1fcc0734a35090b": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #5bb77b22]"
-}
-},
-"fc1202aaab72d698431093dff": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #7ee8a01e]"
-}
-},
-"fc12b1f2022a95667e9d3fe6b": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #a6f2f56f]"
-}
-},
-"fc2425ef5f22d6c91b57eb789": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #43beeb03]"
-}
-},
-"fc2f950f66a7f5939ddbda86a": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #68f2b05e]"
-}
-},
-"fc380e4847c0a7691f22f6af0": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #126fd377]"
-}
-},
-"fc3b68ceb422c267f4375fd43": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #c7ec4f45]"
-}
-},
-"fc5529ee32f14c0f9c99b17a6": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #06afb6a7]"
-}
-},
-"fc5ffb085feebb6f18bec7f85": {
-"dateRanges": [
-{
-"endDate": "2026-11-13",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #b8c27e16]"
-}
-},
-"fc673d0a309f753c26abc0bbf": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #71bc8af1]"
-}
-},
-"fc694d24f4568da5dc267624c": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #ee7f59b0]"
-}
-},
-"fc6b90c700ac140565381a572": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #3dc9f69a]"
-}
-},
-"fc6becca004ca5219f21628c4": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #da88fa4b]"
-}
-},
-"fc6c93f959bcc9fc9906eceb6": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #eeb20910]"
-}
-},
-"fc6e79907320f1aa4aa9c0129": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #42a7c223]"
-}
-},
-"fc759c0d3cfa8acf313419929": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-09"
-}
-],
-"funnel": {
-"steps": "[2 items #ca2c02df]"
-}
-},
-"fc7796a8f7f81e6b541e189d9": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #f07de86c]"
-}
-},
-"fc7dd103caab11ccb5bcbe695": {
-"dateRanges": [
-{
-"endDate": "2026-11-20",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #fafb6378]"
-}
-},
-"fc9beec033c2a814a7ffcc4f8": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #52d7c484]"
-}
-},
-"fca00507a5efd8bcfcff835de": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #24e246f3]"
-}
-},
-"fca88d7f2b4ba800fbd0a64fb": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #6d126fd4]"
-}
-},
-"fcab0c9911e27cc909954e7e6": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #2060d185]"
-}
-},
-"fcad13b5cfec84812c61290ef": {
+"fa40d65e57c3a91150b71d8f2": {
 "dateRanges": [
 {
 "endDate": "2026-12-04",
@@ -5118,285 +4304,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #cab9ac25]"
+"steps": "[2 items #8fa95ec2]"
 }
 },
-"fcaf36c47ca89ade73760435b": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #c4c3cbe9]"
-}
-},
-"fcbb3c0b366994e1efa8c38c3": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #55d5e0a5]"
-}
-},
-"fcc327c1f2bbef7ade7edeac3": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #d9e4c267]"
-}
-},
-"fcc5ac15e6cc3697455c6f424": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-05"
-}
-],
-"funnel": {
-"steps": "[2 items #f3916a8a]"
-}
-},
-"fcc763708140ae7ee96c44a0e": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #f0075bc2]"
-}
-},
-"fcc9eb422a6dd4e9128ed5d04": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #813c9465]"
-}
-},
-"fcd1fe5a818092337a700246e": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #e658c010]"
-}
-},
-"fcf98792f6b7f54ab454d6a9d": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #a7df5ee3]"
-}
-},
-"fcff4c01c8b85cc0434582c9c": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #2b09b9ff]"
-}
-},
-"fd00bf3484a76454fb7037e1d": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #7a9910c7]"
-}
-},
-"fd1780f761bb73e2928d09df0": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #a458c978]"
-}
-},
-"fd1867ca4e611cd83b655e64d": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #ed37f093]"
-}
-},
-"fd1cae4d8ea89a60732436d01": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #55a33442]"
-}
-},
-"fd25f06cdd126f7a37e63a2fe": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-17"
-}
-],
-"funnel": {
-"steps": "[2 items #b5537e56]"
-}
-},
-"fd357c47d101aa3f7782ef0dd": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #e094ffb5]"
-}
-},
-"fd3bb23958d4a9d2c254aca16": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #f96f3d31]"
-}
-},
-"fd48d6612de18090ec96b81d2": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #d84047bf]"
-}
-},
-"fd4a34076ccb5e808389dc067": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #32e7c5db]"
-}
-},
-"fd4b5d05d00839aef0a862a29": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #e29ac4c9]"
-}
-},
-"fd5c0b367d2db5a9a90911f81": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #6aa1826c]"
-}
-},
-"fd62cfb3408e53539b3488211": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #67840478]"
-}
-},
-"fd699f1a61e9d434b5d3b2096": {
-"dateRanges": [
-{
-"endDate": "2026-11-05",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #fbbf4d83]"
-}
-},
-"fd77442c9a89d62e4a14cc4d2": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #6e55034e]"
-}
-},
-"fd7979897ac466e8931231188": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #a8dc8ebe]"
-}
-},
-"fd7dc42675caf1090d2ff427c": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #e2ab77d0]"
-}
-},
-"fd82bd245f4e77fe52d02a90b": {
+"fa430690edfe4c8d5482a8917": {
 "dateRanges": [
 {
 "endDate": "2026-11-06",
@@ -5404,98 +4315,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #c178461e]"
+"steps": "[2 items #6022052f]"
 }
 },
-"fd88852bf10b753a1671542b0": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[3 items #b2a40e2f]"
-}
-},
-"fd9de60703c8121236af68fe1": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #af64165d]"
-}
-},
-"fda4d47af19d7683f3f05719c": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-04"
-}
-],
-"funnel": {
-"steps": "[2 items #d7f85be0]"
-}
-},
-"fdb1eef51b00cab04e7452f61": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #a25a9d68]"
-}
-},
-"fdb66e90872fef3b285f75ac4": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #eecedff2]"
-}
-},
-"fdbc8581b144f46bd445d4dae": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #789dafec]"
-}
-},
-"fdbd7ac61470206022ed23e8b": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #3d2abca8]"
-}
-},
-"fdbde39ff22f155aa09eb1ae2": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #c0283db2]"
-}
-},
-"fdc156153f723a92d8ecaa114": {
+"fa4a2558b5d069dc2df38cd4b": {
 "dateRanges": [
 {
 "endDate": "2026-11-20",
@@ -5503,10 +4326,582 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #1181bba7]"
+"steps": "[2 items #4f6a7deb]"
 }
 },
-"fdc79e2d94c4c0606b9722abf": {
+"fa52b38b09c7742ebf0d413ae": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #f7c39a39]"
+}
+},
+"fa590aec5ea3f1d33f09bdc70": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #414b452a]"
+}
+},
+"fa5a67cabd87802cc5001097e": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #c0e28d4b]"
+}
+},
+"fa5e49a56623df91e182de025": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #abd3e2c3]"
+}
+},
+"fa69c41a391576963038a8795": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #698b5d46]"
+}
+},
+"fa724bee78dd24d8469c2ebcb": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #f9bd268e]"
+}
+},
+"fa73679d97a020e47769c97a4": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #aee98a02]"
+}
+},
+"fa83eef9b3ab9d7536fcd820b": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #607f5f24]"
+}
+},
+"fa868a58efc1b12e30a4e81d8": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #2a5bc17b]"
+}
+},
+"fa8a916049ff15592c6c6da37": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #b8f99ca1]"
+}
+},
+"fa8ade87cd13933545f42fe21": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #0b5a5ece]"
+}
+},
+"fa8fa45d11516c6d8e58bad55": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #74b9306f]"
+}
+},
+"fa9028e045f9733e31ca3af5d": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-08"
+}
+],
+"funnel": {
+"steps": "[2 items #4c75cc1c]"
+}
+},
+"fa91074fff3b5a539ff40fb24": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #6868a6cf]"
+}
+},
+"fa91b8d0f611055764eb63c8b": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #d34c6684]"
+}
+},
+"fa943caab63db3601b3dd94a3": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #ffd554a6]"
+}
+},
+"fa9457e26127e1b7fd4254779": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #8de1e625]"
+}
+},
+"fa9a9f2edee4795ffb04c9999": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #fe4c62e9]"
+}
+},
+"fa9ae5994658852f9f4e53d9e": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #ab255055]"
+}
+},
+"fa9ba43731ee1afdaf9b9bf46": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #7f4c381a]"
+}
+},
+"faae3b93abc58b62485a4d866": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #257ee03b]"
+}
+},
+"fab1e77aca731a04eeecf56d4": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #23a08d2e]"
+}
+},
+"fab2e3d2c3ad860eacbffc081": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #689a8a2e]"
+}
+},
+"fab980559f2a6a9dbb72090ef": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #31ad5984]"
+}
+},
+"fac5d45b1d7adcc591d701712": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #a83a079b]"
+}
+},
+"fac8ee1edbde00984c519ad11": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #c9e8e15e]"
+}
+},
+"fae136cfd42a0b940b443756a": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #3506cf1f]"
+}
+},
+"fae6b0f0f81a2ffa385bf6c89": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #2de477b7]"
+}
+},
+"fae78293fb1cc014336f5d964": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #2cb26e97]"
+}
+},
+"faefa504786ef46a1eb2ce729": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #902b8e41]"
+}
+},
+"faf9c4c213246833f93bd11c5": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #b6a27fba]"
+}
+},
+"fb032a9e13f54b10ba131f1db": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-01"
+}
+],
+"funnel": {
+"steps": "[2 items #ee3b2d02]"
+}
+},
+"fb098e1cff9f09333ef0007b6": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #f0880357]"
+}
+},
+"fb0b64b7cc18b792012b08b82": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #7a4e573c]"
+}
+},
+"fb0dd7396452f9029d9287874": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #e3c8ed21]"
+}
+},
+"fb1192c1eb9bee5e9c2e02bc8": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #b4e75ccc]"
+}
+},
+"fb16b9f74a3e7b6e519039fd8": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #fe2a3c66]"
+}
+},
+"fb1aeb32299ae209a66a7ace8": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #ec0fe488]"
+}
+},
+"fb245ee22b7dc524fe1bccb81": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #b027563f]"
+}
+},
+"fb2e0590d3300ac83f403cb54": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #610b5f84]"
+}
+},
+"fb30c2c4d15a1d668a04f3b85": {
+"dateRanges": [
+{
+"endDate": "2026-11-03",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #eb733398]"
+}
+},
+"fb3c549bbd676814245598d09": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #620ffcdc]"
+}
+},
+"fb3e37445180280b9002a37be": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #7c05e034]"
+}
+},
+"fb4adbf79699915f9b53a6cb7": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #449612ad]"
+}
+},
+"fb4c7e0763cb27ea3b44e49bd": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #8625e41d]"
+}
+},
+"fb4c8db88ce6917f8d16bc70f": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #4392753a]"
+}
+},
+"fb55057c40c205a1e9ac1e4fc": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #c11c955f]"
+}
+},
+"fb7436d285dfa383c15c2bca8": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #1aabdfd6]"
+}
+},
+"fb791b5ec7a69d5fd0107e49e": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #e33a436f]"
+}
+},
+"fb7f4afd8ba3ed64e4caf7a82": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #66c7b2c9]"
+}
+},
+"fb85dfac8437616f3f8b41d84": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #5da9ab8c]"
+}
+},
+"fb8b41cd12230355343a3d970": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #882f3dfd]"
+}
+},
+"fb8d42ca472b0e5c373be36c9": {
 "dateRanges": [
 {
 "endDate": "2026-11-04",
@@ -5514,142 +4909,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #15279002]"
+"steps": "[2 items #e25a1b5a]"
 }
 },
-"fdd5b254e54a22cb6798cacd9": {
+"fb91485290d6e14da5f08b793": {
 "dateRanges": [
 {
-"endDate": "2026-11-15",
-"startDate": "2026-11-14"
-}
-],
-"funnel": {
-"steps": "[2 items #433790f9]"
-}
-},
-"fddf6d9a5a320dd79b8a65d6d": {
-"dateRanges": [
-{
-"endDate": "2026-11-28",
-"startDate": "2026-11-28"
-}
-],
-"funnel": {
-"steps": "[2 items #df7ceb3e]"
-}
-},
-"fde31f19c560ff537f02d06fb": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
+"endDate": "2026-11-27",
 "startDate": "2026-11-26"
 }
 ],
 "funnel": {
-"steps": "[2 items #47c9c6b4]"
+"steps": "[2 items #77d1fcae]"
 }
 },
-"fde68ef797f42a0d5955cf8a2": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #ee5ebd8a]"
-}
-},
-"fdeb10e58de04468704dd167b": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #8843300e]"
-}
-},
-"fdf5b30e870595b723013eedd": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #5f42c4b6]"
-}
-},
-"fdf9da9ee5c9fa8978c679da1": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #1b90036d]"
-}
-},
-"fe0ec00c3ab9866fb018c8f21": {
-"dateRanges": [
-{
-"endDate": "2026-11-06",
-"startDate": "2026-11-06"
-}
-],
-"funnel": {
-"steps": "[2 items #50613e03]"
-}
-},
-"fe139d9ec7c2ce4eea20318dd": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #a131d18f]"
-}
-},
-"fe17c7faa8ff2eb29af3714d9": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #fd9a2554]"
-}
-},
-"fe2b06b9cd90d70a8bc665852": {
-"dateRanges": [
-{
-"endDate": "2026-11-11",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #5cd2519d]"
-}
-},
-"fe3114f957756dc813b5b17a0": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-11-29"
-}
-],
-"funnel": {
-"steps": "[2 items #d5dc37ca]"
-}
-},
-"fe5330ebcc8398481bc42d933": {
+"fb923d2eca52f743851fe58c0": {
 "dateRanges": [
 {
 "endDate": "2026-11-24",
@@ -5657,98 +4931,32 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #d0294bba]"
+"steps": "[2 items #ebf779c0]"
 }
 },
-"fe56640166604df22410d0739": {
+"fb980efd4e09259d475472bd3": {
 "dateRanges": [
 {
-"endDate": "2026-11-20",
-"startDate": "2026-11-19"
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
 }
 ],
 "funnel": {
-"steps": "[2 items #1cbe754e]"
+"steps": "[2 items #50666ad1]"
 }
 },
-"fe5bc076e77b12d3d744900d1": {
+"fb990d49ac71876c6c534cd4e": {
 "dateRanges": [
 {
-"endDate": "2026-12-05",
-"startDate": "2026-11-28"
+"endDate": "2026-12-02",
+"startDate": "2026-11-25"
 }
 ],
 "funnel": {
-"steps": "[2 items #504a0781]"
+"steps": "[2 items #87b92649]"
 }
 },
-"fe5d81b5d31a8acc78303037a": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #c71b9310]"
-}
-},
-"fe6517ce4400158260c583b82": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[3 items #4b216637]"
-}
-},
-"fe6feeddf76b1b43b4234d490": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #cc995c12]"
-}
-},
-"fe6ff2be262255f8bbca54fec": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #16363513]"
-}
-},
-"fe706479d0623213aaec96b6a": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #68fcee58]"
-}
-},
-"fe75f5789f3f3eff686f78a6f": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #61b3b071]"
-}
-},
-"fe7a90392ebd0c0cbc932b479": {
+"fb9b0f16a21cea8d0c18c9968": {
 "dateRanges": [
 {
 "endDate": "2026-12-05",
@@ -5756,219 +4964,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #bf18fe55]"
+"steps": "[2 items #7f6b74d9]"
 }
 },
-"fe7cf9a1a03eb7863b74eacda": {
-"dateRanges": [
-{
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #709d9906]"
-}
-},
-"fe838b6596e5e263f95f91345": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #112a28a9]"
-}
-},
-"fe893cb3037f5bde5427aff8c": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #95dcf5fc]"
-}
-},
-"fe8b71da12f37b83ddf86c0c1": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #2feddff9]"
-}
-},
-"fe979eef093333281beee25e6": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-27"
-}
-],
-"funnel": {
-"steps": "[2 items #ec2de1fb]"
-}
-},
-"fe9b91b2ca4683467ac0647f2": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #d0962340]"
-}
-},
-"fe9f284b3e511c03d31c6b51b": {
-"dateRanges": [
-{
-"endDate": "2026-11-07",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #285af582]"
-}
-},
-"fe9f7a0061b81b961fb05b052": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #6b9014e7]"
-}
-},
-"fea0e0579427c1aa0e7e516ee": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[3 items #84f23fc2]"
-}
-},
-"fea3014a3e7f7916ac10d968d": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #bf109631]"
-}
-},
-"feaa098a00cedb07a389bd693": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-03"
-}
-],
-"funnel": {
-"steps": "[2 items #fbc6882e]"
-}
-},
-"feb0be89b0725e71263900ebd": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #0c5fd74c]"
-}
-},
-"feb245ea8da7312cc4f9ca993": {
+"fba86f2d1b2cd5cc7e8f75bf3": {
 "dateRanges": [
 {
 "endDate": "2026-11-28",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #8a1465ce]"
-}
-},
-"feb93fb39812edf87e10bb4cc": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #c9fd5ea0]"
-}
-},
-"febf6301a292376221ef9ff88": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-23"
-}
-],
-"funnel": {
-"steps": "[2 items #83174d62]"
-}
-},
-"fed5ed9372f748ecbcfea3a80": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-13"
-}
-],
-"funnel": {
-"steps": "[2 items #b69e5fdc]"
-}
-},
-"fedb25c84c9bbb75d9bf6b71c": {
-"dateRanges": [
-{
-"endDate": "2026-11-25",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #ad7daf6d]"
-}
-},
-"fee0faf126b6555f3a40f7053": {
-"dateRanges": [
-{
-"endDate": "2026-11-29",
 "startDate": "2026-11-28"
 }
 ],
 "funnel": {
-"steps": "[2 items #9fb54009]"
+"steps": "[2 items #ca1216f3]"
 }
 },
-"fee1b2aae48ec34b1a5c038c8": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #3ed1b749]"
-}
-},
-"fee615ce4b44091bf7862b5c3": {
+"fbad23845fd069486a6279033": {
 "dateRanges": [
 {
 "endDate": "2026-12-06",
@@ -5976,98 +4986,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #1ac0f804]"
+"steps": "[2 items #2b69fc97]"
 }
 },
-"fee71aee77fcc3163139e0428": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #48644c6f]"
-}
-},
-"fefd7d647c54429c28a07d2b8": {
-"dateRanges": [
-{
-"endDate": "2026-12-04",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #10c72871]"
-}
-},
-"ff0631577ff0abad1d7f1b9da": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #b61cbe3a]"
-}
-},
-"ff150c83a293b4f16844a8794": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-06"
-}
-],
-"funnel": {
-"steps": "[2 items #fe4689a9]"
-}
-},
-"ff2441a234b32e4571dac4b95": {
-"dateRanges": [
-{
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #a66477a5]"
-}
-},
-"ff266ea929b34b258be31e447": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #cb84bf66]"
-}
-},
-"ff329a64cc88d4fae9981119a": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-20"
-}
-],
-"funnel": {
-"steps": "[2 items #873512d8]"
-}
-},
-"ff37bd49dd4d6530f1bf0e0a9": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #e1cbd521]"
-}
-},
-"ff3871298f8f3fc84870e3439": {
+"fbba59f6fcd246080ebdec3ff": {
 "dateRanges": [
 {
 "endDate": "2026-12-03",
@@ -6075,21 +4997,21 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #f6c6c58d]"
+"steps": "[2 items #a5fc596a]"
 }
 },
-"ff4aa297be1c791d3c4fcc0f6": {
+"fbc18feb27a34aa2c7af8f480": {
 "dateRanges": [
 {
-"endDate": "2026-12-03",
-"startDate": "2026-12-03"
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
 }
 ],
 "funnel": {
-"steps": "[2 items #d9adf50b]"
+"steps": "[2 items #9ac32b68]"
 }
 },
-"ff5671381fbda1accf5c854e2": {
+"fbc19e8130901aecf84c628d3": {
 "dateRanges": [
 {
 "endDate": "2026-12-02",
@@ -6097,10 +5019,604 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #62328ed1]"
+"steps": "[2 items #1a006cfa]"
 }
 },
-"ff59bb74d9d1dfd08d42ec67d": {
+"fbc3abffccd760ef736da1de2": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #bc3a2323]"
+}
+},
+"fbc3dd7a22694d85866899cb3": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #1291479d]"
+}
+},
+"fbc5a0cc9524bc295769d05be": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #3dc9c0b6]"
+}
+},
+"fbdf875d64a3da622af5fefd5": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #f503ac4c]"
+}
+},
+"fbfdc17cb8dbbe9cb62fa6906": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #23f45cab]"
+}
+},
+"fc01d66f96c139805b9f28c56": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #83476214]"
+}
+},
+"fc077cd0a4a1304554a9e2f06": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #e5a4a596]"
+}
+},
+"fc0813b40cce71204fc69d7d0": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #028f0731]"
+}
+},
+"fc188c7ffba3341cf5a510ca0": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #92070cfb]"
+}
+},
+"fc1aa68631355ba863ec7bcf7": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #7a405411]"
+}
+},
+"fc1cfde63a3def1e01819e473": {
+"dateRanges": [
+{
+"endDate": "2026-11-04",
+"startDate": "2026-11-03"
+}
+],
+"funnel": {
+"steps": "[2 items #13e5ba7c]"
+}
+},
+"fc2216657bf63ecc1e34328b7": {
+"dateRanges": [
+{
+"endDate": "2026-11-05",
+"startDate": "2026-11-05"
+}
+],
+"funnel": {
+"steps": "[2 items #e2617300]"
+}
+},
+"fc23af082d6d880ce94f1673a": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #855e5a55]"
+}
+},
+"fc2495c5088564c2d438008a9": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #8c97a040]"
+}
+},
+"fc2726902bf5bfcf9da892793": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #dbd85a71]"
+}
+},
+"fc27ad8ab9444a7965508ab31": {
+"dateRanges": [
+{
+"endDate": "2026-11-04",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #19beb922]"
+}
+},
+"fc2bceddf7bf0399d9573eca4": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #282aee8f]"
+}
+},
+"fc2d23c73b1bca17b89c9f3c3": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #389a20ed]"
+}
+},
+"fc2edd0a4d93fbd0a5ec72143": {
+"dateRanges": [
+{
+"endDate": "2026-12-02",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #24ef1376]"
+}
+},
+"fc3e06478078f1af73a061f63": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #32686acf]"
+}
+},
+"fc3fe52fad0267958c3d20e62": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #2ac4d444]"
+}
+},
+"fc4be624cedb6cb0dc8177944": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #87f6d909]"
+}
+},
+"fc4e8a863acbf34be0509659c": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #4de0edd1]"
+}
+},
+"fc50d89f4f0a454ae233252f7": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #a9b4b127]"
+}
+},
+"fc67ceff998773f4b5028b86b": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #0c1cd4ef]"
+}
+},
+"fc6d6c7cb86ea342d497d20f3": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #52e5de73]"
+}
+},
+"fc7105516cb33491b82f65162": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #2db4b77c]"
+}
+},
+"fc711d220310f4a9e1e866bc1": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #64303a9c]"
+}
+},
+"fc72ab1e13c0d5f0de7e8454f": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #966179d4]"
+}
+},
+"fc772dba1b14561dbbcee22b4": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #15bf512f]"
+}
+},
+"fc79a0bcf94de2b05fc857315": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #f270e419]"
+}
+},
+"fc7c5c15ba1f5a9eaafc21e41": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #40312724]"
+}
+},
+"fc8660ba1978b61fd1c7c9943": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #68f410dd]"
+}
+},
+"fc869d413a83b1f7cf7c29667": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #b28edc88]"
+}
+},
+"fc8ca6a4887c7e3ced044555f": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #b25bc25c]"
+}
+},
+"fc8fba97f78b32312257ab03d": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #5eae6b82]"
+}
+},
+"fc9620f1fcd26110a8cbdea0a": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #c0650838]"
+}
+},
+"fc97e3fe3459bc512837e49a0": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #d457d7e5]"
+}
+},
+"fc9c2573b8c349e866ac61068": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #9841cec2]"
+}
+},
+"fc9d49aa1dfdae92e79e6017a": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #828df84c]"
+}
+},
+"fca1cb2b2678b58b018ed9105": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #8eea650a]"
+}
+},
+"fca22073fcf14a1e842cbfed7": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #589ba8a6]"
+}
+},
+"fca7c5ab61800b3af0290b98f": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #76202119]"
+}
+},
+"fcb09c736007981db41bd0a70": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #0277e2e8]"
+}
+},
+"fcb56d4f9223c54b879fc0a3f": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #abe59070]"
+}
+},
+"fcb9f261d559305839ca6016f": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #8504815e]"
+}
+},
+"fcbcdf74d6608d5fe54f3a462": {
+"dateRanges": [
+{
+"endDate": "2026-11-10",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #d58c0c2b]"
+}
+},
+"fcbd79cbaf513b1409bc94ccb": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #b35c6a30]"
+}
+},
+"fcc31ff616454de54405a4f9a": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #39714599]"
+}
+},
+"fcd38e6658a0ce97342822481": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #e2896fd1]"
+}
+},
+"fcda51cefb9258c647f39e87a": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-12"
+}
+],
+"funnel": {
+"steps": "[2 items #311e1810]"
+}
+},
+"fcf3e76da0d1f792975fadbd6": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #8c6c2020]"
+}
+},
+"fcf694c00740c84195cc353fa": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #19785d28]"
+}
+},
+"fcf72da9fedce495c51bb45c0": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #85a884bd]"
+}
+},
+"fd0028e00a153091d2109e972": {
 "dateRanges": [
 {
 "endDate": "2026-11-01",
@@ -6108,131 +5624,32 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #d244c8c2]"
+"steps": "[2 items #49923b01]"
 }
 },
-"ff5d49a90cf29dda715303d54": {
-"dateRanges": [
-{
-"endDate": "2026-11-02",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #a8315043]"
-}
-},
-"ff5e1191cba5ecba588a4a95b": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #79cbf155]"
-}
-},
-"ff5e2d63c777bc35612035de6": {
-"dateRanges": [
-{
-"endDate": "2026-11-18",
-"startDate": "2026-11-18"
-}
-],
-"funnel": {
-"steps": "[2 items #9f5d6d34]"
-}
-},
-"ff609d7834649da394a28ee76": {
-"dateRanges": [
-{
-"endDate": "2026-11-15",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #8f3f3f10]"
-}
-},
-"ff659a42d5a423331039cdb65": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
-"startDate": "2026-11-15"
-}
-],
-"funnel": {
-"steps": "[2 items #06e0292a]"
-}
-},
-"ff7295c892ce6b07948006b33": {
-"dateRanges": [
-{
-"endDate": "2026-11-12",
-"startDate": "2026-11-11"
-}
-],
-"funnel": {
-"steps": "[2 items #63f1d2a3]"
-}
-},
-"ff7a38c759077c9ac4aacd144": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #82dd829e]"
-}
-},
-"ff7d65a78ce83d089f83184a8": {
-"dateRanges": [
-{
-"endDate": "2026-11-27",
-"startDate": "2026-11-26"
-}
-],
-"funnel": {
-"steps": "[2 items #188ce5d7]"
-}
-},
-"ff7e5b4eea88282da04a539c8": {
+"fd04e4954223d6f9bae0f9601": {
 "dateRanges": [
 {
 "endDate": "2026-11-28",
-"startDate": "2026-11-21"
+"startDate": "2026-11-28"
 }
 ],
 "funnel": {
-"steps": "[2 items #3bf52fa1]"
+"steps": "[2 items #22513a2f]"
 }
 },
-"ff805f174953659fa001c599a": {
+"fd0b61e33017c2ed769f72c71": {
 "dateRanges": [
 {
-"endDate": "2026-11-24",
-"startDate": "2026-11-24"
+"endDate": "2026-11-04",
+"startDate": "2026-11-03"
 }
 ],
 "funnel": {
-"steps": "[3 items #9c261f09]"
+"steps": "[2 items #5fa4d16d]"
 }
 },
-"ff9611edf57414a86810aafbd": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-08"
-}
-],
-"funnel": {
-"steps": "[2 items #386d6e23]"
-}
-},
-"ff9c856b7a1ada0ba368a5f6c": {
+"fd0bd4bf7cfa87aa67d4ff341": {
 "dateRanges": [
 {
 "endDate": "2026-12-04",
@@ -6240,153 +5657,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #c4117609]"
+"steps": "[2 items #8b830551]"
 }
 },
-"ff9ec09d92d0f66132ce53f9f": {
-"dateRanges": [
-{
-"endDate": "2026-11-10",
-"startDate": "2026-11-10"
-}
-],
-"funnel": {
-"steps": "[2 items #91b2bb08]"
-}
-},
-"ffaf200472ce72b60b9d4a923": {
-"dateRanges": [
-{
-"endDate": "2026-11-26",
-"startDate": "2026-11-25"
-}
-],
-"funnel": {
-"steps": "[2 items #0c0e54c1]"
-}
-},
-"ffb7b6804d201fd4f32751b9d": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-11-24"
-}
-],
-"funnel": {
-"steps": "[2 items #604b6113]"
-}
-},
-"ffb9d8722da33a4a8d448f366": {
-"dateRanges": [
-{
-"endDate": "2026-11-19",
-"startDate": "2026-11-19"
-}
-],
-"funnel": {
-"steps": "[2 items #c59da647]"
-}
-},
-"ffba2690870ca22d3898d9bcc": {
-"dateRanges": [
-{
-"endDate": "2026-11-08",
-"startDate": "2026-11-07"
-}
-],
-"funnel": {
-"steps": "[2 items #24bb596b]"
-}
-},
-"ffc2d8f0e48ba36eeea79cd4f": {
-"dateRanges": [
-{
-"endDate": "2026-11-22",
-"startDate": "2026-11-22"
-}
-],
-"funnel": {
-"steps": "[2 items #9dd906fc]"
-}
-},
-"ffc3a03ae584235373c9152b9": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #7a92b031]"
-}
-},
-"ffd37b5ef282c11c9423937c4": {
-"dateRanges": [
-{
-"endDate": "2026-11-30",
-"startDate": "2026-11-30"
-}
-],
-"funnel": {
-"steps": "[2 items #0c8ae483]"
-}
-},
-"ffe93acb7ebd575bf4253fa67": {
-"dateRanges": [
-{
-"endDate": "2026-11-17",
-"startDate": "2026-11-16"
-}
-],
-"funnel": {
-"steps": "[2 items #2356eeaa]"
-}
-},
-"ffe9ba558a359c746ca773c8d": {
-"dateRanges": [
-{
-"endDate": "2026-12-05",
-"startDate": "2026-12-04"
-}
-],
-"funnel": {
-"steps": "[2 items #aa9c3e43]"
-}
-},
-"ffed81b94deadf77202d7a119": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"funnel": {
-"steps": "[2 items #de68d934]"
-}
-},
-"ffef31d3b14c075a9bf9cc7a0": {
-"dateRanges": [
-{
-"endDate": "2026-12-06",
-"startDate": "2026-12-05"
-}
-],
-"funnel": {
-"steps": "[2 items #2915dd4e]"
-}
-},
-"fff2958ce8b4fe85572b4f6d0": {
-"dateRanges": [
-{
-"endDate": "2026-11-09",
-"startDate": "2026-11-02"
-}
-],
-"funnel": {
-"steps": "[2 items #1728cbda]"
-}
-},
-"fff4be515fbc1092265e2e1a9": {
+"fd0cfe9cfcf7b7586ebb00349": {
 "dateRanges": [
 {
 "endDate": "2026-12-04",
@@ -6394,10 +5668,725 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #f6ec980e]"
+"steps": "[2 items #21056b6a]"
 }
 },
-"fff68cb51836e8d326cc8ad36": {
+"fd10a958180548bbdfc25dbd9": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #84c11cf5]"
+}
+},
+"fd10aae7bf62dac0c2bb47dfe": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #25417a24]"
+}
+},
+"fd16a53d76cc418c131e3b716": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #a4486bb6]"
+}
+},
+"fd18aa110c7aab69a506f46af": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-17"
+}
+],
+"funnel": {
+"steps": "[2 items #2a8ff7e0]"
+}
+},
+"fd28305fc9c455bfbdd2a3618": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #09d4b135]"
+}
+},
+"fd284a82af9504e2058470fd0": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #96e840e9]"
+}
+},
+"fd3120b68cad1ae41cc59cfd5": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #7167e97b]"
+}
+},
+"fd3760b37660f595d1b7b6fe8": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #8b82a038]"
+}
+},
+"fd394d38a26b7eb4112dd96f6": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #0f7ca970]"
+}
+},
+"fd3982655437cb99636211ded": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #497cd38e]"
+}
+},
+"fd43fb6f5bc4baf1b39ec84de": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-02"
+}
+],
+"funnel": {
+"steps": "[2 items #163f9d48]"
+}
+},
+"fd47d7c4319d2762134347a4c": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #1feaaa16]"
+}
+},
+"fd480079ada863ff382cdccd7": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-23"
+}
+],
+"funnel": {
+"steps": "[2 items #10b923ed]"
+}
+},
+"fd52c3acb05e77e43e425dc58": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #5bd665a9]"
+}
+},
+"fd7dd176d86e2250e890b6c1e": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #37ee0d2a]"
+}
+},
+"fd829fcbb7f55922d40d03cf7": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #682e12ca]"
+}
+},
+"fd8762cc478317a5dd3b2c1a6": {
+"dateRanges": [
+{
+"endDate": "2026-11-04",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #49dee552]"
+}
+},
+"fd971f991dd5e69b4d78ad998": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #903f8dd1]"
+}
+},
+"fd980f8a73a2a27289eb9f34e": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #12e724ac]"
+}
+},
+"fd9c71991ba538c03be9b3cd9": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #b853e556]"
+}
+},
+"fd9c92d7076cb2b30c81ae19c": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #882b47fa]"
+}
+},
+"fda45ed16c36b6f88ddc849ce": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-14"
+}
+],
+"funnel": {
+"steps": "[2 items #711534e6]"
+}
+},
+"fdad02eb2fb037bf872c579ee": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #0e9cc1ab]"
+}
+},
+"fdb4c19f1a2ac106ea7151b2e": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #302db344]"
+}
+},
+"fdb7c28d1a7d574a8628c918a": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #751d2eae]"
+}
+},
+"fdbb67a29d0b38b79f2171ebb": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #303d11e7]"
+}
+},
+"fdc3169a5184a1f0957737414": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #5e713da1]"
+}
+},
+"fdc3dfbd799f22539f0d9d7ca": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #0d0ad581]"
+}
+},
+"fdc7ccfb126a000d379a93793": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #0aabc909]"
+}
+},
+"fdc8f10f9327b067573d30455": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #41576cb8]"
+}
+},
+"fdddbb9e93bf155ae5e34c6fb": {
+"dateRanges": [
+{
+"endDate": "2026-11-17",
+"startDate": "2026-11-16"
+}
+],
+"funnel": {
+"steps": "[2 items #942a6f9b]"
+}
+},
+"fde2a82d9815187b5d56a8bd9": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #1e995ac7]"
+}
+},
+"fde8a60756fff947cc6f8d4f4": {
+"dateRanges": [
+{
+"endDate": "2026-11-13",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #435fbbb6]"
+}
+},
+"fdf0680af76f69b6eaa460f5c": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #bbd60d56]"
+}
+},
+"fdf9b2e781dd8f712ceba9d89": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #a0282d4c]"
+}
+},
+"fe01a40cc1a60d4965205fc35": {
+"dateRanges": [
+{
+"endDate": "2026-11-03",
+"startDate": "2026-11-03"
+}
+],
+"funnel": {
+"steps": "[2 items #b860550b]"
+}
+},
+"fe0532aeffb95fafefd947767": {
+"dateRanges": [
+{
+"endDate": "2026-11-12",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #ce208459]"
+}
+},
+"fe067e0701f98835fafb6b1c5": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #30d22e89]"
+}
+},
+"fe14c48cee57060bf1ccaa29d": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #e670a953]"
+}
+},
+"fe2744ae747c1a37b62203326": {
+"dateRanges": [
+{
+"endDate": "2026-11-06",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #5396fee8]"
+}
+},
+"fe2779e4fc425047472a6cd47": {
+"dateRanges": [
+{
+"endDate": "2026-11-08",
+"startDate": "2026-11-07"
+}
+],
+"funnel": {
+"steps": "[2 items #ab304d7a]"
+}
+},
+"fe27874a39107e29eefee65fb": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-13"
+}
+],
+"funnel": {
+"steps": "[2 items #80e67a89]"
+}
+},
+"fe2a425de5815a6bc803501bf": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #dff22403]"
+}
+},
+"fe34bc9f25d628eced652a5dd": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-27"
+}
+],
+"funnel": {
+"steps": "[2 items #f70de398]"
+}
+},
+"fe3f3df966df2e7239d32d98d": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #4f26039e]"
+}
+},
+"fe42c8f5fd21b3c88f36b34bf": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #eb98602b]"
+}
+},
+"fe48699f1fd9933a652e3438e": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #1b5609b5]"
+}
+},
+"fe519afade2e710ea2d60a45c": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #9d92ae26]"
+}
+},
+"fe52b0561f967d4e6b383df12": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #577c5e10]"
+}
+},
+"fe556eeb0e3249abffda1b23a": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #1ebd96f9]"
+}
+},
+"fe5cb76fa6be933f66efd45e4": {
+"dateRanges": [
+{
+"endDate": "2026-11-07",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #f00f0d6a]"
+}
+},
+"fe5f1dfd7112e21e2f3e936ae": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #14020370]"
+}
+},
+"fe6105fd63715a563fc2d810f": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #ea1dd3e1]"
+}
+},
+"fe6b3f5c4a54da9a6b3102c93": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #6bd52206]"
+}
+},
+"fe6b54e10e6817e73125ea85a": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #2443f0d1]"
+}
+},
+"fe75f3add900327f167665f14": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #19d9fa4c]"
+}
+},
+"fe7902261c0e643be7d391dd2": {
+"dateRanges": [
+{
+"endDate": "2026-11-03",
+"startDate": "2026-11-03"
+}
+],
+"funnel": {
+"steps": "[2 items #c5fc2455]"
+}
+},
+"fe81c3d9b6a442f466aca2ff0": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #2a4d637f]"
+}
+},
+"fe86cba9552e201733dbd5be8": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #9c37fe14]"
+}
+},
+"fe966de620e0be545912caa44": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #0023fdd2]"
+}
+},
+"fe972901b8b997130afcb65d4": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #9a1d90db]"
+}
+},
+"fe9c4a723bef611caf4465a1d": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #555f7c51]"
+}
+},
+"fea7bdc98d22c4b7f33d1b904": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #dc1344c0]"
+}
+},
+"febc11c9ba9e1f6f574940ded": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #953bf51a]"
+}
+},
+"febf434b9df674f509907c874": {
+"dateRanges": [
+{
+"endDate": "2026-11-20",
+"startDate": "2026-11-20"
+}
+],
+"funnel": {
+"steps": "[2 items #2180d08d]"
+}
+},
+"fed19634ddc397665acf855e7": {
 "dateRanges": [
 {
 "endDate": "2026-11-23",
@@ -6405,10 +6394,483 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #9c5df30c]"
+"steps": "[2 items #7c3df339]"
 }
 },
-"fff88f510e595692becb0c9a4": {
+"fed5f384f76327580b5223997": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #e5c6ed9f]"
+}
+},
+"fed7c7cc477088cba48e6c6b8": {
+"dateRanges": [
+{
+"endDate": "2026-11-22",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #7c392bdc]"
+}
+},
+"fedb5b6e4f5aeb7eb02229bb9": {
+"dateRanges": [
+{
+"endDate": "2026-11-24",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #7ea66897]"
+}
+},
+"fede084105256cbfc9186cbb6": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #573b3e0e]"
+}
+},
+"fee26859256b2954845906028": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-02"
+}
+],
+"funnel": {
+"steps": "[2 items #1e2712db]"
+}
+},
+"feee8900c54483fca2fa0350e": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #8014b948]"
+}
+},
+"fef9ac6989f7fdb27a597ad33": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #49d6bca6]"
+}
+},
+"feffbec2eabeb20a68c741cb9": {
+"dateRanges": [
+{
+"endDate": "2026-11-26",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #a4585720]"
+}
+},
+"ff0a651f623f8fd727e8067be": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #5064bd14]"
+}
+},
+"ff1132d3752cc6dce59f04abe": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #710f545e]"
+}
+},
+"ff1339efbd4be4702328888b2": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #d56a02c7]"
+}
+},
+"ff195a4391112f2e341217be2": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #f96c4f3e]"
+}
+},
+"ff206c63f649bd7b75998e58d": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #13a38bf8]"
+}
+},
+"ff296fbb7244c233bbb4102e2": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-11"
+}
+],
+"funnel": {
+"steps": "[2 items #bd0efa59]"
+}
+},
+"ff37a382abb2bc07fff5319cc": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #4d8c82a1]"
+}
+},
+"ff3eb91986585affc458adb90": {
+"dateRanges": [
+{
+"endDate": "2026-11-11",
+"startDate": "2026-11-10"
+}
+],
+"funnel": {
+"steps": "[2 items #eddf5fab]"
+}
+},
+"ff4020f970785826c3ff51dfc": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #a59e67f5]"
+}
+},
+"ff454d339e99f251110dc6b32": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #ae87fede]"
+}
+},
+"ff45f84be7d4bfef4962b6e09": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #458ea5df]"
+}
+},
+"ff4b49b12c223f315f389a09a": {
+"dateRanges": [
+{
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
+}
+],
+"funnel": {
+"steps": "[2 items #a2aa91ac]"
+}
+},
+"ff6495417909d9a68354096bd": {
+"dateRanges": [
+{
+"endDate": "2026-11-19",
+"startDate": "2026-11-19"
+}
+],
+"funnel": {
+"steps": "[2 items #49cb85d7]"
+}
+},
+"ff75e4ce4985d22eca62551f2": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-22"
+}
+],
+"funnel": {
+"steps": "[2 items #0bf41c41]"
+}
+},
+"ff867a1a87c720b8992a6e200": {
+"dateRanges": [
+{
+"endDate": "2026-11-28",
+"startDate": "2026-11-28"
+}
+],
+"funnel": {
+"steps": "[2 items #80320b28]"
+}
+},
+"ff88e23bb772323f34cf6627a": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #cf1d31c2]"
+}
+},
+"ff8c8357c378be2a54244f424": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-11-24"
+}
+],
+"funnel": {
+"steps": "[2 items #ca11a0b5]"
+}
+},
+"ff94cfa1b7cd80e1d15da1e7d": {
+"dateRanges": [
+{
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
+}
+],
+"funnel": {
+"steps": "[2 items #5dff9b03]"
+}
+},
+"ff9b16e036e115106d5f47fea": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #dd0d2266]"
+}
+},
+"ffa7a76bb6f92947bd503fa72": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #98c9e494]"
+}
+},
+"ffa9bbe409f8e6a16e0959931": {
+"dateRanges": [
+{
+"endDate": "2026-12-07",
+"startDate": "2026-12-07"
+}
+],
+"funnel": {
+"steps": "[2 items #716b8a16]"
+}
+},
+"ffb30c5d4735c54b196540521": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #6a679b00]"
+}
+},
+"ffba6c3207920f2d6c9b222df": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #513edaff]"
+}
+},
+"ffbe46f38d2816e16f050ff94": {
+"dateRanges": [
+{
+"endDate": "2026-12-01",
+"startDate": "2026-12-01"
+}
+],
+"funnel": {
+"steps": "[2 items #45a44722]"
+}
+},
+"ffc690290af893346ceedd3d5": {
+"dateRanges": [
+{
+"endDate": "2026-11-27",
+"startDate": "2026-11-26"
+}
+],
+"funnel": {
+"steps": "[2 items #e84ed75b]"
+}
+},
+"ffcca1a00edc82890905251db": {
+"dateRanges": [
+{
+"endDate": "2026-11-06",
+"startDate": "2026-11-06"
+}
+],
+"funnel": {
+"steps": "[2 items #b1e269d5]"
+}
+},
+"ffcd3d4e977a6782f423468d1": {
+"dateRanges": [
+{
+"endDate": "2026-12-03",
+"startDate": "2026-12-03"
+}
+],
+"funnel": {
+"steps": "[2 items #46f6ce46]"
+}
+},
+"ffd932d72550bcbd0ee0e1e61": {
+"dateRanges": [
+{
+"endDate": "2026-11-09",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #a37f8739]"
+}
+},
+"ffe32ea1272470cc349b67dd3": {
+"dateRanges": [
+{
+"endDate": "2026-11-04",
+"startDate": "2026-11-04"
+}
+],
+"funnel": {
+"steps": "[2 items #25175520]"
+}
+},
+"ffe44d4d1d2ff9fe08aff390d": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #cd66482a]"
+}
+},
+"ffe63b786675d8f88a9fddfba": {
+"dateRanges": [
+{
+"endDate": "2026-11-16",
+"startDate": "2026-11-09"
+}
+],
+"funnel": {
+"steps": "[2 items #708e4aec]"
+}
+},
+"ffe8952932a3bd25d4d953d68": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-21"
+}
+],
+"funnel": {
+"steps": "[2 items #24ebbf72]"
+}
+},
+"ffe8bb273abc14d423a4e1b77": {
+"dateRanges": [
+{
+"endDate": "2026-12-05",
+"startDate": "2026-12-05"
+}
+],
+"funnel": {
+"steps": "[2 items #d52a376f]"
+}
+},
+"ffe8da88a703b83c18ec542c5": {
+"dateRanges": [
+{
+"endDate": "2026-11-29",
+"startDate": "2026-11-29"
+}
+],
+"funnel": {
+"steps": "[2 items #f954147d]"
+}
+},
+"fff48041314e2fa813b949c5a": {
+"dateRanges": [
+{
+"endDate": "2026-12-06",
+"startDate": "2026-12-06"
+}
+],
+"funnel": {
+"steps": "[2 items #2a1cb378]"
+}
+},
+"fff70d3edd8e3aeef103dbb52": {
 "dateRanges": [
 {
 "endDate": "2026-12-02",
@@ -6416,19 +6878,30 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #515462e7]"
+"steps": "[2 items #9655e79d]"
 }
 },
-"r018b7583c2aa5dede565e104": {
+"fffac98759b754f916c785def": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #27334957]"
+}
+},
+"r0d06d99bbe773bc78dae559e": {
 "dateRanges": [
 {
 "endDate": "2026-11-23",
-"startDate": "2026-11-21"
+"startDate": "2026-11-15"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #3cd38681]"
+"expressions": "[2 items #4f0015bb]"
 }
 },
 "dimensions": [
@@ -6446,43 +6919,16 @@
 }
 ]
 },
-"r14bb82cbf0a25a80ffbf1d80": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #e5013042]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 10000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
-"r1c321f7543af614d3b709dfc": {
+"r2449c0e68bbbfb643f729749": {
 "dateRanges": [
 {
 "endDate": "2026-11-23",
-"startDate": "2026-11-21"
+"startDate": "2026-11-15"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #f6568e64]"
+"expressions": "[2 items #81966439]"
 }
 },
 "dimensions": [
@@ -6503,7 +6949,7 @@
 }
 ]
 },
-"r230e50ceb32550e2f18b8c86": {
+"r4f901bbbc731273eb166eaff": {
 "dateRanges": [
 {
 "endDate": "2026-11-23",
@@ -6512,7 +6958,7 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #b6c1f936]"
+"expressions": "[2 items #c4ccd83d]"
 }
 },
 "dimensions": [
@@ -6530,43 +6976,16 @@
 }
 ]
 },
-"r35a544aaca5bd2659ad1734a": {
-"dateRanges": [
-{
-"endDate": "2026-11-14",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #513da6eb]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 10000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
-"r399675bfe299267081dc23f1": {
+"r787a2602f4a9bc3ee29ba613": {
 "dateRanges": [
 {
 "endDate": "2026-11-23",
-"startDate": "2026-11-15"
+"startDate": "2026-11-21"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #b482bc7c]"
+"expressions": "[2 items #02e304e4]"
 }
 },
 "dimensions": [
@@ -6584,7 +7003,7 @@
 }
 ]
 },
-"r64b62998a518fc599e2736b9": {
+"r942bcd18e9b69d1f09407f53": {
 "dateRanges": [
 {
 "endDate": "2026-11-14",
@@ -6593,7 +7012,7 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #08760cd9]"
+"expressions": "[2 items #bcbf6592]"
 }
 },
 "dimensions": [
@@ -6611,7 +7030,37 @@
 }
 ]
 },
-"rb648370eccd27d340a31bd86": {
+"r950da7110f0c3e56655df815": {
+"dateRanges": [
+{
+"endDate": "2026-11-23",
+"startDate": "2026-11-21"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #04f4d63d]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+},
+{
+"name": "eventName"
+}
+],
+"limit": 10000,
+"metrics": [
+{
+"name": "totalUsers"
+}
+]
+},
+"r9f2e83fd00d45cdae9cd327f": {
 "dateRanges": [
 {
 "endDate": "2026-11-14",
@@ -6620,7 +7069,61 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #3903198b]"
+"expressions": "[2 items #7b965d5c]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 10000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"rb321214c05f0aba50ba9182c": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #e486d154]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 10000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"rc11df3515a68c8b9b397c87e": {
+"dateRanges": [
+{
+"endDate": "2026-11-14",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #f23c4a66]"
 }
 },
 "dimensions": [
@@ -6637,7 +7140,7 @@
 }
 ]
 },
-"rc928c80a9862b27ad5910be8": {
+"rfc6f8843f28234d70f1a2520": {
 "dateRanges": [
 {
 "endDate": "2026-11-23",
@@ -6646,7 +7149,7 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #72f84cdb]"
+"expressions": "[2 items #1f912b21]"
 }
 },
 "dimensions": [
@@ -6661,36 +7164,6 @@
 "metrics": [
 {
 "name": "activeUsers"
-}
-]
-},
-"rf8020752ca1ce6194033b779": {
-"dateRanges": [
-{
-"endDate": "2026-11-23",
-"startDate": "2026-11-15"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #04fe252f]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 10000,
-"metrics": [
-{
-"name": "totalUsers"
 }
 ]
 }
