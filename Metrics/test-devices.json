@@ -1,6 +1,6 @@
 {
  "day": "2026-12-11",
- "rule": "v2 Dec 9: 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
+ "rule": "v4 Dec 11: CT = New Haven area only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
    "(not set)",
@@ -563,29 +563,9 @@
  ],
  "ct": [
   [
-   "(not set)",
-   "iPhone18,2",
-   "27.2.1"
-  ],
-  [
-   "Farmington",
-   "iPhone18,2",
-   "26.5.2"
-  ],
-  [
-   "Middletown",
-   "iPhone17,2",
-   "27.2.1"
-  ],
-  [
    "Milford",
    "iPhone18,2",
    "27.2.1"
-  ],
-  [
-   "Montville",
-   "iPad15,7",
-   "26.6.1"
   ],
   [
    "New Haven",
@@ -611,6 +591,11 @@
    "New Haven",
    "iPad16,1",
    "27.2.1"
+  ],
+  [
+   "New Haven",
+   "iPad16,6",
+   "26.6.2"
   ],
   [
    "New Haven",
@@ -648,24 +633,9 @@
    "27.2.1"
   ],
   [
-   "Newtown",
-   "iPhone18,2",
-   "26.7.1"
-  ],
-  [
    "North Haven",
    "iPad15,7",
    "26.6.1"
-  ],
-  [
-   "Simsbury",
-   "iPad7,11",
-   "16.2"
-  ],
-  [
-   "Stafford",
-   "iPhone18,2",
-   "26.5.2"
   ],
   [
    "Wallingford",
@@ -673,19 +643,14 @@
    "26.5.2"
   ],
   [
-   "Waterford",
-   "iPhone14,7",
-   "26.6.2"
-  ],
-  [
    "West Haven",
    "iPhone18,2",
    "27.2.1"
   ],
   [
-   "Windsor",
-   "iPad7,11",
-   "16.2"
+   "Woodbridge",
+   "iPhone18,2",
+   "26.7.1"
   ]
  ]
 }
