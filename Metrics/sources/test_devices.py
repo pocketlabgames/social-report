@@ -1,8 +1,8 @@
 """Test devices left out of every GA4 question (Guy, Dec 7 2026: "You used to filter out test devices ... Removing all of California
 isn't an accurate approach. We're aiming at precision"). Replaces the Apple HQ-area California cities (Nov 30) and all of California (Nov 25).
 Same rules as Beaker Lab tools/test_devices.py. A device = region + city + deviceModel + operatingSystemVersion. Left out:
-  1. Guy's and friends' devices: in Connecticut, only the models in MINE (Guy, Dec 11 2026: "filter out just my phone ... the first 4 on the list are
-     me or friends"); other Connecticut players count. Every Mac test simulator (deviceModel "arm64"), anywhere.
+  1. The New Haven area of Connecticut (NH_AREA), any device (Guy, Dec 11 2026: "Only hide New Haven area CT devices"); the rest of Connecticut
+     counts. Every Mac test simulator (deviceModel "arm64"), anywhere.
   2. Apple internal phones: deviceModel begins "iPhone99," or iOS 27.1.
   3. Builds never released: appVersion 1.5.8.
   4. Reinstall-per-build devices: first_open on 2+ different app versions since Oct 20 AND never a level_start on level 2
@@ -22,9 +22,9 @@ PROP = "558070583"
 SINCE = "2026-10-20"
 NEVER_RELEASED = ["1.5.8"]
 SIM = "arm64"   # Mac test simulators
-MINE = ["iPhone18,2", "iPad16,1", "iPad8,6"]   # iPhone 17 Pro Max, iPad mini, iPad Pro 12.9: Guy or friends, in Connecticut only
+NH_AREA = ["New Haven", "West Haven", "East Haven", "North Haven", "Hamden", "Woodbridge", "Orange", "Milford", "Branford", "North Branford", "Guilford", "Madison", "Wallingford", "Meriden", "Bethany"]   # South Central Connecticut towns
 APPLE_CITIES = ["Cupertino", "San Jose", "Santa Clara", "Saratoga", "Sunnyvale", "Mountain View", "Los Altos", "Los Altos Hills", "Campbell", "Los Gatos", "Boulder Creek"]
-RULE = f"v3 Dec 11: CT = Guy + friends' models only; 2+ versions since {SINCE} and no level_start 2; or Apple-area city and never level 2+"   # a new text rebuilds the saved list
+RULE = f"v4 Dec 11: CT = New Haven area only; 2+ versions since {SINCE} and no level_start 2; or Apple-area city and never level 2+"   # a new text rebuilds the saved list
 
 
 def _vt(v):
@@ -48,7 +48,7 @@ def _f(field, value, match="EXACT"):
     return {"filter": {"fieldName": field, "stringFilter": {"matchType": match, "value": value}}}
 
 
-CT_MINE = {"andGroup": {"expressions": [_f("region", "Connecticut"), _any("deviceModel", MINE)]}}
+CT_MINE = {"andGroup": {"expressions": [_f("region", "Connecticut"), _any("city", NH_AREA)]}}
 FIXED = [{"notExpression": CT_MINE},
          {"notExpression": _f("deviceModel", SIM)},
          {"notExpression": _f("deviceModel", "iPhone99,", "BEGINS_WITH")},
@@ -56,7 +56,7 @@ FIXED = [{"notExpression": CT_MINE},
 NO_CT = {"andGroup": {"expressions": list(FIXED)}}   # rules 1-3 until load() adds rule 4
 DEVICES = []
 # GA4 allows 9 fields in a plain report (funnels take 10). The 4-field device key adds one field to the old filter, so the 10 new-players-by-source
-# questions went over. For a report that would go over, NO_CT_LITE says the same thing without "region": Guy + friends in Connecticut become its own list of
+# questions went over. For a report that would go over, NO_CT_LITE says the same thing without "region": the New Haven area becomes its own list of
 # devices, every device is city + deviceModel + operatingSystemVersion. Dec 7 check: that drops 3 extra devices of 1,375 (city "(not set)", iPhone12,5 iOS 26.6.1).
 LITE_FIXED = [{"notExpression": _f("deviceModel", SIM)}, {"notExpression": _f("deviceModel", "iPhone99,", "BEGINS_WITH")}, {"notExpression": _f("operatingSystemVersion", "27.1")}] + [{"notExpression": _f("appVersion", v)} for v in NEVER_RELEASED]
 NO_CT_LITE = {"andGroup": {"expressions": list(LITE_FIXED)}}
