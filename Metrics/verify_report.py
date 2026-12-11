@@ -574,12 +574,17 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.true("Reward videos card has its pop-up table", bool(_tp), "no template after the card")
     if _tp:
         _nm = lambda t: "Unknown" if t in ("", "(not set)") else t.replace("_", " ").capitalize()
-        _rows = {html.unescape(a): (int(b.replace(",", "")), int(c.replace(",", "")), d) for a, b, c, d in re.findall(r"<tr><td class='cmnm'>([^<]*)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td></tr>", _tp.group(1))}
-        _tot = re.search(r"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td>", _tp.group(1))
-        C.true("Reward pop-up: total = the card", bool(_tot) and (int(_tot[1].replace(",", "")), int(_tot[2].replace(",", ""))) == (n1(tile("Reward videos watched")[0], r"([\d,]+)"), n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers")), _tot.group(0)[-80:] if _tot else "no total row")
+        _rows = {html.unescape(a): (int(b.replace(",", "")), int(c.replace(",", "")), d) for a, b, c, d in re.findall(r"<tr><td class='cmnm'>([^<]*)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td></tr>", _tp.group(1))}
+        _shw = {html.unescape(a): int(b.replace(",", "")) for a, b in re.findall(r"<tr><td class='cmnm'>([^<]*)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>([\d,]+)</td>", _tp.group(1))}   # Dec 11: Shown column
+        _tot = re.search(r"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td>", _tp.group(1))
+        if _tot: _tot = (_tot.group(0), _tot[1], _tot[3], _tot[4], _tot[2])   # keep [1] watched, [2] offers, [3] income; [4] = Shown total
+        C.true("Reward pop-up: total = the card", bool(_tot) and (int(_tot[1].replace(",", "")), int(_tot[2].replace(",", ""))) == (n1(tile("Reward videos watched")[0], r"([\d,]+)"), n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers")), _tot[0][-80:] if _tot else "no total row")
         C.true("Reward pop-up: rows add up to the total", bool(_tot) and sum(r[0] for r in _rows.values()) == int(_tot[1].replace(",", "")) and sum(r[1] for r in _rows.values()) == int(_tot[2].replace(",", "")), f"{len(_rows)} rows")
         _cents = lambda x: 0.0 if x.startswith(("<", "&lt;")) else float(x.replace("$", "").replace(",", ""))
-        _ns = re.search(r"<td class='cmnm'>Not sent by the game yet</td>(?:<td class='cmnn'>—</td>){3}<td class='cmnn'>(.*?)</td>", _tp.group(1))
+        _ns = re.search(r"<td class='cmnm'>Not sent by the game yet</td><td class='cmnn'>—</td><td class='cmnn'>([\d,]+|—)</td>(?:<td class='cmnn'>—</td>){2}<td class='cmnn'>(.*?)</td>", _tp.group(1))
+        _nsn = int(_ns[1].replace(",", "")) if _ns and _ns[1] != "—" else 0; _ns = (None, _ns[2]) if _ns else None
+        _amv = n1(tile("Reward videos watched")[0], r"([\d,]+)")
+        C.true("Reward pop-up: Shown rows add up to the Shown total", bool(_tot) and sum(_shw.values()) - _shw.get("Total", 0) + _nsn == int(_tot[4].replace(",", "")), f"rows {sum(_shw.values())} + not sent {_nsn} vs {_tot[4] if _tot else '-'}")
         C.true("Reward pop-up: income rows add up to the total (to the cent)", bool(_tot) and abs(sum(_cents(r[2]) for r in _rows.values()) + (_cents(_ns[1]) if _ns else 0) - _cents(_tot[3])) <= 0.01 * max(1, len(_rows) + 1), f"total {_tot[3] if _tot else '-'}")
         C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), max(0.03, 0.2 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0]))   # Dec 3: today still filling in AdMob
         for t_, v_ in _rwt.items():

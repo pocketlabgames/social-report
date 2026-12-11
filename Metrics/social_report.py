@@ -1380,13 +1380,15 @@ def game_section():
         rows = sorted(((t, v) for t, v in T.items() if v[0] or v[1] or v[2] or mis(v)), key=lambda x: (-x[1][0], -money.get(x[0], 0), -x[1][1], x[0]))
         usd = lambda v: f"${v:,.2f}" if v >= 0.005 or v == 0 else "&lt;$0.01"
         tw, to, tm = sum(v[0] for v in T.values()), sum(v[1] for v in T.values()), sum(mis(v) for v in T.values())
-        body = "".join(f"<tr><td class='cmnm'>{e(name(t))}</td><td class='cmnn'>{v[0]:,}</td><td class='cmnn'>{v[1]:,}</td><td class='cmnn'>{mis(v):,}</td><td class='cmnn'>{usd(money.get(t, 0))}</td></tr>" for t, v in rows)
-        if "~" in money:
-            body += f"<tr><td class='cmnm'>Not sent by the game yet</td><td class='cmnn'>—</td><td class='cmnn'>—</td><td class='cmnn'>—</td><td class='cmnn'>{usd(money['~'])}</td></tr>"
-        return ("<table class='cmnt rwtab'><tr class='rwh'><td class='cmnm'><b>Type</b></td><td class='cmnn'>Watched</td><td class='cmnn'>Offers</td><td class='cmnn'>Missed</td><td class='cmnn'>Income</td></tr>" + body
-                + f"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>{tw:,}</td><td class='cmnn'>{to:,}</td><td class='cmnn'>{tm:,}</td><td class='cmnn'>{usd(sum(money.values()))}</td></tr></table>"
-                + (f"<p class='cmne'>The card shows AdMob's count of reward videos shown: {amv:,}. This table is what the game has sent so far, which arrives a day or two late.</p>" if amv is not None else "")
-                + "<p class='cmne'>Watched = reward earned. Missed = tapped, but no video could load or play. Income = AdMob's reward-video earnings for these days (every ad network, AdMob's own day), each type = videos shown × AdMob's average per video. Not sent by the game yet = AdMob counted the video, the game's report hasn't arrived.</p>") if T or money else "<p class='cmne'>No reward videos yet.</p>"
+        # Guy, Dec 11 ("Reward videos doesn't add up correctly"): income follows videos SHOWN (what AdMob pays for), so Shown is its own column; the Not sent row carries AdMob's extra videos so Shown adds up to the card
+        ns = amv - shown if amv is not None and amv > shown else 0
+        body = "".join(f"<tr><td class='cmnm'>{e(name(t))}</td><td class='cmnn'>{v[0]:,}</td><td class='cmnn'>{v[2]:,}</td><td class='cmnn'>{v[1]:,}</td><td class='cmnn'>{mis(v):,}</td><td class='cmnn'>{usd(money.get(t, 0))}</td></tr>" for t, v in rows)
+        if "~" in money or ns:
+            body += f"<tr><td class='cmnm'>Not sent by the game yet</td><td class='cmnn'>—</td><td class='cmnn'>{f'{ns:,}' if ns else '—'}</td><td class='cmnn'>—</td><td class='cmnn'>—</td><td class='cmnn'>{usd(money.get('~', 0))}</td></tr>"
+        return ("<table class='cmnt rwtab'><tr class='rwh'><td class='cmnm'><b>Type</b></td><td class='cmnn'>Watched</td><td class='cmnn'>Shown</td><td class='cmnn'>Offers</td><td class='cmnn'>Missed</td><td class='cmnn'>Income</td></tr>" + body
+                + f"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>{tw:,}</td><td class='cmnn'>{shown + ns:,}</td><td class='cmnn'>{to:,}</td><td class='cmnn'>{tm:,}</td><td class='cmnn'>{usd(sum(money.values()))}</td></tr></table>"
+                + (f"<p class='cmne'>Shown adds up to the card's AdMob count: {amv:,}. The game's own reports arrive a day or two late; until then those videos sit in Not sent by the game yet.</p>" if amv is not None else "")
+                + "<p class='cmne'>Shown = a video played and AdMob paid for it. Watched = played to the end and the reward was earned. Missed = tapped, but no video could load or play. Income = AdMob's reward-video earnings for these days (every ad network, AdMob's own day), each row = Shown × AdMob's average per video.</p>") if T or money else "<p class='cmne'>No reward videos yet.</p>"
     def lv_pop(B):   # Guy, Nov 28: the Typical furthest level card opens players grouped by furthest level reached
         G_ = B.get("grp") or []
         if not G_ or not G_[0]:
