@@ -59,7 +59,7 @@ l1of = lambda f: L1X if ("customUser:open_ab" in json.dumps(f) or "customUser:di
 
 
 def no_ct(body):
-    """Same question without Connecticut players (Guy testing)."""
+    """Same question without test devices (test_devices.py)."""
     f = body.get("dimensionFilter")
     return {**body, "dimensionFilter": {"andGroup": {"expressions": [f, NO_CT]}} if f else NO_CT}
 
