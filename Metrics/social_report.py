@@ -53,6 +53,13 @@ GADS = {}       # {date: Google Ads spend in USD} (gads_lite; empty if keys are 
 METAADS = {}    # {date: {spend, clicks, installs}} Meta ads, FB + IG (metaads_lite; empty until the token has ads_read; Guy, Nov 1)
 ASCSRC = {}     # {date: {pv_ads, pv_search, pv_browse, pv_other, dl_...}} App Store page views + first downloads by source (asc_ret_lite; Guy, Oct 29)
 RCNEW = {}      # {date: RevenueCat new customers (first opens)} for the same-day download estimate
+APPLE7 = {}     # Guy, Dec 12: Game stats' All versions / Last 7 days Apple cards, reused by the Retention card so both show the same numbers
+
+
+def purch(d):   # Guy, Dec 12 ("review every metric"): ONE purchases count per day for the card, its pop-up and both charts: Apple's sales report
+    """where Apple has posted the day, else RevenueCat (Apple posts a day late)."""
+    m = MONEY.get(d) or {}
+    return (m.get("n") or 0) if m.get("iap") is not None else RCTX.get(d)
 RCTX = {}       # {date: real App Store purchases, RevenueCat (no test buys)} (Guy, Nov 18)
 GAMEC = os.path.join(HERE, "game-cache.json")   # last good Game stats + Firebase retention: shown when Google Analytics fails (502s dropped the section Nov 13; Guy: "Wasn't there another section?")
 LAST = os.path.join(HERE, "cache", "report-last.json")   # the previous run's table + chart, shown at the bottom (one run only, not a history)
@@ -120,7 +127,7 @@ def fetch():
                     return {}, f"{m.__name__.split('.')[-1]} (3 tries): {msg}"[:200]
                 time.sleep(10 * attempt)
 
-    INSTALLS.clear(); COUNTRIES.clear(); CFIRST.clear(); REVIEWS.clear(); MONEY.clear(); RCNEW.clear(); RCTX.clear(); GADS.clear(); METAADS.clear(); RET.clear(); ASCR.clear(); GAME.clear()
+    INSTALLS.clear(); APPLE7.clear(); COUNTRIES.clear(); CFIRST.clear(); REVIEWS.clear(); MONEY.clear(); RCNEW.clear(); RCTX.clear(); GADS.clear(); METAADS.clear(); RET.clear(); ASCR.clear(); GAME.clear()
     srcs = [youtube, meta, tiktok] + ([asc_lite] if asc_lite and os.path.exists(os.path.join(KEYS, "asc-metrics.json")) else [])
     if money_lite and os.path.exists(os.path.join(KEYS, "asc-metrics.json")) and os.path.exists(os.path.join(KEYS, "admob-token.json")):
         srcs.append(money_lite)
@@ -221,6 +228,26 @@ def fetch():
             c = json.load(open(GAMEC)); GAME.update(c["game"]); GAME["_stale"] = c["at"]
             if not RET: RET.update(c.get("ret") or {})
         except Exception: pass
+    # Guy, Dec 12 ("How many players are active today? 46? 37? Mistakes like this shouldn't happen"): ONE number for today's players, used by every
+    # card, chart, pop-up and the preview. Firebase sends first opens hours late; RevenueCat sees them at once. Extra = RevenueCat first opens today
+    # minus Firebase's players whose first day is today (any event), so nobody Firebase already counts is added twice.
+    GAME.pop("late", None)
+    _td = ((GAME.get("periods") or {}).get("today") or [""])[0]
+    _dd = (GAME.get("daily") or {}).get(_td)
+    if _td and _dd is not None and _dd.get("fresh") is not None and not GAME.get("_stale") and _td in RCNEW:
+        _lx = max(0, RCNEW[_td] - _dd["fresh"])
+        if _lx:
+            _dd["late"] = _lx; _dd["players"] = _dd.get("players", 0) + _lx; GAME["late"] = [_td, _lx]
+    # Guy, Dec 12 ("review every metric"): ONE Day-1 / Day-7 return everywhere (top badge, Retention card, Game stats cards and their pop-ups,
+    # retention pop-up charts and table, preview pill): the Game stats method (new players = level 1 on their first day, released versions,
+    # pre-release test days out). Was a second Firebase pull (ga4_lite) with no version filter, so the badge and the card pop-ups could differ.
+    _TA = (GAME.get("tiles") or {}).get("all") or {}
+    if _TA.get("d7|all"):
+        _rows = lambda k: sorted({r[0]: r for p in ("last|all", "month|all", "d7|all") for r in ((_TA.get(p) or {}).get(k) or []) if r[1]}.values())
+        RET["d1days"] = json.dumps({r[0]: [r[1], r[2]] for r in _rows("d1d")}); RET["d7rows"] = _rows("d7d")
+        for k in ("d1", "d7"):
+            v = (_TA["d7|all"].get(k) or [0, 0])
+            RET[k], RET[k + "_n"] = (round(v[0] / v[1] * 100, 1) if v[1] else None), v[1]
     snap = {}
 
     def watch(d):   # views-weighted average watch time (s) over the posts that report one
@@ -1080,28 +1107,34 @@ GSEL_JS = """<script>(() => { const S = [...document.querySelectorAll('.gsel')];
  const o = d && [...S[0].options].find(o => o.text === d); go(o ? o.value : 'all'); mark(); })();</script>"""   # opens on the saved default, else All versions
 
 
-def sources_section():
+SRCKS = ("ads", "search", "browse", "other")
+
+
+def src_split(d):   # Guy, Dec 12 ("review every metric"): ONE download split per day for the Sources chart and the App Store search chart
+    """Apple's sales-report downloads for day d split by Apple's analytics source shares (largest remainder, adds up to the total)."""
+    a = {k: (ASCSRC.get(d) or {}).get("dl_" + k, 0) for k in SRCKS}
+    T = INSTALLS.get(d)
+    if T is None:
+        return a
+    n = sum(a.values())
+    if not n:
+        return {**{k: 0 for k in SRCKS}, "other": T}
+    raw = {k: T * a[k] / n for k in SRCKS}
+    r = {k: int(raw[k]) for k in SRCKS}
+    for k in sorted(SRCKS, key=lambda k: -(raw[k] - r[k]))[:T - sum(r.values())]:
+        r[k] += 1
+    return r
+
+
+def sources_section(est=None):
     """Guy, Nov 6: App Store downloads by where people came from, as a stacked bar chart; hover/tap a day for each source's
     downloads and Google Ads spend. App referrer = inside another app: Google Ads in games plus Meta ads in the Facebook app (Apple detailed report, Nov 10; was mislabeled "Google Ads"); social posts have no App Store
     link, so their viewers search."""
     days = sorted(d for d, r in ASCSRC.items() if any(k.startswith("pv_") for k in r))[-30:]   # Guy, Nov 16: up to 30 days, scroll bar shows 14 (8 on a phone)
     if not days:
         return ""
-    KS = ("ads", "search", "browse", "other")
-    dlx = {}   # Guy, Oct 29: download totals = Apple's sales report (same as the main chart); the source split = Apple's analytics shares
-    for d in days:
-        a = {k: ASCSRC[d].get("dl_" + k, 0) for k in KS}
-        T = INSTALLS.get(d)
-        if T is None:
-            dlx[d] = a; continue
-        n = sum(a.values())
-        if not n:
-            dlx[d] = {**{k: 0 for k in KS}, "other": T}; continue
-        raw = {k: T * a[k] / n for k in KS}
-        r = {k: int(raw[k]) for k in KS}
-        for k in sorted(KS, key=lambda k: -(raw[k] - r[k]))[:T - sum(r.values())]:   # largest remainder, so the split adds up to T
-            r[k] += 1
-        dlx[d] = r
+    KS = SRCKS
+    dlx = {d: src_split(d) for d in days}   # Guy, Oct 29: download totals = Apple's sales report (same as the main chart); the source split = Apple's analytics shares
     # Guy, Nov 16 (via the Ad Pacing session): split Search into expected search + Social (est.).
     # expected = min(search, round(search impressions x base)); base = lower quartile of daily search downloads / search impressions since Oct 5
     SS = json.load(open(SSPLIT)) if os.path.exists(SSPLIT) else {}
@@ -1145,8 +1178,9 @@ def sources_section():
             "spend": [GADS.get(d) for d in alld], "meta": [METAADS.get(d) for d in alld], "src": [{"k": k, "l": l, "c": c} for k, l, c in src],
             "hasdl": [d in dlx for d in alld], "base": base, "imp": [(SS.get(d) or {}).get("imp") for d in alld],
             **{"dl_" + k: [(dlx.get(d) or {}).get(k, 0) for d in alld] for k, _, _ in src},
-            "ads": [m(d, "ads") for d in alld], "iap": [m(d, "iap") for d in alld], "n": [(MONEY.get(d) or {}).get("n") or 0 for d in alld],
-            "posted": [(MONEY.get(d) or {}).get("iap") is not None for d in alld]}
+            "ads": [m(d, "ads") for d in alld], "iap": [m(d, "iap") for d in alld], "n": [purch(d) or 0 for d in alld],
+            "posted": [(MONEY.get(d) or {}).get("iap") is not None for d in alld],
+            "est": [((est or {}).get(d) if d not in dlx else None) for d in alld]}   # Guy, Dec 12: the same "~N today" estimate as the top card, until Apple posts the day
     ES = [("ads", "Ads (AdMob)", "#1E9E55"), ("iap", "Purchases (App Store)", "#2A78D6")]
     sw = lambda c: f"<svg width='10' height='10'><rect width='10' height='10' rx='2' fill='{c}'/></svg>"
     legend = ("".join(f"<span class='lg'>{sw(c)}{l} <b class='lgn' data-k='dl_{k}'>{sum(data['dl_' + k]):,}</b></span>" for k, l, c in src)
@@ -1155,11 +1189,11 @@ def sources_section():
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(3);   // Guy, Dec 6: earnings three decimals
  const html = i => { const dall = X.src.reduce((a, s) => a + X['dl_' + s.k][i], 0), t = X.ads[i] + X.iap[i];
   const rows = X.src.filter(s => X['dl_' + s.k][i]).sort((a, b) => X['dl_' + b.k][i] - X['dl_' + a.k][i]);   // Guy, Nov 6: most to least, no 0-download sources
-  let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
+  let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : X.est[i] != null ? '~' + n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (estimate, Apple hasn’t posted the day)' : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
   if (dall) h += '<div class="rtt-bar">' + rows.map(s => `<i style="width:${X['dl_' + s.k][i] / dall * 100}%;background:${s.c}"></i>`).join('') + '</div>';
   rows.forEach(s => { const d = X['dl_' + s.k][i]; h += `<div class="ctt-r"><i style="background:${s.c}"></i>${s.l}: ${n(d)} download${d === 1 ? '' : 's'} (${Math.round(d / dall * 100)}%)</div>`; });
   h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#1E9E55"></i>Ads (AdMob): ${usd(X.ads[i])}</div>`;
-  h += `<div class="ctt-r"><i style="background:#2A78D6"></i>Purchases (App Store): ` + (X.posted[i] ? usd(X.iap[i]) + (X.n[i] ? ` · ${X.n[i]} purchase${X.n[i] === 1 ? '' : 's'}` : '') : 'not posted by Apple yet') + '</div>';
+  h += `<div class="ctt-r"><i style="background:#2A78D6"></i>Purchases (App Store): ` + (X.posted[i] ? usd(X.iap[i]) + (X.n[i] ? ` · ${X.n[i]} purchase${X.n[i] === 1 ? '' : 's'}` : '') : 'not posted by Apple yet' + (X.n[i] ? ` · ${X.n[i]} purchase${X.n[i] === 1 ? '' : 's'} (RevenueCat)` : '')) + '</div>';
   if (X.spend[i] != null) h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#E8A23A"></i>Google Ads spend: $${X.spend[i].toFixed(2)}</div>` + (X.dl_ads[i] ? `<div class="ctt-r"><i style="background:#E8A23A"></i>Cost per install: $${(X.spend[i] / X.dl_ads[i]).toFixed(2)} (${X.dl_ads[i]} from ads)</div>` : '');   // Guy, Nov 29: cost per install on its own line at the bottom
   const M = X.meta[i]; if (M && (M.spend || M.clicks || M.installs)) h += `<div class="ctt-r"><i style="background:#1877F2"></i>Meta ads: $${M.spend.toFixed(2)} · ${n(M.clicks)} click${M.clicks === 1 ? '' : 's'} · ${n(M.installs)} install${M.installs === 1 ? '' : 's'} (Meta's count)</div>`;   // Guy, Nov 1
   return h; };
@@ -1171,6 +1205,7 @@ def sources_section():
   let x = t.caretX + 16; if (x + w > W) x = t.caretX - w - 16; if (x < 0) x = Math.max(0, (W - w) / 2);
   el.style.left = x + 'px'; el.style.top = Math.max(0, Math.min(t.caretY - hh / 2, ch.canvas.clientHeight - hh)) + 'px'; };
  const ds = X.src.map(s => ({label: s.l, data: X['dl_' + s.k], backgroundColor: s.c, stack: 'dl', yAxisID: 'y', barPercentage: .74, maxBarThickness: 18}))
+  .concat([{label: 'Estimate (not posted)', data: X.est, backgroundColor: dark ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.16)', stack: 'dl', yAxisID: 'y', barPercentage: .74, maxBarThickness: 18}])
   .concat([{label: 'Ads (AdMob)', data: X.ads, backgroundColor: '#1E9E55', stack: 'er', yAxisID: 'y2', barPercentage: 1.1, maxBarThickness: 26}, {label: 'Purchases (App Store)', data: X.iap, backgroundColor: '#2A78D6', stack: 'er', yAxisID: 'y2', barPercentage: 1.1, maxBarThickness: 26}]);
  const ch = new Chart(cv, {type: 'bar', data: {labels: X.labels, datasets: ds},
   options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false}, datasets: {bar: {categoryPercentage: .8, barPercentage: .92}},
@@ -1212,10 +1247,12 @@ def search_section(est=None, today=None):
     imp = {d: v["imp"] for d, v in SS.items() if v.get("imp")}
     if len(imp) < 15:
         return ""
-    dl = {d: v.get("dl", 0) for d, v in SS.items() if v.get("imp")}
+    # Guy, Dec 12 ("review every metric"): downloads from search = the Sources chart's search (+ its Social est. part, which is search too),
+    # Apple's sales-report total split by source shares; Apple's raw analytics count only where the day isn't in the sales report
+    dl = {d: (src_split(d)["search"] if d in ASCSRC and any(k.startswith("dl_") for k in ASCSRC[d]) else v.get("dl", 0)) for d, v in SS.items() if v.get("imp")}
     for d, r in ASCSRC.items():   # days Apple has downloads for but no search impressions yet (e.g. yesterday)
         if d not in dl and any(k.startswith("dl_") for k in r):
-            dl[d] = r.get("dl_search", 0)
+            dl[d] = src_split(d)["search"]
     D = lambda x: dt.date.fromisoformat(x)
     last = max(imp)
     day = lambda d, k: (D(d) + dt.timedelta(days=k)).isoformat()
@@ -1326,7 +1363,7 @@ def search_section(est=None, today=None):
     sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
     s1, s2, s3 = sw("stroke='#888780' stroke-dasharray='2 3'"), sw("stroke='#2a78d6'"), sw("stroke='#2a78d6' stroke-dasharray='6 4' opacity='.7'")
     s4 = sw("stroke='#7aaae6'")
-    legend = (f"<span class='lg'>{s1}Times shown in search (left)</span><span class='lg'>{s2}Downloads from search (right)</span>"
+    legend = (f"<span class='lg'>{s1}Times shown in search (left)</span><span class='lg'>{s2}Downloads from search (right; = Search + Social est. in the chart above)</span>"
               f"<span class='lg'>{s4}Estimated (until Apple posts)</span><span class='lg'>{s3}Projected</span>")
     return (f"<h2 class='sh' id='sec-search'>App Store search</h2><div class='lgs' style='margin-top:6px'>{legend}</div>"
             f"<div class='chart' style='height:300px'><canvas id='srchc' role='img' aria-label='App Store search: times shown and downloads per day, with a projection to next Sunday'></canvas></div>{RNG('rngh')}"
@@ -1362,7 +1399,6 @@ def game_section():
     MV = G.get("moves") or {}
     mo, mw, mwp = (MV.get("rewarded_offer_shown") or [0, 0])[0], (MV.get("rewarded_watched") or [0, 0])[0], (MV.get("rewarded_watched") or [0, 0])[1]
     SH, SHN = G.get("shares") or {}, {"invite": "invites", "team": "team invites", "result": "win results", "challenge": "challenges", "clip": "solve clips", "other": "other"}
-    buy = sum((MONEY.get((dt.date.today() - dt.timedelta(days=i)).isoformat()) or {}).get("n") or 0 for i in range(7))   # Guy, Nov 7: real sales from Apple only, not Firebase (App Review test buys showed as purchases)
     e = html.escape
 
     PERS = [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")]   # Guy, Nov 25: third drop-down
@@ -1502,8 +1538,12 @@ def game_section():
                 for t, (u, v) in ((m or {}).get("prod") or {}).items():
                     x = pr.setdefault(t, [0, 0.0]); x[0] += u; x[1] += v
         rows = [[e(t), f"{u:,}", f"${v:,.2f}"] for t, (u, v) in sorted(pr.items(), key=lambda x: (-x[1][1], x[0])) if u]
-        return tbl(["Product", "Bought", "Proceeds"], rows, ["Total", f"{sum(x[0] for x in pr.values()):,}", f"${sum(x[1] for x in pr.values()):,.2f}"] if rows else None,
-                   "From Apple's daily sales report, which comes a day late, so today isn't in it yet. The card counts RevenueCat, so the two can differ by a purchase or two. Proceeds = after Apple's cut, in US dollars.")
+        nd = [d for d in RCTX if r and r[0] <= d <= r[1] and (MONEY.get(d) or {}).get("iap") is None]   # days Apple hasn't posted: RevenueCat's count, the card's number
+        rc = sum(RCTX[d] or 0 for d in nd)
+        if rc:
+            rows.append(["Not posted by Apple yet (RevenueCat)", f"{rc:,}", "—"])
+        return tbl(["Product", "Bought", "Proceeds"], rows, ["Total", f"{sum(x[0] for x in pr.values()) + rc:,}", f"${sum(x[1] for x in pr.values()):,.2f}"] if rows else None,
+                   "Apple's daily sales report where Apple has posted the day; RevenueCat for days Apple hasn't posted yet (it comes a day late). The total is the card's number. Proceeds = after Apple's cut, in US dollars.")
 
     def pack_tile(B):   # Guy, Dec 12: "see when players turn off the free color pack preview. So we can figure out if they're popular or not" + "a metric that tracks if they finished the level with color pack trial on"
         P = B.get("pack") or {}
@@ -1534,18 +1574,14 @@ def game_section():
         n = B.get("players", 0); nw = n if who == "new" else B.get("other", 0)
         # Guy, Dec 12 ("Shouldn't active players include the 17 new opens?" -> "Yes"): Today, all versions: Firebase sends new players hours late,
         # RevenueCat sees a first open at once (test builds left out), so the player cards add the first opens Firebase doesn't have yet
-        rcx = 0
-        if view == "all" and per == "today" and B:
-            _rc = RCNEW.get(((G.get("periods") or {}).get("today") or [""])[0]) or 0
-            rcx = max(0, _rc - (n if who == "new" else nw))
-            n += rcx; nw += rcx
+        rcx = (G.get("late") or [None, 0])[1] if view == "all" and per == "today" and B else 0   # the same extra as today's bar in Players per day (one number, set at load)
+        n += rcx; nw += rcx
         late = f" · {rcx:,} not in Firebase yet" if rcx else ""
+        fbn = " so far in Firebase" if rcx else ""   # Guy, Dec 12: today's first opens Firebase hasn't sent have no levels or answers yet; say so where a card counts Firebase's new players only
         mdx = lambda d: dt.date.fromisoformat(d).strftime('%b %-d')
 
         def ret(k, name):
             v = B.get(k) or [0, 0, None, None]
-            if view == "all" and per == "d7" and RET.get(k) is not None:   # the same number as the D-1 badge and the Retention card
-                v = [round(RET[k] * (RET.get(k + "_n") or 0) / 100), int(RET.get(k + "_n") or 0)] + v[2:]
             if not v[1]:
                 return ("—", name, "no new players to count yet")
             a, b = v[2], v[3]
@@ -1555,7 +1591,8 @@ def game_section():
         fw, fn = (B.get("ft") or [0, 0])[:2]   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try; per try before that
         kd = B.get("kind") or {}; ads = sum(kd.values())
         hf = B.get("half"); l10 = B.get("l10") or [0, 0]; rm = B.get("remind") or [0, 0, 0]; rf = min(B.get("rfull", 0), rm[0]); r = RGS.get(per)
-        buy = sum(v for k, v in RCTX.items() if r and r[0] <= k <= r[1])
+        _bd = [(r[0] and (dt.date.fromisoformat(r[0]) + dt.timedelta(days=i)).isoformat()) for i in range((dt.date.fromisoformat(r[1]) - dt.date.fromisoformat(r[0])).days + 1)] if r else []
+        buy = sum(purch(d) or 0 for d in _bd)
         ALLB_ = ((G.get("tiles") or {}).get("all") or {}).get(per + "|all") or {}
         af = {}   # Guy, Dec 2: AdMob [usd, ads shown] by ad type for these days
         for d, m in MONEY.items():
@@ -1567,23 +1604,26 @@ def game_section():
         whole = B is ALLB_
         rwa = af.get("rewarded") or [0.0, 0]; per_ad = rwa[0] / rwa[1] if rwa[1] else None
         # Guy, Dec 5: "86 active players today and only 6 videos watched" -> Today/Yesterday, all versions + all players: AdMob's videos shown (every network, near real time); GA4's watched events arrive a day or two late
-        amv = int(rwa[1]) if whole and who != "new" and per in ("today", "yest") and r and r[0] == r[1] and r[0] in MONEY else None
+        # Guy, Dec 12 ("review every metric"): every period, not just Today/Yesterday, so the card = the Rewarded videos per day chart = the preview pill
+        amv = int(rwa[1]) if whole and who != "new" and r and any(r[0] <= d <= r[1] for d in MONEY) else None
+        rwn = amv if amv is not None else kd.get("rewarded", 0)   # the Ad views card's rewarded part = the Reward videos card
+        ads = sum(v for k, v in kd.items() if k != "rewarded") + rwn
         return [(f"{n:,}", "New players" if who == "new" else "Active players", (f"of {B.get('other', 0) + rcx:,} active players" if who == "new" else f"{nw:,} new") + late,
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
                 ret("d1", "Day-1 return"), ret("d7", "Day-7 return"),
                 ((pct(fw, fn), "Win rate", f"{fw:,} of {fn:,} levels won first try · 1.6.5+", win_pop(B), "Win rate by level") if fn else
                  (pct(oc.get("win", 0), tries), "Win rate", f"{oc.get('win', 0):,} of {tries:,} tries · a restart counts as a try" if tries else "no tries yet", win_pop(B), "Win rate by level")),
-                (f"{hf[0]}" if hf else "—", "Typical furthest level", f"half of {pl(hf[1])} · top player {hf[2]:,}" if hf else "no players yet", lv_pop(B), "Players by furthest level"),
-                (pct(*l10), "Reached level 10 on day one", f"{l10[0]:,} of {l10[1]:,} new players" if l10[1] else "no new players yet", days_pop(B.get("l10d") or [], "Reached 10"), "Level 10 on day one by start day"),
-                (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{kd.get('interstitial', 0) + kd.get('rwi', 0):,} between levels · {kd.get('rewarded', 0):,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
+                (f"{hf[0]}" if hf else "—", "Typical furthest level", f"half of {pl(hf[1])}{fbn} · top player {hf[2]:,}" if hf else "no players yet", lv_pop(B), "Players by furthest level"),
+                (pct(*l10), "Reached level 10 on day one", f"{l10[0]:,} of {l10[1]:,} new players{fbn}" if l10[1] else "no new players yet", days_pop(B.get("l10d") or [], "Reached 10"), "Level 10 on day one by start day"),
+                (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{ads - rwn:,} between levels · {rwn:,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
                 ((f"{amv:,}", "Reward videos watched", f"AdMob count · game sent {B.get('watched', 0):,} so far · of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad, amv)) if amv is not None else
                  (f"{B.get('watched', 0):,}", "Reward videos watched", f"of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad))),
                 (f"{B.get('stir', 0) + B.get('solve', 0):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
                 (f"{B.get('shares', 0):,}", "Shares", f"by {pl(B.get('shareu', 0))}", tbl(["What was shared", "Shares"], [[e(NAME_(k)), f"{c:,}"] for k, c in sorted((B.get("shkind") or {}).items(), key=lambda x: -x[1]) if c], ["Total", f"{B.get('shares', 0):,}"]), "Shares by type"),
-                (f"{buy:,}" if RCTX else "—", "Purchases", "all versions and players" if RCTX else "RevenueCat not loaded", buy_pop(r), "Purchases by product"),
+                (f"{buy:,}" if (RCTX or MONEY) else "—", "Purchases", "all versions and players" if (RCTX or MONEY) else "App Store and RevenueCat not loaded", buy_pop(r), "Purchases by product"),
                 pack_tile(B),
-                (pct(rf, rm[1]), "Full reminders", f"{rf:,} of {rm[1]:,} new players · {rm[0] - rf:,} quiet only · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]   # Guy, Dec 10 ("fix the reminders tile"): was "Reminders on" = full + quiet (83%), though quiet ones make no sound or banner
+                (pct(rf, rm[1]), "Full reminders", f"{rf:,} of {rm[1]:,} new players{fbn} · {rm[0] - rf:,} quiet only · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]   # Guy, Dec 10 ("fix the reminders tile"): was "Reminders on" = full + quiet (83%), though quiet ones make no sound or banner
     def grid(T):   # a 1.6.0+ card (ab_tiles) carries its A/B line as item 3; the rest is unchanged
         o = ""
         for x in T:
@@ -1669,9 +1709,12 @@ def game_section():
             return [(f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—", "Sessions per device", (f"sessions per player · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
                     (f"{fs[1] / fs[0] / 60:.1f} min" if fs[0] else "—", "Avg session", (f"time on screen per session · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
                     ("—", "Deletions", "only Apple counts deletions, 2–3 days late; none of these days yet", pop, "Apple app use by day")]
-        return [(f"{S / U:.1f}" if U else "—", "Sessions per device", f"app opens per active device per day · Apple, {span}{nw}", pop, "Apple app use by day"),
-                (f"{T / S / 60:.1f} min" if S else "—", "Avg session", f"time per app open · Apple, {span}{nw}", pop, "Apple app use by day"),
-                (f"{D:,}", "Deletions", f"Apple's count, {span}; misses many devices{nw}", pop, "Apple app use by day")]
+        out = [(f"{S / U:.1f}" if U else "—", "Sessions per device", f"app opens per active device per day · Apple, {span}{nw}", pop, "Apple app use by day"),
+               (f"{T / S / 60:.1f} min" if S else "—", "Avg session", f"time per app open · Apple, {span}{nw}", pop, "Apple app use by day"),
+               (f"{D:,}", "Deletions", f"Apple's count, {span}; misses many devices{nw}", pop, "Apple app use by day")]
+        if (view, per, who) == ("all", "d7", "all"):
+            APPLE7.update({x[1]: x[:3] for x in out})
+        return out
     tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (grid(ab_tiles(v, t, w) + apple_tiles(v, t, w)) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
     tiles_html += (f"<style>{CMAP_CSS} .gt.rwc{{cursor:pointer}} .gt .gab{{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}} .abtab{{margin-bottom:6px}} .gt.rwc span{{text-decoration:underline dotted;text-underline-offset:3px}} .rwtab td{{white-space:nowrap}} .rwtab tr.rwh td{{color:var(--muted);font-size:13px}} .rwtot td{{font-weight:600}} #rwbody{{overflow-x:auto}} .rwtab td.cmnm{{white-space:normal}} @media (max-width:500px){{.rwtab td{{padding-left:5px;padding-right:5px;font-size:13px}} .lvb{{width:60px!important}}}} .lvb{{width:90px}} .lvb i{{display:block;height:10px;border-radius:3px;background:#12A4A4;min-width:2px}}</style>"
                    "<div class='cmo' id='rwpop' hidden><div class='cmc' style='max-width:560px'><button class='cmx' id='rwx' aria-label='Close'>×</button><div class='cmh'><h2 id='rwh2'>Reward videos by type</h2><small id='rwsub'></small></div><div id='rwbody'></div></div></div>"
@@ -1733,7 +1776,7 @@ def game_section():
                 out += f"<div class='{cls}{" dva" if cls == "dvg" and PH_AB(lab) else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
         ax = "".join(f"<span class='{'dvo' if MX > 50 and t % 20 else ''}' style='left:{t / MX * 100:.0f}%'>{t}%</span>" for t in range(0, MX + 1, 10))   # phone: every 20% when the axis is long
         return (f"<h3 class='sh3'>Day-1 return by version</h3><div class='dv'>{out}<div class='dvx'>{ax}</div>"
-                "<p class='dvk'>Black line = likely range; overlapping ranges = no real difference yet. Faded = under 100 players (too early). Same new players and days as each version's Day-1 tile.</p></div>")
+                "<p class='dvk'>Black line = likely range; overlapping ranges = no real difference yet. Faded = under 100 players (too early). Each bar = every new player since that version came out (the cards follow the Time drop-down, so their numbers cover fewer days).</p></div>")
     d1v_html = d1v_chart()
 
     def quiet_card():   # Guy, Nov 24: Quiet start card (preview approved + "add won level 2 and won level 3 after won level 1")
@@ -1846,18 +1889,16 @@ def game_section():
     LVD["plv"] = mklv((PB or {}).get("lv") or {}) if PB else None   # Guy, Nov 19: Before 1.3.11
     LVD["xlv"] = {k: mklv(BX.get("lv") or {}) for k, BX in XB.items()}
     p1 = LVD["lvs"][0] if lvn else 0
-    winrate = ("<h3 class='sh3'>Win rate per level</h3><div class='chart' style='height:240px'><canvas id='glv' role='img' aria-label='Win rate per level, levels 1 to 25'></canvas></div>" + RNG('rnglv')) if lvn else \
-              "<h3 class='sh3'>Win rate per level</h3><p class='sub gempty'>Starts once players on 1.3.4 or later play a level (Google Analytics needs up to a day).</p>"
+    winrate = ("<h3 class='sh3'>Players who beat each level</h3><p class='sub'>Share of players who started a level and beat it, since the version came out (a player, not a try; the Win rate card counts tries in the chosen days).</p><div class='chart' style='height:240px'><canvas id='glv' role='img' aria-label='Win rate per level, levels 1 to 25'></canvas></div>" + RNG('rnglv')) if lvn else \
+              "<h3 class='sh3'>Players who beat each level</h3><p class='sub gempty'>Starts once players on 1.3.4 or later play a level (Google Analytics needs up to a day).</p>"
     data = {"steps": steps, "reach": reach, "playing": playing, "mp": mp, "vfun": vfun, "pfun": pfun, "xfun": xfun, "cver": CM.get("version", ""), "cbase": CM.get("base", ""), "cn": cn, "co": co, "cnew": [round(cnew.get(str(s), 0) / cn * 100) for s in steps] if show_cmp else [], "cold": [round(cold.get(str(s), 0) / co * 100) for s in steps] if show_cmp else [], "labels": [md(d) for d in days], "full": [dt.date.fromisoformat(d).strftime("%a. %-m/%-d") for d in days],
-            "players": [D[d].get("players", 0) for d in days], "newer": [D[d].get("players", 0) for d in days], **{k: [D[d].get(k, 0) for d in days] for k in ("level_end", "level_up", "ad_shown", "super_stir", "super_solve")}, "purchase_ok": [(MONEY.get(d) or {}).get("n") or 0 for d in days], **LVD,   # Guy, Dec 2: "players" = the cards' players (chart said 30 today, card 29: 1 player GA4 lists as version "(other)")
+            "players": [D[d].get("players", 0) for d in days], "newer": [D[d].get("players", 0) for d in days], **{k: [D[d].get(k, 0) for d in days] for k in ("level_up", "ads", "stir_nt", "solve_nt", "tries")}, "purchase_ok": [purch(d) or 0 for d in days], **LVD,   # Guy, Dec 2: "players" = the cards' players (chart said 30 today, card 29: 1 player GA4 lists as version "(other)")
             # Guy, Nov 9: rewarded videos per day (AdMob, all players) replaces "Did 1.3.4 help?"; dashed = same weekday one week earlier
             "rwv": RWV,
             "rwd": [(MONEY.get(d) or {}).get("rwd") for d in days], "rwp": [(MONEY.get(wk(d)) or {}).get("rwd") for d in days], "pfull": [dt.date.fromisoformat(wk(d)).strftime("%a. %-m/%-d") for d in days]}
-    # Guy, Dec 12 ("How many players are active today? 46? 37?"): today's bar adds the same RevenueCat first opens as the Today card
-    _td = ((G.get("periods") or {}).get("today") or [""])[0]; _TB = ((G.get("tiles") or {}).get("all") or {}).get("today|all") or {}
-    _lx = max(0, (RCNEW.get(_td) or 0) - _TB.get("other", 0)) if _TB else 0
-    data["late"] = [(_lx if d == _td else 0) for d in days]
-    if _lx and days and days[-1] == _td: data["players"][-1] += _lx
+    data["late"] = [D[d].get("late", 0) for d in days]
+    # Guy, Dec 12: ad views per day = between-level ads (game) + reward videos from AdMob, the same mix as the Ad views and Reward videos cards
+    data["ads"] = [D[d].get("ads", 0) - D[d].get("rwatched", 0) + ((MONEY.get(d) or {}).get("rwd") if (MONEY.get(d) or {}).get("rwd") is not None else D[d].get("rwatched", 0)) for d in days]   # Guy, Dec 12: today's RevenueCat first opens, already in "players" (set at load)
     funnel = ("<div class='chart' style='height:260px'><canvas id='gfun' role='img' aria-label='How far players get: players who reached each level, split into still playing and quit, with players lost between levels in red'></canvas></div>" if steps else
               f"<p class='sub gempty'>No furthest-level data yet. Bars show once players on released versions send it (Google Analytics needs up to a day).</p>")
     legend = ("<div class='lgs' style='margin-top:6px'><span class='gk'><i style='background:#12A4A4'></i>Still playing</span> <span class='gk'><i style='background:var(--gleft)'></i>Quit (9+ days away)</span></div>" if playing and steps else "")
@@ -1948,10 +1989,10 @@ def game_section():
  const avgLn = {id: 'avgln', afterDatasetsDraw(ch) { const o = ch.$off || 0, T = X.labels.length - 1, v = ch.data.datasets[0].data.filter((_, i) => o + i !== T); if (!v.length) return;   // Guy, Nov 28: dashed line = average players per day over the days shown (today left out, it isn't over)
   const a = v.reduce((t, x) => t + (x || 0), 0) / v.length, y = ch.scales.y.getPixelForValue(a), {left, right} = ch.chartArea, c = ch.ctx, k = dark ? '#e8e6df' : '#3d3d3a';
   c.save(); c.strokeStyle = k; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(left, y); c.lineTo(right, y); c.stroke(); c.setLineDash([]);
-  c.fillStyle = k; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(`Avg ${Math.round(a)}/day`, right - 2, y - 3); c.restore(); }};
+  c.fillStyle = k; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(`Avg ${Math.round(a)}/day, days shown`, right - 2, y - 3); c.restore(); }};
  const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => `<div class="ctt-h">${X.full[i]} · ${pl(X.players[i], 'player')}</div>` + ((X.late || [])[i] ? `<div class="ctt-r">${n(X.late[i])} not in Firebase yet</div>` : '')
-  + `<div class="ctt-r">${pl(X.level_up[i], 'new level')} beaten · ${pl(X.level_end[i], 'level attempt')}</div><div class="ctt-r">${pl(X.ad_shown[i], 'ad')}` + (X.newer[i] ? ` (${(X.ad_shown[i] / X.newer[i]).toFixed(1)} per player)` : '') + '</div>'
-  + `<div class="ctt-r">${n(X.super_stir[i])} Super Stir · ${n(X.super_solve[i])} Super Solve · ${pl(X.purchase_ok[i], 'purchase')}</div>`, [avgLn]);
+  + `<div class="ctt-r">${pl(X.level_up[i], 'new level')} beaten · ${n(X.tries[i])} ${X.tries[i] === 1 ? 'try' : 'tries'}</div><div class="ctt-r">${pl(X.ads[i], 'ad view')}` + (X.players[i] ? ` (${(X.ads[i] / X.players[i]).toFixed(1)} per player)` : '') + '</div>'
+  + `<div class="ctt-r">${n(X.stir_nt[i])} Super Stir · ${n(X.solve_nt[i])} Super Solve · ${pl(X.purchase_ok[i], 'purchase')}</div>`, [avgLn]);
  if (gdc && window.RANGE) RANGE(gdc, X.labels, X.players, document.getElementById('rngg'), document.getElementById('rnggl')); }; </script>""".replace("__DATA__", json.dumps(data))
     stale_note = f"<p class='sub' style='color:#C0392B'>Google Analytics didn't answer this run; showing the last numbers from {e(GAME['_stale'])}.</p>" if GAME.get("_stale") else ""
     return (f"<style>.sh3{{font-size:18px;margin:22px 0 4px}} .gst{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 18px}} "
@@ -1959,7 +2000,7 @@ def game_section():
             f".gctl{{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;vertical-align:middle}} .gctl>*{{margin:0!important}} @media(max-width:640px){{.gctl{{display:flex;margin-top:8px}}}}"
             f".gdef{{font:inherit;font-size:14px;padding:5px 12px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;vertical-align:middle}} .gdef:disabled{{color:var(--muted);cursor:default}} .gcard{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}} @media (max-width:700px){{.gcard{{padding:14px 12px}}}} .gcard .gt{{background:var(--bg);border-color:transparent}} .gst[hidden]{{display:none}} .dv{{margin:4px 0 18px}} .dvg{{margin:10px 0 4px}} .dvh{{font-weight:600;font-size:14px;margin-bottom:3px}} .dvs .dvh{{font-weight:400;padding-left:22px}} .dvr{{display:grid;grid-template-columns:120px 1fr 84px;align-items:center;gap:8px;margin:3px 0}} @media (max-width:700px){{.dvr{{grid-template-columns:92px 1fr 74px}}}} .dvl{{font-size:12px;color:var(--ink2)}} .dvt{{position:relative;height:16px;background:var(--bg);border-radius:4px}} .dvcut{{position:absolute;right:-7px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--ink);line-height:1}} .dvc.open:after{{display:none}} .dvb{{height:100%;border-radius:4px}} .dvb.few{{opacity:.35}} .dvc{{position:absolute;top:7px;height:2px;background:var(--ink)}} .dvc:before,.dvc:after{{content:'';position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}} .dvc:before{{left:0}} .dvc:after{{right:0}} .dvv{{font-weight:600;font-size:14px;line-height:1.1}} .dvv small{{display:block;font-weight:400;font-size:10px;color:var(--muted);white-space:nowrap}} .dve{{position:absolute;left:6px;top:1px;font-size:11px;color:var(--muted)}} .dvx{{position:relative;height:14px;margin:6px 92px 0 128px;font-size:10px;color:var(--muted)}} @media (max-width:700px){{.dvx{{margin:6px 82px 0 100px}} .dvx .dvo{{display:none}}}} .dvx span{{position:absolute;transform:translateX(-50%)}} .dvk{{font-size:11px;color:var(--muted);margin:10px 0 0}} .gsel,.psel{{margin-left:8px;font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}} .gt span{{font-size:13px;color:var(--ink2)}} .gt small{{font-size:11px;color:var(--muted);line-height:1.3}} .gcmp{{font-style:normal;font-size:11px;font-weight:600;margin-top:3px}} .gcmp.up{{color:#1a8f4a}} .gcmp.down{{color:#c0392b}} .gcmp.same{{color:var(--muted)}} :root{{--gleft:#c9c7bd}} @media (prefers-color-scheme:dark){{:root{{--gleft:#55544f}}}} .gk{{font-size:12px;color:var(--muted);margin-right:12px;white-space:normal}} .gk i{{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}} @media (max-width:700px){{.gst{{grid-template-columns:1fr 1fr}} .gt b{{font-size:18px}}}}</style>"
             f"<h2 class='sh' id='sec-game'>Game Analytics</h2><section class='gcard'>{stale_note}<p class='sub' style='margin-top:0'>From Firebase (Google Analytics). <span class='gctl'>{gsel_html}</span></p><h3 class='sh3'>Game stats</h3>{tiles_html}{quiet_html}{d1v_html}"   # Guy, Nov 16: one header, one note, one filter for all game charts; no descriptions under chart titles
-            f"<h3 class='sh3'>How far players get</h3>{legend}{funnel}{rewarded}{winrate}"   # Guy, Dec 2: "Did 1.3.20+ help?" removed ("has always and will always look like this")
+            f"<h3 class='sh3'>How far players get</h3><p class='sub'>Every player since Nov 1 (or since the version came out). Follows the version drop-down only; the Typical furthest level card covers the chosen days.</p>{legend}{funnel}{rewarded}{winrate}"   # Guy, Dec 2: "Did 1.3.20+ help?" removed ("has always and will always look like this")
             f"<h3 class='sh3'>Players per day</h3>"
             f"<div class='chart' style='height:260px'><canvas id='gday' role='img' aria-label='Active players per day on all versions'></canvas></div>{RNG('rngg')}</section>{js}{GSEL_JS if VB else ''}")
 
@@ -2317,11 +2358,13 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             tiles.append((f"{ASCR['d1']:.0f}%", "Day-1 return", f"of {ASCR.get('d1_n', 0):,} new devices opened it again the next day (estimate)"))
         if RET.get("d7") is not None:   # Guy, Oct 27: Day-7 return from Firebase (all players)
             tiles.append((f"{RET['d7']:.1f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 (Firebase)"))
-        if ASCR.get("spd") is not None:
+        if APPLE7:   # Guy, Dec 12 ("review every metric"): the same three numbers as Game stats, All versions, Last 7 days
+            tiles += [APPLE7[k] for k in ("Sessions per device", "Avg session", "Deletions") if k in APPLE7]
+        elif ASCR.get("spd") is not None:
             tiles.append((f"{ASCR['spd']:.1f}", "Sessions per device", f"app opens per active device per day (Apple, {wk})"))
-        if ASCR.get("mins") is not None:
+        if not APPLE7 and ASCR.get("mins") is not None:
             tiles.append((f"{ASCR['mins']:.1f} min", "Avg session", f"time per app open (Apple, {wk})"))
-        if ASCR.get("deletes") is not None:
+        if not APPLE7 and ASCR.get("deletes") is not None:
             # Guy, Nov 5 audit: no "% kept"; this Apple report caught 22 installs where the sales report had 83, so the two can't be compared
             tiles.append((f"{ASCR['deletes']:,}", "Deletions", f"Apple's analytics count, {wk}; misses many devices"))
         if installs and ASCR.get("s_first"):   # Guy, Nov 8: estimate of phones that still have the game (same-sample ratio, not sample vs sales)
@@ -2447,7 +2490,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
-            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.3f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days · <b>${money['m']:,.2f}</b> in {money['month']}"   # Guy, Dec 7: 3 decimals only for today and yesterday
+            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.3f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days (today + 6 days before) · <b>${money['m']:,.2f}</b> in {money['month']}"   # Guy, Dec 7: 3 decimals only for today and yesterday
                      f" (ads ${money['mads']:,.2f} + App Store ${money['miap']:,.2f})</div>")
         v3now = {p: (snap.get(p) or {}).get("views_3s") for p in PLAT}
         v3b = {p: (day_base.get(p) or {}).get("views_3s") for p in PLAT} if day_base else {}
@@ -3008,7 +3051,7 @@ def main():
             old = write_html(day["since"].strftime("%b %-d, %Y · %-I:%M %p"), build_rows(bsnap, bprev, rd), rd, bsnap, bprev,
                              blabels, bser, "history file", [], (), None, None, None, dry=True)
     phist = json.load(open(POSTS_HIST)) if os.path.exists(POSTS_HIST) else []
-    src_html = sources_section() + search_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now), now.date())   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
+    src_html = sources_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now)) + search_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now), now.date())   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
     posts_html = game_section() + posts_section(POSTS, phist, now)
     if complete and POSTS:
         phist.append({"checked_at": now.strftime("%Y-%m-%d %H:%M"), "posts": {**CARRY, **{r["id"]: r["views"] for r in POSTS}}})

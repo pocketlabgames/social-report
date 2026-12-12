@@ -377,10 +377,30 @@ def fetch(keys_dir, today):
         newer = {"andGroup": {"expressions": [newer, {"notExpression": {"orGroup": {"expressions": tests}}}]}}
     for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": newer}):
         out["daily"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {})["players"] = int(n)
+    # Guy, Dec 12 ("How many players are active today? 46? 37?"): players whose first day is that day, ANY event (level 1 or not), the same filters as
+    # "players": the report adds RevenueCat first opens beyond this number (people Firebase hasn't heard from yet), never beyond level-1 new players
+    for (d, d2), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}, {"name": "firstSessionDate"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": newer, "limit": 100000}):
+        if d == d2:
+            out["daily"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {})["fresh"] = int(n)
     evf = {"andGroup": {"expressions": [{"filter": {"fieldName": "eventName", "inListFilter": {"values": EVENTS}}}, newer]}}
     one = lambda name: {"andGroup": {"expressions": [ev(name), newer]}}
     for (d, e), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}, {"name": "eventName"}], "metrics": [{"name": "eventCount"}], "dimensionFilter": evf}):
         out["daily"].setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", {})[e] = int(n)
+    # Guy, Dec 12 ("review every metric ... fix any mistakes like this"): per-day counts made the SAME way as the Game stats cards, so the
+    # Players per day tooltip and the cards never disagree: ads = between-level ads + FINISHED reward videos; Super Stir / Solve without
+    # tutorial uses; tries = lv_left (a restart counts, skips don't), the Win rate card's tries
+    _dk = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:]}"
+    _dq = lambda dims, f: _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}] + [{"name": x} for x in dims], "metrics": [{"name": "eventCount"}], "dimensionFilter": {"andGroup": {"expressions": [f, newer]}}, "limit": 100000})
+    for (d, k), (n,) in _dq(["customEvent:kind"], ev("ad_shown")):
+        if k not in ("", "(not set)", "rewarded"):
+            x = out["daily"].setdefault(_dk(d), {}); x["ads"] = x.get("ads", 0) + int(n)
+    for (d,), (n,) in _dq([], ev("rewarded_watched")):
+        x = out["daily"].setdefault(_dk(d), {}); x["ads"] = x.get("ads", 0) + int(n); x["rwatched"] = int(n)
+    for (d, e), (n,) in _dq(["eventName"], {"andGroup": {"expressions": [{"filter": {"fieldName": "eventName", "inListFilter": {"values": SUPERS}}}, {"notExpression": _tut()}]}}):
+        out["daily"].setdefault(_dk(d), {})[e.replace("super_", "") + "_nt"] = int(n)
+    for (d, o), (n,) in _dq(["customEvent:outcome"], ev("lv_left")):
+        if o not in ("skip", "", "(not set)"):
+            x = out["daily"].setdefault(_dk(d), {}); x["tries"] = x.get("tries", 0) + int(n)
     # Guy, Dec 2: reward videos per day by version, finished (rewarded_watched) and offered (rewarded_offer_shown); 1.5.4-1.5.6 had 0 of 72
     out["rwv"] = {}
     for (d, v, e), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}, {"name": "appVersion"}, {"name": "eventName"}], "metrics": [{"name": "eventCount"}],

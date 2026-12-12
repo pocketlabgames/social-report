@@ -180,7 +180,7 @@ def _check_store(C, page, keys, today):
     month = [d for d in set(ads) | set(iap) if d[:7] == today.strftime("%Y-%m")]
     week = [(today - dt.timedelta(days=i)).isoformat() for i in range(7)]
     for name, pat, val in (("Earned today", r"Earned: <b>\$([\d,.]+)</b> today", both([td])), ("Earned yesterday", r"today · <b>\$([\d,.]+)</b> yesterday · <b>\$", both([y])),
-                           ("Earned last 7 days", r"yesterday · <b>\$([\d,.]+)</b> last 7 days · <b>\$", both(week)), ("Earned this month", r"last 7 days · <b>\$([\d,.]+)</b> in ", both(month)),
+                           ("Earned last 7 days", r"yesterday · <b>\$([\d,.]+)</b> last 7 days[^<]* · <b>\$", both(week)), ("Earned this month", r"last 7 days[^<]* · <b>\$([\d,.]+)</b> in ", both(month)),
                            ("Earned from ads this month", r"\(ads \$([\d,.]+) \+ App Store", sum(ads.get(d, 0) for d in month)), ("Earned from App Store this month", r"App Store \$([\d,.]+)\)", sum(iap.get(d, 0) for d in month))):
         C.same(name, _num(pat, page), round(val, 2), 0.10)
     # Guy, Dec 2: "Ads by type" and "Reward videos by type" income = AdMob (every network), all versions, all players; was the game's own late values ($0.01 vs AdMob)
@@ -244,6 +244,12 @@ def _check_game(C, page, keys, today, G, on_sale):
     from sources.ga4_game_lite import _live_known
     _td_load(s, _live_known(keys))   # Dec 7: day's test-device list into NO_CT
 
+    # Guy, Nov 29 + Dec 12 ("Make it all Eastern time"): every source counts Eastern days. GA4 was UTC-4 until Dec 12 and nobody noticed
+    try:
+        _tz = s.post(f"https://analyticsdata.googleapis.com/v1beta/properties/558070583:runReport", json={"dateRanges": [{"startDate": "today", "endDate": "today"}], "metrics": [{"name": "activeUsers"}]}, timeout=60).json().get("metadata", {}).get("timeZone")
+        C.true("Google Analytics counts Eastern days", _tz == "America/New_York", f"time zone {_tz}")
+    except Exception as _e:
+        C.fails.append(f"Google Analytics time zone check could not run: {_e}"[:200])
     def run(dates, dims=(), metrics=("activeUsers",), flt=None):
         body = {"dateRanges": [{"startDate": dates[0].isoformat(), "endDate": dates[1].isoformat()}], "dimensions": [{"name": d} for d in dims], "metrics": [{"name": m} for m in metrics], "limit": 100000}   # Nov 21: 2,000 rows cut off date x eventName (per-level events), so super_solve on 11/17 read 0
         body["dimensionFilter"] = {"andGroup": {"expressions": [flt, NO_CT]}} if flt else NO_CT   # Guy, Nov 21: same as the report, Connecticut (Guy testing) left out
@@ -545,7 +551,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.same("Super Stir uses (tutorial left out)", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) Stir"), _sup["super_stir"], wobble(_sup["super_stir"]))
     C.same("Super Solve uses (tutorial left out)", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) Solve"), _sup["super_solve"], wobble(_sup["super_solve"]))
     C.same("Players who used Super Stir / Solve", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) player"), _supu, max(1, wobble(_supu)))
-    C.same("Ad views per player", _num(r"([\d.]+)", tile("Ad views per player")[0]), round(sum(kind.values()) / players, 1) if players else 0, 0.3)
+    C.same("Ad views per player: between-level ads = the game's", n1(tile("Ad views per player")[1], r"([\d,]+) between"), sum(v for k, v in kind.items() if k != "rewarded"), max(2, wobble(sum(v for k, v in kind.items() if k != "rewarded"))))   # Dec 12: was ±0.3 on the ratio
     # Guy, Nov 22 audit: the tile must equal its own listed counts / its own listed players (0.7 read as 160/260 = 0.6 before)
     _at = tile("Ad views per player")
     _ap = n1(tile("Active players")[0], r"([\d,]+)")
@@ -559,12 +565,16 @@ def _check_game(C, page, keys, today, G, on_sale):
         _rwt.setdefault(pl_, [0, 0, 0.0, 0])[0 if e_ == "rewarded_watched" else 1 if e_ == "rewarded_offer_shown" else 3] += int(n_)
     for (pl_,), (v_,) in run(d7, ["customEvent:placement"], ["eventCount"], AND(wk, has("eventName", "ad_revenue"), has("customEvent:kind", "rewarded"))):   # Dec 2: videos shown per type; dollars from AdMob
         _rwt.setdefault(pl_, [0, 0, 0, 0])[2] += int(v_)
-    _af = _admob_all_sources(keys, d7[0], d7[1], by_format=True)   # Guy, Dec 2: income = AdMob (every network), own pull
+    _p0 = min([dt.date.fromisoformat(x[0]) for x in (G.get("periods") or {}).values()] + [d7[0]])   # Dec 12: every period's days (reward card = AdMob on all periods)
+    _af = _admob_all_sources(keys, _p0, d7[1], by_format=True)   # Guy, Dec 2: income = AdMob (every network), own pull
+    _amr = lambda t: sum(int(((_af.get((dt.date.fromisoformat(G["periods"][t][0]) + dt.timedelta(days=i)).isoformat()) or {}).get("rewarded") or [0, 0])[1])
+                         for i in range((dt.date.fromisoformat(G["periods"][t][1]) - dt.date.fromisoformat(G["periods"][t][0])).days + 1))
     _afd = [(d7[0] + dt.timedelta(days=i)).isoformat() for i in range((d7[1] - d7[0]).days + 1)]
     _afs = {f: [sum((_af.get(d) or {}).get(f, [0, 0])[0] for d in _afd), sum((_af.get(d) or {}).get(f, [0, 0])[1] for d in _afd)] for f in {f for d in _afd for f in (_af.get(d) or {})}}
     _rwi = (_afs.get("rewarded") or [0.0, 0]); _ppa = _rwi[0] / _rwi[1] if _rwi[1] else None; _sh = sum(v[2] for v in _rwt.values())
     mw, mo = sum(v[0] for v in _rwt.values()), sum(v[1] for v in _rwt.values())
-    C.same("Reward videos watched (all types)", n1(tile("Reward videos watched")[0], r"([\d,]+)"), mw, wobble(mw))
+    _gsent = lambda: n1(tile("Reward videos watched")[1], r"game sent ([\d,]+)") if "AdMob count" in (tile("Reward videos watched")[1] or "") else n1(tile("Reward videos watched")[0], r"([\d,]+)")   # Dec 12: the card's number is AdMob's on all versions; the game's count is in its line
+    C.same("Reward videos watched (all types), game's count", _gsent(), mw, wobble(mw))
     C.same("Reward video offers (all types)", n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers"), mo, wobble(mo))
     _mm = sum(v[3] for v in _rwt.values())   # Guy, Nov 29: missed videos on the card
     C.same("Missed reward videos (all types)", n1(tile("Reward videos watched")[1], r"([\d,]+) missed"), _mm, wobble(_mm))
@@ -586,7 +596,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _shw = {html.unescape(a): int(b.replace(",", "")) for a, b in re.findall(r"<tr><td class='cmnm'>([^<]*)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>([\d,]+)</td>", _tp.group(1))}   # Dec 11: Shown column
         _tot = re.search(r"<tr class='rwtot'><td class='cmnm'><b>Total</b></td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>([\d,]+)</td><td class='cmnn'>[\d,]+</td><td class='cmnn'>(.*?)</td>", _tp.group(1))
         if _tot: _tot = (_tot.group(0), _tot[1], _tot[3], _tot[4], _tot[2])   # keep [1] watched, [2] offers, [3] income; [4] = Shown total
-        C.true("Reward pop-up: total = the card", bool(_tot) and (int(_tot[1].replace(",", "")), int(_tot[2].replace(",", ""))) == (n1(tile("Reward videos watched")[0], r"([\d,]+)"), n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers")), _tot[0][-80:] if _tot else "no total row")
+        C.true("Reward pop-up: total = the card", bool(_tot) and (int(_tot[1].replace(",", "")), int(_tot[2].replace(",", ""))) == (_gsent(), n1(tile("Reward videos watched")[1], r"of ([\d,]+) offers")), _tot[0][-80:] if _tot else "no total row")
         C.true("Reward pop-up: rows add up to the total", bool(_tot) and sum(r[0] for r in _rows.values()) == int(_tot[1].replace(",", "")) and sum(r[1] for r in _rows.values()) == int(_tot[2].replace(",", "")), f"{len(_rows)} rows")
         _cents = lambda x: 0.0 if x.startswith(("<", "&lt;")) else float(x.replace("$", "").replace(",", ""))
         _ns = re.search(r"<td class='cmnm'>Not sent by the game yet</td><td class='cmnn'>—</td><td class='cmnn'>([\d,]+|—)</td>(?:<td class='cmnn'>—</td>){2}<td class='cmnn'>(.*?)</td>", _tp.group(1))
@@ -734,7 +744,9 @@ def _check_game(C, page, keys, today, G, on_sale):
             _mc = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "money-cache.json")))
             _pd = G.get("periods", {}).get("d7") or [d7[0].isoformat(), d7[1].isoformat()]
             _un = sum(int(v or 0) for d, v in (_mc.get("iapn") or {}).items() if _pd[0] <= d <= _pd[1])
-            C.same("Purchases pop-up: bought = Apple's sales report", _i(_t[0]) if _t else 0, _un, 0)
+            C.same("Purchases pop-up total = the Purchases card", _i(_t[0]) if _t else 0, n1(tile("Purchases")[0], r"([\d,]+)") or 0, 0)   # Guy, Dec 12: one number
+            _apr = sum(_i(x[0]) for k, x in (_r or {}).items() if "RevenueCat" not in k)
+            C.same("Purchases pop-up: Apple rows = Apple's sales report", _apr, _un, 0)
         except Exception as _e3:
             C.fails.append(f"Purchases pop-up check could not run: {type(_e3).__name__}: {_e3}"[:240])
         # Reminders by answer: rows = the card; full reminders own funnel (level 1 -> allow)
@@ -855,11 +867,12 @@ def _check_game(C, page, keys, today, G, on_sale):
             _gr = grown(_ww) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), _gr)
-            C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0) + kd.get("rwi", 0), max(2, wobble(kd.get("interstitial", 0) + kd.get("rwi", 0))))
-            if v == "all" and t in ("today", "yest"):   # Guy, Dec 5: Today/Yesterday video card = AdMob's videos shown (every network); AdMob still adds to today, so it may only have grown since the build
-                _d = G["periods"][t][0]; _am = int(((_af.get(_d) or {}).get("rewarded") or [0, 0])[1])
+            C.same(f"{nm}: rewarded ads = the Reward videos card", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), n1(g(A, "Reward videos watched")[0], r"([\d,]+)"), 0)   # Guy, Dec 12: same number on both cards
+            if v != "all": C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0) + kd.get("rwi", 0), max(2, wobble(kd.get("interstitial", 0) + kd.get("rwi", 0))))
+            if v == "all":   # Guy, Dec 5: video card = AdMob's videos shown (every network); Dec 12: every period, not just Today/Yesterday. AdMob still adds to today, so it may only have grown since the build
+                _d = "-".join(G["periods"][t]); _am = _amr(t)
                 _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")
-                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", "AdMob count" in (g(A, "Reward videos watched")[1] or "") and _cv is not None and 0 <= _am - _cv <= (max(3, _am // 5) if t == "today" else max(2, _am // 10)), f"card {_cv}, AdMob {_am}")
+                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", "AdMob count" in (g(A, "Reward videos watched")[1] or "") and _cv is not None and 0 <= _am - _cv <= (max(3, _am // 5) if G["periods"][t][1] >= today.isoformat() else max(2, _am // 10) if G["periods"][t][1] >= (today - dt.timedelta(days=1)).isoformat() else max(1, _am // 50)), f"card {_cv}, AdMob {_am}")
                 C.true(f"{nm}: new-player card keeps the game's count", "AdMob count" not in (g(N, "Reward videos watched")[1] or ""), "new-player card says AdMob")
             nw = (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN
             _nset = {x for x in ((n1(g(A, "Active players")[1], r"([\d,]+) new") or 0) - _lA, n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Full reminders")[1], r"of ([\d,]+) new"), n1(g(N, "Full reminders")[1], r"of ([\d,]+) new")) if x is not None}
@@ -879,7 +892,10 @@ def _check_game(C, page, keys, today, G, on_sale):
         if _rcall and _rcall.get("RC Purchases Lite") is not None:   # purchases: RevenueCat, the days of each choice
             _tx = {r.date: r.tx for r in _rcall["RC Purchases Lite"][0].itertuples()}
             for t, (x, y) in (G.get("periods") or {}).items():
-                C.same(f"Purchases, {t} (RevenueCat)", n1(parse(seg(f"gst-all-{t}-all")).get("Purchases", ("", ""))[0], r"([\d,]+)"), int(sum(v or 0 for k, v in _tx.items() if x <= k <= y and v == v)), 0)
+                _mc2 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "money-cache.json")))
+                _ds = [(dt.date.fromisoformat(x) + dt.timedelta(days=i)).isoformat() for i in range((dt.date.fromisoformat(y) - dt.date.fromisoformat(x)).days + 1)]
+                _want = sum(int((_mc2.get("iapn") or {}).get(d) or 0) if (_mc2.get("iap") or {}).get(d) is not None else int(_tx.get(d) or 0 if _tx.get(d) == _tx.get(d) else 0) for d in _ds)
+                C.same(f"Purchases, {t} (Apple where posted, else RevenueCat)", n1(parse(seg(f"gst-all-{t}-all")).get("Purchases", ("", ""))[0], r"([\d,]+)"), _want, 0)
     except Exception as _e2:
         C.fails.append(f"Reminders on check could not run: {type(_e2).__name__}: {_e2}"[:240])
     # levels
@@ -928,18 +944,43 @@ def _check_game(C, page, keys, today, G, on_sale):
     # players per day chart
     daily = {r[0][0]: int(r[1][0]) for r in run((START, today), ["date"])}
     newer = {r[0][0]: int(r[1][0]) for r in run((START, today), ["date"], flt=everyone)}
-    day_ev = {(r[0][0], r[0][1]): int(r[1][0]) for r in run((START, today), ["date", "eventName"], ["eventCount"], AND(everyone, among("eventName", ["super_solve", "super_stir", "ad_shown", "level_up", "level_end"])))}
+    day_ev = {(r[0][0], r[0][1]): int(r[1][0]) for r in run((START, today), ["date", "eventName"], ["eventCount"], AND(everyone, among("eventName", ["level_up"])))}
+    for r in run((START, today), ["date", "customEvent:outcome"], ["eventCount"], AND(everyone, has("eventName", "lv_left"))):   # Dec 12: tries = the Win rate card's (lv_left, skips out)
+        if r[0][1] not in ("skip", "", "(not set)"):
+            day_ev[(r[0][0], "tries")] = day_ev.get((r[0][0], "tries"), 0) + int(r[1][0])
     for i, lab in enumerate(X["labels"]):
         d = dt.datetime.strptime(f"{lab} {today.year}", "%m/%d %Y" if "/" in lab else "%b %d %Y").date()
         k, gap, recent_day = d.strftime("%Y%m%d"), (1 if d >= today - dt.timedelta(days=1) else 0), d >= today - dt.timedelta(days=1)
         C.same(f"Players on {lab}", X["players"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
-        C.same(f"Players on released versions, {lab}", X["newer"][i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
-        C.same(f"App Store purchases on {lab}", X["purchase_ok"][i], C.iapn.get(d.isoformat(), 0))
-        for e in ("super_solve", "super_stir", "ad_shown", "level_up", "level_end"):
+        C.same(f"Players on released versions, {lab}", X["newer"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
+        if d.isoformat() in C.iapn:   # Dec 12: days Apple has posted; other days use RevenueCat, checked against the Purchases card below
+            C.same(f"App Store purchases on {lab}", X["purchase_ok"][i], C.iapn.get(d.isoformat(), 0))
+        for e in ("level_up", "tries"):
             C.same(f"{e} on {lab}", X[e][i], day_ev.get((k, e), 0), wobble(day_ev.get((k, e), 0)) if recent_day else 0, max(10, X[e][i] * 0.5) if d == today else 0)   # Dec 8 (run 48160933361: level_up 25 vs 32, level_end 27 vs 35 today): today's events keep arriving between build and check; room only when the source is higher
     _tc = n1((parse(seg("gst-all-today-all")).get("Active players") or ("",))[0], r"([\d,]+)")   # Guy, Dec 2: card said 29, chart 30
     _tcl = n1((parse(seg("gst-all-today-all")).get("Active players") or ("", ""))[1], r"([\d,]+) not in Firebase yet") or 0   # Dec 12: the card adds RevenueCat first opens; the chart is Firebase only
     C.same("Players per day, today = the Today card's Active players", X["players"][-1] if X["labels"] else None, _tc, 0)   # Guy, Dec 12: chart and card both add the same first opens
+    # Guy, Dec 12: the Retention card's Apple numbers = Game stats, All versions, Last 7 days (one number per metric)
+    _rt = page[page.find("<template id='ascret'>"):page.find("</template>", page.find("<template id='ascret'>"))] if "<template id='ascret'>" in page else ""
+    _rv = {html.unescape(l): html.unescape(v) for v, l in re.findall(r"<div class='at'><b>([^<]*)</b><span>([^<]*)</span>", _rt)}
+    _gv = parse(seg("gst-all-d7-all"))
+    for _k in ("Sessions per device", "Avg session", "Deletions"):
+        if _k in _rv and _k in _gv:
+            C.true(f"Retention card {_k} = Game stats Last 7 days", _rv[_k] == html.unescape(_gv[_k][0]), f"{_rv[_k]} vs {_gv[_k][0]}")
+    C.same("Players per day, today's 'not in Firebase yet' = the Today card's", (X.get("late") or [0])[-1] if X["labels"] else None, _tcl, 0)
+    # Guy, Dec 12 ("review every metric on the social report and fix any mistakes like this"): every number the Players per day tooltip shows for
+    # Today and Yesterday = the same number on that day's cards, exactly (one definition per metric)
+    for _t, _ix in (("today", -1), ("yest", -2)):
+        _Ct = parse(seg(f"gst-all-{_t}-all")); _lb = f"Players per day, {_t}"
+        if len(X["labels"]) < -_ix or not _Ct:
+            continue
+        C.same(f"{_lb}: players = Active players card", X["players"][_ix], n1((_Ct.get("Active players") or ("",))[0], r"([\d,]+)"), 0)
+        _su = (_Ct.get("Super Stir / Solve uses") or ("", ""))[1]
+        C.same(f"{_lb}: Super Stir = the card", X["stir_nt"][_ix], n1(_su, r"([\d,]+) Stir"), 0)
+        C.same(f"{_lb}: Super Solve = the card", X["solve_nt"][_ix], n1(_su, r"([\d,]+) Solve"), 0)
+        _av = (_Ct.get("Ad views per player") or ("", ""))[1]
+        C.same(f"{_lb}: ad views = the Ad views card", X["ads"][_ix], sum(int(z.replace(",", "")) for z in re.findall(r"([\d,]+) (?:between levels|rewarded)", _av)), 0)
+        C.same(f"{_lb}: purchases = the Purchases card", X["purchase_ok"][_ix], n1((_Ct.get("Purchases") or ("",))[0], r"([\d,]+)") or 0, 0)
     # rewarded videos per day (AdMob), Guy Nov 9; recent days move as AdMob updates
     try:
         _, rw = money_lite._admob(keys, START - dt.timedelta(days=7), today)

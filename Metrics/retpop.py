@@ -80,7 +80,7 @@ def ret_html(RET, GAME):
         dd = {}
     d1 = [(k, int(v[0]), int(v[1])) for k, v in sorted(dd.items())]
     try:
-        d7 = [(r[0], int(r[1]), int(r[2])) for r in ((GAME.get("tiles") or {}).get("all") or {}).get("last|all", {}).get("d7d") or []]
+        d7 = [(r[0], int(r[1]), int(r[2])) for r in RET.get("d7rows") or []]   # Guy, Dec 12: every start day (last month + this month), same rows as the cards
     except Exception:
         d7 = []
     if RET.get("d1") is None or len(d1) < 8:
