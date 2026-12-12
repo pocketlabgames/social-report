@@ -2130,7 +2130,7 @@ CMAP_JS = """
   const by = {}; Object.entries(CM).forEach(([c, n]) => { const r = (G[c] || {}).r || '?'; (by[r] = by[r] || []).push([c, n]); });
   const regs = Object.entries(by).map(([r, l]) => [r, l.sort((a, b) => b[1] - a[1] || nm(a[0]).localeCompare(nm(b[0]))), l.reduce((a, x) => a + x[1], 0)]).sort((a, b) => b[2] - a[2]);
   const fbl = Object.entries(CM_FB).sort((a, b) => b[1] - a[1] || nm(a[0]).localeCompare(nm(b[0])));   // Guy, Dec 12: no App Store there, Firebase players
-  const fbh = fbl.length ? `<div class="cmreg"><span class="cmrh">No App Store here · from Firebase <small>${fmt(fbl.reduce((a, x) => a + x[1], 0))} players since Nov 19 · ${fbl.length} ${fbl.length === 1 ? 'country' : 'countries'} · downloaded through another country's store</small></span>`
+  const fbh = fbl.length ? `<div class="cmreg"><span class="cmrh">No App Store here · from Firebase <small>note only: ${fmt(fbl.reduce((a, x) => a + x[1], 0))} players since Nov 19 · ${fbl.length} ${fbl.length === 1 ? 'country' : 'countries'} · already counted by Apple under their store's country, not added to any count</small></span>`
     + `<div class="cmg">${fbl.map(([c, n]) => `<div><span>${nm(c)}</span><b>${fmt(n)}</b></div>`).join('')}</div></div>` : '';
   document.getElementById('cmlist').innerHTML = fbh + regs.map(([r, l, s]) => `<div class="cmreg"><span class="cmrh" data-r="${r}">${REG[r] || 'Other'} <small>${fmt(s)} downloads · ${l.length} ${l.length === 1 ? 'country' : 'countries'} · ${Math.round(s / tot * 100)}%</small></span>`
     + `<div class="cmg">${l.map(([c, n]) => `<div><span>${nm(c)}</span><b>${fmt(n)}</b></div>`).join('')}</div></div>`).join('');
@@ -2262,10 +2262,10 @@ def cmap_html():
     RF = R or CFIRST
     new = [[c, COUNTRIES.get(c, 0), d] for c, d in sorted(RF.items(), key=lambda x: (x[1], COUNTRIES.get(x[0], 0)), reverse=True) if d >= since]
     fb = {c: v for c, v in FBC.items() if c not in R and c not in COUNTRIES}   # Guy, Dec 12: no App Store there, so Apple can't show them
-    nc = len(set(R) | set(COUNTRIES) | set(fb)); only = len(set(R) | set(COUNTRIES)) - len(COUNTRIES)
+    nc = len(set(R) | set(COUNTRIES)); only = len(set(R) | set(COUNTRIES)) - len(COUNTRIES)
     xtra = f" · {only} {'country' if only == 1 else 'countries'} with Apple Watch or Mac downloads only" if only > 0 else ""
     if fb:
-        xtra += f" · {len(fb)} {'country' if len(fb) == 1 else 'countries'} with no App Store, from Firebase ({sum(v[0] for v in fb.values()):,} players since Nov 19, not in the downloads)"
+        xtra += f" · {len(fb)} more {'country' if len(fb) == 1 else 'countries'} with no App Store, from Firebase: {sum(v[0] for v in fb.values()):,} players since Nov 19, already counted by Apple under their store's country, so not added to any count here"
     return (f"<style>{CMAP_CSS}</style>"
             f"<div class='cmo' id='cmap' hidden><div class='cmc'><button class='cmx' id='cmx' aria-label='Close'>×</button>"
             f"<div class='cmh'><h2>{nc:,} countries</h2><small>{tot:,} iPhone + iPad first downloads since launch{xtra}</small></div>"
@@ -2488,7 +2488,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         lab = lambda full, short: f"<small><span class='nf'>{full}</span><span class='ns'>{short}</span></small>"   # Guy, Oct 30: short labels on phones
         top = ", ".join(f"{c} {n:,}" for c, n in sorted(COUNTRIES.items(), key=lambda x: -x[1])[:10])
         ctip = f" title='{html.escape(top)} (App Store first downloads since launch)'" if COUNTRIES else ""
-        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(_reached()) | set(COUNTRIES) | set(FBC)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
+        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(_reached()) | set(COUNTRIES)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
         right = f"<div class='dayt'>{allv:,} {lab('total views', 'Views')}</div>" + (f"<div class='dayt'{ctip}>{tot_dl:,}{cn} {lab('total downloads', 'Downloads')}</div>" if tot_dl is not None else "")
         if REVIEWS.get("app_id"):   # Guy, Oct 30: App Store star ratings (every country with a download) + written reviews; no link
             avg = f" · {REVIEWS['avg']:.1f}★" if REVIEWS.get("avg") is not None else ""
