@@ -2991,6 +2991,10 @@ def main():
     now = dt.datetime.now()
     stamp = now.strftime("%b %-d, %Y · %-I:%M %p")
     T0 = time.time()
+    try:   # Guy, Dec 12 2026 ("Make it all Eastern time. Even historical."): save any new raw-event day first (sources/raw_eastern.py)
+        from sources import raw_eastern; raw_eastern.fetch_missing(KEYS)
+    except Exception as e:
+        print(f"RAW EASTERN: not updated ({type(e).__name__}: {str(e)[:150]})", flush=True)
     snap, errors = fetch()
     print(f"TIMING all sources: {time.time() - T0:.0f}s", flush=True)
     try:
@@ -3093,6 +3097,15 @@ def main():
         json.dump(hist, open(HIST, "w"), indent=2)
     for x in errors:
         print("ERROR", x)
+    # Guy, Dec 12 2026 ("Yes, add it"): when a Google Analytics / Firebase pull fails, the site keeps the last good page instead of
+    # publishing fallback numbers (Active players jumped on the 4:43 PM run after a GA4 429). The workflow skips publishing when this flag exists.
+    flag = os.path.join(HERE, "ga4-failed.flag")
+    bad = [x for x in errors if str(x).startswith(("ga4", "GA4"))]
+    if bad:
+        open(flag, "w").write("\n".join(map(str, bad)))
+        print("NOT PUBLISHED: Google Analytics pull failed, the site keeps the last good report:", "; ".join(map(str, bad))[:300])
+    elif os.path.exists(flag):
+        os.remove(flag)
     print("Saved:", OUT_HTML)
     if "--no-open" not in sys.argv:
         import report_server   # local helper behind the Refresh / Save Layout buttons

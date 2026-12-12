@@ -38,6 +38,7 @@ jobs:
           CHECK_LATER: "1"   # Guy, Dec 1: the data check runs after the page is live (last step), same check
         run: python social_report.py --no-open
       - name: Encrypt
+        if: hashFiles('Metrics/ga4-failed.flag') == ''   # Guy, Dec 12: a failed Google Analytics pull keeps the last good page live
         env:
           PW: ${{ secrets.REPORT_PASSWORD }}
         run: |
@@ -54,11 +55,13 @@ jobs:
           git commit -qm "Report $(TZ=America/New_York date '+%Y-%m-%d %H:%M')" || echo "nothing to save"
           git pull -q --rebase -X theirs || true
           git push
-      - uses: actions/upload-pages-artifact@v3
+      - if: hashFiles('Metrics/ga4-failed.flag') == ''
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
       # Guy, Dec 1: the first deploy nearly always failed ("No artifacts named github-pages") and cost a 30 s sleep: wait until GitHub lists the artifact (max 60 s)
       - name: Wait for artifact
+        if: hashFiles('Metrics/ga4-failed.flag') == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,6 +71,7 @@ jobs:
           done; echo "artifact not listed after 60 s; deploying anyway"
       # GitHub Pages sometimes hangs, then refuses new deploys for up to ~50 min (Nov 5): wait and try again instead of failing right away
       - id: deploy
+        if: hashFiles('Metrics/ga4-failed.flag') == ''
         uses: actions/deploy-pages@v4
         continue-on-error: true
         with:
