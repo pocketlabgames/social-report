@@ -845,7 +845,10 @@ def _check_game(C, page, keys, today, G, on_sale):
             g = lambda T, l: T.get(l, ("", ""))
             mvn = lambda x: max(3, wobble(x))
             n0 = lambda text, pat: 0 if re.search(r"no (tries|players) yet", text or "") else n1(text, pat)   # an empty card says so in words
-            C.same(f"{nm}: active players", n1(g(A, "Active players")[0], r"([\d,]+)"), na, mvn(na)); C.same(f"{nm}: new players", n1(g(N, "New players")[0], r"([\d,]+)"), nn, mvn(nn))
+            _lA, _lN = (n1(g(X_, l_)[1], r"([\d,]+) not in Firebase yet") or 0 for X_, l_ in ((A, "Active players"), (N, "New players")))   # Guy, Dec 12: Today adds RevenueCat first opens Firebase doesn't have yet
+            C.true(f"{nm}: RevenueCat first opens only on Today, all versions", (v == "all" and t == "today") or not (_lA or _lN), f"{_lA} / {_lN}")
+            C.true(f"{nm}: both cards add the same first opens", _lA == _lN, f"{_lA} / {_lN}")
+            C.same(f"{nm}: active players", (n1(g(A, "Active players")[0], r"([\d,]+)") or 0) - _lA, na, mvn(na)); C.same(f"{nm}: new players", (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN, nn, mvn(nn))
             _fw, _fn = o.pop("_ft", (0, 0)); _isf = "won first try" in (g(A, "Win rate")[1] or "")
             C.true(f"{nm}: win rate is first try once 1.6.5+ sends it", _isf == (_fn > 0) or (not _isf and _fn <= 5), f"card {'first try' if _isf else 'per try'}, first-try tries {_fn}")
             _ww, _wt = (_fw, _fn) if _isf else (o.get("win", 0), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")))
@@ -858,8 +861,8 @@ def _check_game(C, page, keys, today, G, on_sale):
                 _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")
                 C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", "AdMob count" in (g(A, "Reward videos watched")[1] or "") and _cv is not None and 0 <= _am - _cv <= (max(3, _am // 5) if t == "today" else max(2, _am // 10)), f"card {_cv}, AdMob {_am}")
                 C.true(f"{nm}: new-player card keeps the game's count", "AdMob count" not in (g(N, "Reward videos watched")[1] or ""), "new-player card says AdMob")
-            nw = n1(g(N, "New players")[0], r"([\d,]+)")
-            _nset = {x for x in (n1(g(A, "Active players")[1], r"([\d,]+) new"), n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Full reminders")[1], r"of ([\d,]+) new"), n1(g(N, "Full reminders")[1], r"of ([\d,]+) new")) if x is not None}
+            nw = (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN
+            _nset = {x for x in ((n1(g(A, "Active players")[1], r"([\d,]+) new") or 0) - _lA, n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Full reminders")[1], r"of ([\d,]+) new"), n1(g(N, "Full reminders")[1], r"of ([\d,]+) new")) if x is not None}
             C.true(f"{nm}: one number of new players on every card", _nset <= {nw}, f"{_nset} vs {nw}")
             if v == "vf" and t == ("month" if G["periods"]["month"][0] <= "2026-11-15" else "last") and _qd.get("1.3.11 to 1.3.17"):   # Guy reads both: the card and Quiet start must say the same (Dec 1: compare in the period that holds Nov 15-23: This month in November, Last month from December)
                 C.same("1.3.11 to 1.3.17 level 10 card = Quiet start Earlier row", n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(_qd["1.3.11 to 1.3.17"][0], r"([\d,]+)"), 1)
@@ -935,7 +938,8 @@ def _check_game(C, page, keys, today, G, on_sale):
         for e in ("super_solve", "super_stir", "ad_shown", "level_up", "level_end"):
             C.same(f"{e} on {lab}", X[e][i], day_ev.get((k, e), 0), wobble(day_ev.get((k, e), 0)) if recent_day else 0, max(10, X[e][i] * 0.5) if d == today else 0)   # Dec 8 (run 48160933361: level_up 25 vs 32, level_end 27 vs 35 today): today's events keep arriving between build and check; room only when the source is higher
     _tc = n1((parse(seg("gst-all-today-all")).get("Active players") or ("",))[0], r"([\d,]+)")   # Guy, Dec 2: card said 29, chart 30
-    C.same("Players per day, today = the Today card's Active players", X["players"][-1] if X["labels"] else None, _tc, 0)
+    _tcl = n1((parse(seg("gst-all-today-all")).get("Active players") or ("", ""))[1], r"([\d,]+) not in Firebase yet") or 0   # Dec 12: the card adds RevenueCat first opens; the chart is Firebase only
+    C.same("Players per day, today = the Today card's Active players", X["players"][-1] if X["labels"] else None, (_tc or 0) - _tcl, 0)
     # rewarded videos per day (AdMob), Guy Nov 9; recent days move as AdMob updates
     try:
         _, rw = money_lite._admob(keys, START - dt.timedelta(days=7), today)

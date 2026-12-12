@@ -1532,6 +1532,14 @@ def game_section():
         pl = lambda n: f"{n:,} player{'' if n == 1 else 's'}"
         pct = lambda a, b: f"{a / b * 100:.0f}%" if b else "—"
         n = B.get("players", 0); nw = n if who == "new" else B.get("other", 0)
+        # Guy, Dec 12 ("Shouldn't active players include the 17 new opens?" -> "Yes"): Today, all versions: Firebase sends new players hours late,
+        # RevenueCat sees a first open at once (test builds left out), so the player cards add the first opens Firebase doesn't have yet
+        rcx = 0
+        if view == "all" and per == "today" and B:
+            _rc = RCNEW.get(((G.get("periods") or {}).get("today") or [""])[0]) or 0
+            rcx = max(0, _rc - (n if who == "new" else nw))
+            n += rcx; nw += rcx
+        late = f" · {rcx:,} not in Firebase yet" if rcx else ""
         mdx = lambda d: dt.date.fromisoformat(d).strftime('%b %-d')
 
         def ret(k, name):
@@ -1560,7 +1568,7 @@ def game_section():
         rwa = af.get("rewarded") or [0.0, 0]; per_ad = rwa[0] / rwa[1] if rwa[1] else None
         # Guy, Dec 5: "86 active players today and only 6 videos watched" -> Today/Yesterday, all versions + all players: AdMob's videos shown (every network, near real time); GA4's watched events arrive a day or two late
         amv = int(rwa[1]) if whole and who != "new" and per in ("today", "yest") and r and r[0] == r[1] and r[0] in MONEY else None
-        return [(f"{n:,}", "New players" if who == "new" else "Active players", f"of {B.get('other', 0):,} active players" if who == "new" else f"{nw:,} new",
+        return [(f"{n:,}", "New players" if who == "new" else "Active players", (f"of {B.get('other', 0) + rcx:,} active players" if who == "new" else f"{nw:,} new") + late,
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
                 ret("d1", "Day-1 return"), ret("d7", "Day-7 return"),
