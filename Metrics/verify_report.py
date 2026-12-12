@@ -557,7 +557,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     _ap = n1(tile("Active players")[0], r"([\d,]+)")
     _ak = sum(int(x.replace(",", "")) for x in re.findall(r"([\d,]+) (?:between levels|rewarded)", _at[1]))
     C.true("Ad views per player = its listed ads / its listed players", _ap is not None and _num(r"([\d.]+)", _at[0]) == round(_ak / _ap, 1), f"tile {_at[0]}, {_ak} ads, players {_ap}")
-    C.same("Rewarded ads", n1(tile("Ad views per player")[1], r"([\d,]+) rewarded"), kind.get("rewarded", 0), wobble(kind.get("rewarded", 0)))
+    C.same("Rewarded ads = the Reward videos card (AdMob count on all versions)", n1(tile("Ad views per player")[1], r"([\d,]+) rewarded"), n1(tile("Reward videos watched")[0], r"([\d,]+)"), 0)   # Dec 12: one number on both cards
     C.same("Ads between levels", n1(tile("Ad views per player")[1], r"([\d,]+) between levels"), kind.get("interstitial", 0) + kind.get("rwi", 0), wobble(kind.get("interstitial", 0) + kind.get("rwi", 0)))   # Dec 8: + rwi (rewarded between levels)
     # Guy, Nov 27: "change this card to all reward videos. clicking it shows a pop up with reward video by type, income earned" (own pulls, every placement)
     _rwt = {}
