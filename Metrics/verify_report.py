@@ -653,7 +653,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             return rows, (cl(tt.group(1))[1:] if tt else None)
         _i = lambda x: int(str(x).replace(",", "").replace("$", "") or 0)
         _usd = lambda x: 0.0 if str(x).startswith("<") else float(str(x).replace("$", "").replace(",", "") or 0)
-        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 15, 0)   # Dec 8: 12 game cards + 3 Apple cards
+        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 16, 0)   # Dec 8: 12 game cards + 3 Apple cards; Dec 12: + Free color pack
         _r, _t = _pop("Super Stir / Solve by type")   # Guy, Nov 28: "By type of use"
         C.true("Super pop-up: total = the card, rows add up", bool(_t) and _i(_t[0]) == n1(tile("Super Stir / Solve uses")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values()), f"{_t}")
         for (e_, k_), n_ in _supk.items():
@@ -778,7 +778,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _ids = re.findall(r"id='(gst-[\w-]+)'", page)
         C.true("Time drop-down: Today, Yesterday, Last 7 days, This month, Last month", re.findall(r"<option value='(\w+)'(?: selected)?>([^<]+)</option>", (re.findall(r"<select id='tsel'.*?</select>", page) or [""])[0]) == [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")] and "bl_tsel_default" in page, "wrong or missing")
         C.true("Players filter on the page", "id='psel'" in page and "bl_psel_default" in page, "missing")
-        _NM = ["Active players", "Day-1 return", "Day-7 return", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
+        _NM = ["Active players", "Day-1 return", "Day-7 return", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Free color pack", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
         _VW = {"all": want, **({"pre": [v for v in want if _ver(v) < (1, 3, 11)]} if G.get("pre") else {}), **({"vf": [v for v in want if (1, 3, 11) <= _ver(v) <= (1, 3, 17)]} if G.get("vf") else {}), **{k: B["vers"] for k, B in (G.get("vx") or {}).items()}}
         C.true("A card set for every version, time and player choice", sorted(_ids) == sorted(f"gst-{v}-{t}-{w}" for v in _VW for t in ("today", "yest", "d7", "month", "last") for w in ("all", "new")), f"{len(_ids)} sets")
 
@@ -840,7 +840,8 @@ def _check_game(C, page, keys, today, G, on_sale):
                     C.true(f"{nm}: Apple deletions", de == f"{D:,}", f"card {de}, Apple {D}")
         for (v, t), (na, nn, o, kd) in _res.items():
             A, N = parse(seg(f"gst-{v}-{t}-all")), parse(seg(f"gst-{v}-{t}-new")); nm = f"{v}/{t}"
-            C.true(f"{nm}: the same 12 cards in the same order", list(A) == _NM and list(N) == ["New players"] + _NM[1:], f"{list(A)} / {list(N)}")
+            _pkn = lambda L: ["Free color pack" if x in ("Turned free color pack off", "Free color pack kept on") else x for x in L]   # Dec 12: the free pack card's name changes once 1.7.3 data arrives
+            C.true(f"{nm}: the same 13 cards in the same order", _pkn(A) == _NM and _pkn(N) == ["New players"] + _NM[1:], f"{list(A)} / {list(N)}")
             g = lambda T, l: T.get(l, ("", ""))
             mvn = lambda x: max(3, wobble(x))
             n0 = lambda text, pat: 0 if re.search(r"no (tries|players) yet", text or "") else n1(text, pat)   # an empty card says so in words
