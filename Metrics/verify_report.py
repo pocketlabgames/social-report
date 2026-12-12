@@ -932,14 +932,14 @@ def _check_game(C, page, keys, today, G, on_sale):
     for i, lab in enumerate(X["labels"]):
         d = dt.datetime.strptime(f"{lab} {today.year}", "%m/%d %Y" if "/" in lab else "%b %d %Y").date()
         k, gap, recent_day = d.strftime("%Y%m%d"), (1 if d >= today - dt.timedelta(days=1) else 0), d >= today - dt.timedelta(days=1)
-        C.same(f"Players on {lab}", X["players"][i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
+        C.same(f"Players on {lab}", X["players"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
         C.same(f"Players on released versions, {lab}", X["newer"][i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
         C.same(f"App Store purchases on {lab}", X["purchase_ok"][i], C.iapn.get(d.isoformat(), 0))
         for e in ("super_solve", "super_stir", "ad_shown", "level_up", "level_end"):
             C.same(f"{e} on {lab}", X[e][i], day_ev.get((k, e), 0), wobble(day_ev.get((k, e), 0)) if recent_day else 0, max(10, X[e][i] * 0.5) if d == today else 0)   # Dec 8 (run 48160933361: level_up 25 vs 32, level_end 27 vs 35 today): today's events keep arriving between build and check; room only when the source is higher
     _tc = n1((parse(seg("gst-all-today-all")).get("Active players") or ("",))[0], r"([\d,]+)")   # Guy, Dec 2: card said 29, chart 30
     _tcl = n1((parse(seg("gst-all-today-all")).get("Active players") or ("", ""))[1], r"([\d,]+) not in Firebase yet") or 0   # Dec 12: the card adds RevenueCat first opens; the chart is Firebase only
-    C.same("Players per day, today = the Today card's Active players", X["players"][-1] if X["labels"] else None, (_tc or 0) - _tcl, 0)
+    C.same("Players per day, today = the Today card's Active players", X["players"][-1] if X["labels"] else None, _tc, 0)   # Guy, Dec 12: chart and card both add the same first opens
     # rewarded videos per day (AdMob), Guy Nov 9; recent days move as AdMob updates
     try:
         _, rw = money_lite._admob(keys, START - dt.timedelta(days=7), today)

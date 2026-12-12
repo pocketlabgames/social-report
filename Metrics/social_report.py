@@ -1853,6 +1853,11 @@ def game_section():
             # Guy, Nov 9: rewarded videos per day (AdMob, all players) replaces "Did 1.3.4 help?"; dashed = same weekday one week earlier
             "rwv": RWV,
             "rwd": [(MONEY.get(d) or {}).get("rwd") for d in days], "rwp": [(MONEY.get(wk(d)) or {}).get("rwd") for d in days], "pfull": [dt.date.fromisoformat(wk(d)).strftime("%a. %-m/%-d") for d in days]}
+    # Guy, Dec 12 ("How many players are active today? 46? 37?"): today's bar adds the same RevenueCat first opens as the Today card
+    _td = ((G.get("periods") or {}).get("today") or [""])[0]; _TB = ((G.get("tiles") or {}).get("all") or {}).get("today|all") or {}
+    _lx = max(0, (RCNEW.get(_td) or 0) - _TB.get("other", 0)) if _TB else 0
+    data["late"] = [(_lx if d == _td else 0) for d in days]
+    if _lx and days and days[-1] == _td: data["players"][-1] += _lx
     funnel = ("<div class='chart' style='height:260px'><canvas id='gfun' role='img' aria-label='How far players get: players who reached each level, split into still playing and quit, with players lost between levels in red'></canvas></div>" if steps else
               f"<p class='sub gempty'>No furthest-level data yet. Bars show once players on released versions send it (Google Analytics needs up to a day).</p>")
     legend = ("<div class='lgs' style='margin-top:6px'><span class='gk'><i style='background:#12A4A4'></i>Still playing</span> <span class='gk'><i style='background:var(--gleft)'></i>Quit (9+ days away)</span></div>" if playing and steps else "")
@@ -1944,7 +1949,7 @@ def game_section():
   const a = v.reduce((t, x) => t + (x || 0), 0) / v.length, y = ch.scales.y.getPixelForValue(a), {left, right} = ch.chartArea, c = ch.ctx, k = dark ? '#e8e6df' : '#3d3d3a';
   c.save(); c.strokeStyle = k; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(left, y); c.lineTo(right, y); c.stroke(); c.setLineDash([]);
   c.fillStyle = k; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(`Avg ${Math.round(a)}/day`, right - 2, y - 3); c.restore(); }};
- const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => `<div class="ctt-h">${X.full[i]} · ${pl(X.players[i], 'player')}</div>`
+ const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => `<div class="ctt-h">${X.full[i]} · ${pl(X.players[i], 'player')}</div>` + ((X.late || [])[i] ? `<div class="ctt-r">${n(X.late[i])} not in Firebase yet</div>` : '')
   + `<div class="ctt-r">${pl(X.level_up[i], 'new level')} beaten · ${pl(X.level_end[i], 'level attempt')}</div><div class="ctt-r">${pl(X.ad_shown[i], 'ad')}` + (X.newer[i] ? ` (${(X.ad_shown[i] / X.newer[i]).toFixed(1)} per player)` : '') + '</div>'
   + `<div class="ctt-r">${n(X.super_stir[i])} Super Stir · ${n(X.super_solve[i])} Super Solve · ${pl(X.purchase_ok[i], 'purchase')}</div>`, [avgLn]);
  if (gdc && window.RANGE) RANGE(gdc, X.labels, X.players, document.getElementById('rngg'), document.getElementById('rnggl')); }; </script>""".replace("__DATA__", json.dumps(data))
