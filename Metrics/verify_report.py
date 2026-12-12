@@ -153,9 +153,14 @@ def _check_store(C, page, keys, today):
     C.same("Installs since launch", _num(r"<b>([\d,]+)</b> total since launch", page, int), sum(per.values()))
     if y in per:
         C.same("Installs yesterday", _num(r"<b>([\d,]+)</b> yesterday · <b>[\d,]+</b> last 7", page, int), per[y])
+    def _fbc():   # no-storefront countries from Firebase, as the map shows them: none of them can be in Apple's numbers
+        try:
+            return set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ga4-countries-cache.json"))))
+        except Exception:
+            return set()
     countries = {x["Country Code"] for rows in sales.values() for x in rows if x["Product Type Identifier"] in first and float(x["Units"] or 0) > 0}
     C.true("Top card keeps its space when it pins (page below doesn't jump)", "c.after(sp)" in page and "setTimeout(fix, 400)" in page)   # Guy, Dec 2 video: card shrank, page jumped, pin/unpin loop
-    C.same("Countries", _num(r"<span class='dlc'> \(<span class='cclick'[^>]*>([\d,]+)</span>\)</span> <small><span class='nf'>total downloads", page, int), len(countries))
+    C.same("Countries", _num(r"<span class='dlc'> \(<span class='cclick'[^>]*>([\d,]+)</span>\)</span> <small><span class='nf'>total downloads", page, int), len(countries | _fbc()))   # Guy, Dec 12: + countries with no App Store, from Firebase (ga4-countries-cache.json)
     # money: every currency, not only US dollars
     # Guy, Dec 5: "Fix the AdMob earnings check": the two AdMob calls run seconds apart and AdMob was still adding today's earnings in between
     # (6:34 PM refresh failed with nothing wrong). Ask both again, up to 3 times, until they agree; a real gap (a missing ad source) stays on every try.

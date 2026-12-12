@@ -47,6 +47,7 @@ COUNTRIES = {}  # {country code: first downloads since launch} from App Store Co
 MONEY = {}      # {date: {"ads": usd, "iap": usd}} (filled by fetch(); empty if keys are missing)
 ASCR = {}       # App Store Connect app numbers for the Retention card (asc_ret_lite; Guy, Oct 26)
 ASC_D1_ON = False   # flip to True once ASC Analytics > Retention shows data (Guy wants Apple numbers when reliable)
+FBC = {}        # Guy, Dec 12 2026: countries with no App Store, from Firebase first opens {code: [players, first day]} (sources/ga4_countries.py)
 GAME = {}       # Firebase / GA4 game stats, builds 1.3.1+ (ga4_game_lite; Guy, Nov 2)
 RET = {}        # {"d1": %, "d1_n": players, "d7": %, "d7_n": players} from Firebase / GA4 (ga4_lite)
 GADS = {}       # {date: Google Ads spend in USD} (gads_lite; empty if keys are missing)
@@ -2128,7 +2129,10 @@ CMAP_JS = """
   // list by region (most downloads first), countries most to least
   const by = {}; Object.entries(CM).forEach(([c, n]) => { const r = (G[c] || {}).r || '?'; (by[r] = by[r] || []).push([c, n]); });
   const regs = Object.entries(by).map(([r, l]) => [r, l.sort((a, b) => b[1] - a[1] || nm(a[0]).localeCompare(nm(b[0]))), l.reduce((a, x) => a + x[1], 0)]).sort((a, b) => b[2] - a[2]);
-  document.getElementById('cmlist').innerHTML = regs.map(([r, l, s]) => `<div class="cmreg"><span class="cmrh" data-r="${r}">${REG[r] || 'Other'} <small>${fmt(s)} downloads · ${l.length} ${l.length === 1 ? 'country' : 'countries'} · ${Math.round(s / tot * 100)}%</small></span>`
+  const fbl = Object.entries(CM_FB).sort((a, b) => b[1] - a[1] || nm(a[0]).localeCompare(nm(b[0])));   // Guy, Dec 12: no App Store there, Firebase players
+  const fbh = fbl.length ? `<div class="cmreg"><span class="cmrh">No App Store here · from Firebase <small>${fmt(fbl.reduce((a, x) => a + x[1], 0))} players since Nov 19 · ${fbl.length} ${fbl.length === 1 ? 'country' : 'countries'} · downloaded through another country's store</small></span>`
+    + `<div class="cmg">${fbl.map(([c, n]) => `<div><span>${nm(c)}</span><b>${fmt(n)}</b></div>`).join('')}</div></div>` : '';
+  document.getElementById('cmlist').innerHTML = fbh + regs.map(([r, l, s]) => `<div class="cmreg"><span class="cmrh" data-r="${r}">${REG[r] || 'Other'} <small>${fmt(s)} downloads · ${l.length} ${l.length === 1 ? 'country' : 'countries'} · ${Math.round(s / tot * 100)}%</small></span>`
     + `<div class="cmg">${l.map(([c, n]) => `<div><span>${nm(c)}</span><b>${fmt(n)}</b></div>`).join('')}</div></div>`).join('');
   const show = (h, x, y) => { tt.innerHTML = h; tt.hidden = false; const w = tt.offsetWidth, ht = tt.offsetHeight;
     tt.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + 'px'; tt.style.top = Math.max(8, Math.min(innerHeight - ht - 8, y + 14)) + 'px'; };
@@ -2144,14 +2148,17 @@ CMAP_JS = """
       const w = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r => r.json());
       const f = topojson.feature(w, w.objects.countries).features.filter(x => x.id !== '010');   // no Antarctica
       const byId = {}; Object.entries(CM).forEach(([c, n]) => { const g = G[c]; if (g && g.id !== '000') byId[g.id] = n; });
+      const fbId = {}; Object.entries(CM_FB).forEach(([c, n]) => { const g = G[c]; if (g && g.id !== '000' && !byId[g.id]) fbId[g.id] = n; });
       const kosovo = CM.XK || 0, idReg = {}, idCode = {}; Object.entries(G).forEach(([c, g]) => { if (g.id !== '000') { idReg[g.id] = idReg[g.id] || g.r; idCode[g.id] = idCode[g.id] || c; } });
       const proj = d3.geoNaturalEarth1().fitSize([960, 470], {type: 'FeatureCollection', features: f}), path = d3.geoPath(proj);
       const empty = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#e1e0d9';
       svg.innerHTML = f.map(x => { const n = x.id ? byId[x.id] : (x.properties.name === 'Kosovo' ? kosovo : 0);
         const r = x.id ? idReg[x.id] : (x.properties.name === 'Kosovo' ? 'E' : null), c = x.id ? idCode[x.id] : (x.properties.name === 'Kosovo' ? 'XK' : null);
-        return `<path d="${path(x)}" fill="${n ? heat(n) : empty}"${r ? ` data-r="${r}"` : ''} data-n="${(c ? nm(c) : x.properties.name).replace(/"/g, '')}" data-v="${n || 0}"></path>`; }).join('');
+        const fv = !n && x.id ? fbId[x.id] : 0;   // Firebase-only country: striped, same colors
+        return `<path d="${path(x)}" fill="${n ? heat(n) : fv ? 'url(#cmfb)' : empty}"${r ? ` data-r="${r}"` : ''} data-n="${(c ? nm(c) : x.properties.name).replace(/"/g, '')}" data-v="${n || 0}"${fv ? ` data-f="${fv}"` : ''}></path>`; }).join('')
+        + `<defs><pattern id="cmfb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${empty}"/><rect width="3" height="6" fill="${heat(1)}"/></pattern></defs>`;
       // Guy, Nov 2: hovering a country on the map shows only that country's downloads (tap on phones)
-      const cTip = d => `<h4>${d.n}</h4>` + (+d.v ? `<div><span>Downloads</span><b>${fmt(+d.v)}</b></div>` : 'No downloads yet');
+      const cTip = d => `<h4>${d.n}</h4>` + (+d.v ? `<div><span>Downloads</span><b>${fmt(+d.v)}</b></div>` : +d.f ? `<div><span>Players (Firebase, since Nov 19)</span><b>${fmt(+d.f)}</b></div><small>No App Store here: downloaded through another country's store</small>` : 'No downloads yet');
       svg.addEventListener('mousemove', e => { const d = e.target.dataset; d && d.n ? show(cTip(d), e.clientX, e.clientY) : hide(); });
       svg.addEventListener('mouseleave', hide);
       svg.addEventListener('click', e => { e.stopPropagation(); const d = e.target.dataset; d && d.n ? show(cTip(d), e.clientX, e.clientY) : hide(); });
@@ -2254,15 +2261,18 @@ def cmap_html():
     R = _reached()   # Guy, Dec 7: countries = first download on any device (Watch, Mac too)
     RF = R or CFIRST
     new = [[c, COUNTRIES.get(c, 0), d] for c, d in sorted(RF.items(), key=lambda x: (x[1], COUNTRIES.get(x[0], 0)), reverse=True) if d >= since]
-    nc = len(set(R) | set(COUNTRIES)); only = nc - len(COUNTRIES)
+    fb = {c: v for c, v in FBC.items() if c not in R and c not in COUNTRIES}   # Guy, Dec 12: no App Store there, so Apple can't show them
+    nc = len(set(R) | set(COUNTRIES) | set(fb)); only = len(set(R) | set(COUNTRIES)) - len(COUNTRIES)
     xtra = f" · {only} {'country' if only == 1 else 'countries'} with Apple Watch or Mac downloads only" if only > 0 else ""
+    if fb:
+        xtra += f" · {len(fb)} {'country' if len(fb) == 1 else 'countries'} with no App Store, from Firebase ({sum(v[0] for v in fb.values()):,} players since Nov 19, not in the downloads)"
     return (f"<style>{CMAP_CSS}</style>"
             f"<div class='cmo' id='cmap' hidden><div class='cmc'><button class='cmx' id='cmx' aria-label='Close'>×</button>"
             f"<div class='cmh'><h2>{nc:,} countries</h2><small>{tot:,} iPhone + iPad first downloads since launch{xtra}</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
             f"<div id='cmnew'></div><div class='cmreg' id='cmct'><span class='cmrh'>Downloads by country <small id='cmcts'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px'><select id='cmctp' class='psel' style='margin-left:0' aria-label='Dates'><option value='t'>Today</option><option value='y'>Yesterday</option><option value='3'>Last 3 days</option><option value='7'>Last 7 days</option><option value='lm'>Last month</option><option value='tm'>This month</option></select><button id='cmctd' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div id='cmctb'></div></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
-            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())}; const CM_DC = {json.dumps({d: CDC[d] for d in sorted(CDC) if d >= (dt.date.today() - dt.timedelta(days=70)).isoformat()}, sort_keys=True)};{CMAP_JS}</script>")
+            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_FB = {json.dumps({c: v[0] for c, v in sorted(fb.items())})}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())}; const CM_DC = {json.dumps({d: CDC[d] for d in sorted(CDC) if d >= (dt.date.today() - dt.timedelta(days=70)).isoformat()}, sort_keys=True)};{CMAP_JS}</script>")
 
 
 EARN_CSS = """
@@ -2478,7 +2488,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         lab = lambda full, short: f"<small><span class='nf'>{full}</span><span class='ns'>{short}</span></small>"   # Guy, Oct 30: short labels on phones
         top = ", ".join(f"{c} {n:,}" for c, n in sorted(COUNTRIES.items(), key=lambda x: -x[1])[:10])
         ctip = f" title='{html.escape(top)} (App Store first downloads since launch)'" if COUNTRIES else ""
-        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(_reached()) | set(COUNTRIES)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
+        cn = f"<span class='dlc'> (<span class='cclick' title='Downloads by country'>{len(set(_reached()) | set(COUNTRIES) | set(FBC)):,}</span>)</span>" if COUNTRIES else ""   # Guy, Dec 7: every country the game was installed in, any device   # countries in parentheses after downloads; Guy, Dec 2: desktop too, one line (was its own tile)
         right = f"<div class='dayt'>{allv:,} {lab('total views', 'Views')}</div>" + (f"<div class='dayt'{ctip}>{tot_dl:,}{cn} {lab('total downloads', 'Downloads')}</div>" if tot_dl is not None else "")
         if REVIEWS.get("app_id"):   # Guy, Oct 30: App Store star ratings (every country with a download) + written reviews; no link
             avg = f" · {REVIEWS['avg']:.1f}★" if REVIEWS.get("avg") is not None else ""
@@ -2996,6 +3006,10 @@ def main():
     except Exception as e:
         print(f"RAW EASTERN: not updated ({type(e).__name__}: {str(e)[:150]})", flush=True)
     snap, errors = fetch()
+    try:
+        from sources import ga4_countries; FBC.clear(); FBC.update(ga4_countries.fetch(KEYS))
+    except Exception as e:
+        print(f"FIREBASE COUNTRIES: not read ({type(e).__name__}: {str(e)[:150]})", flush=True)
     print(f"TIMING all sources: {time.time() - T0:.0f}s", flush=True)
     try:
         from sources import ga4quota; print(ga4quota.line("report pull (game stats + retention)"), flush=True)
