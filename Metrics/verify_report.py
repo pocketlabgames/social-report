@@ -570,6 +570,14 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.same("Missed reward videos (all types)", n1(tile("Reward videos watched")[1], r"([\d,]+) missed"), _mm, wobble(_mm))
     _rwp = one(d7, metrics=("totalUsers",), flt=AND(wk, has("eventName", "rewarded_watched")))
     C.same("Players who watched a reward video", n1(tile("Reward videos watched")[1], r"([\d,]+) player"), _rwp, max(1, wobble(_rwp)))
+    # Guy, Dec 12: free color pack card (pack_pill off/on since save 276; level_end tp from save 875)
+    _pko = one(d7, metrics=("totalUsers",), flt=AND(wk, has("eventName", "pack_pill"), has("customEvent:a", "off")))
+    _pkt = tile("Turned free color pack off") if "Turned free color pack off" in tiles else tile("Free color pack kept on")
+    C.true("Free color pack card is on the page", bool(_pkt[0]), "no card")
+    if "Turned free color pack off" in tiles:
+        C.same("Free color pack: players who turned it off", n1(_pkt[0], r"([\d,]+)"), _pko, max(1, wobble(_pko)))
+    else:
+        C.same("Free color pack: players who turned it off", n1(_pkt[1], r"([\d,]+) players? turned it off"), _pko, max(1, wobble(_pko)))
     _seg0 = seg("gst-all-d7-all"); _tp = re.search(r"<template class='rwt'>(.*?)</template>", _seg0, re.S)
     C.true("Reward videos card has its pop-up table", bool(_tp), "no template after the card")
     if _tp:

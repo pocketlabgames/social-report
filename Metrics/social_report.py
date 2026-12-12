@@ -1505,6 +1505,28 @@ def game_section():
         return tbl(["Product", "Bought", "Proceeds"], rows, ["Total", f"{sum(x[0] for x in pr.values()):,}", f"${sum(x[1] for x in pr.values()):,.2f}"] if rows else None,
                    "From Apple's daily sales report, which comes a day late, so today isn't in it yet. The card counts RevenueCat, so the two can differ by a purchase or two. Proceeds = after Apple's cut, in US dollars.")
 
+    def pack_tile(B):   # Guy, Dec 12: "see when players turn off the free color pack preview. So we can figure out if they're popular or not" + "a metric that tracks if they finished the level with color pack trial on"
+        P = B.get("pack") or {}
+        tk, us, tp = P.get("taps") or {}, P.get("users") or {}, P.get("tp") or {}
+        won = lambda v: tp.get(v + "|win", 0)
+        left = lambda v: sum(n for x, n in tp.items() if x.startswith(v + "|") and x != v + "|win")
+        f1, f0, fn = won("1"), won("0"), won("1") + won("0")
+        pl = lambda n: f"{n:,} player{'' if n == 1 else 's'}"
+        rows = [["Won with the free pack on", f"{f1:,}" if fn else "—", "—"],
+                ["Won with it turned off", f"{f0:,}" if fn else "—", "—"],
+                ["Left or skipped with it on", f"{left('1'):,}" if fn or left("1") else "—", "—"],
+                ["Left or skipped with it off", f"{left('0'):,}" if fn or left("0") else "—", "—"],
+                ["Turned it off", f"{tk.get('off', 0):,}", f"{us.get('off', 0):,}"],
+                ["Turned it back on", f"{tk.get('on', 0):,}", f"{us.get('on', 0):,}"],
+                ["Opened the shop from the pack", f"{tk.get('shop', 0):,}", f"{us.get('shop', 0):,}"]]
+        pop = tbl(["Free color pack levels", "Times", "Players"], rows, None,
+                  "A free color pack level lends one locked pack for that level (from level 15, every 4 to 7 levels, Easy and Normal). "
+                  "Counted from Dec 12, the day Google Analytics started keeping these fields (earlier days show 0). Won and left: 1.7.3 and newer (the game didn't record the switch at the end of a level before), "
+                  "so older versions show —. Left includes skipped levels.")
+        if fn:
+            return (f"{f1 / fn * 100:.0f}%", "Free color pack kept on", f"{f1:,} of {fn:,} free pack wins had it on · {pl(us.get('off', 0))} turned it off", pop, "Free color pack levels")
+        return (f"{us.get('off', 0):,}", "Turned free color pack off", f"players · {tk.get('off', 0):,} taps · {pl(us.get('on', 0))} turned it back on", pop, "Free color pack levels")
+
     def mk_tiles(view, per, who):   # Guy, Nov 25: "clean up the section to make the cards and data consistent": 12 cards, each = number, name, one short line; every card covers the same players and the same days
         B = ((G.get("tiles") or {}).get(view) or {}).get(per + "|" + who) or {}
         pl = lambda n: f"{n:,} player{'' if n == 1 else 's'}"
@@ -1552,6 +1574,7 @@ def game_section():
                 (f"{B.get('stir', 0) + B.get('solve', 0):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
                 (f"{B.get('shares', 0):,}", "Shares", f"by {pl(B.get('shareu', 0))}", tbl(["What was shared", "Shares"], [[e(NAME_(k)), f"{c:,}"] for k, c in sorted((B.get("shkind") or {}).items(), key=lambda x: -x[1]) if c], ["Total", f"{B.get('shares', 0):,}"]), "Shares by type"),
                 (f"{buy:,}" if RCTX else "—", "Purchases", "all versions and players" if RCTX else "RevenueCat not loaded", buy_pop(r), "Purchases by product"),
+                pack_tile(B),
                 (pct(rf, rm[1]), "Full reminders", f"{rf:,} of {rm[1]:,} new players · {rm[0] - rf:,} quiet only · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]   # Guy, Dec 10 ("fix the reminders tile"): was "Reminders on" = full + quiet (83%), though quiet ones make no sound or banner
     def grid(T):   # a 1.6.0+ card (ab_tiles) carries its A/B line as item 3; the rest is unchanged
         o = ""

@@ -518,6 +518,17 @@ def fetch(keys_dir, today):
         mvu = add(q([], ["totalUsers"], ev("rewarded_watched")))
         mvd = add(q(["customEvent:placement"], ["eventCount"], ev("ad_revenue"), {"filter": {"fieldName": "customEvent:kind", "stringFilter": {"value": "rewarded"}}}), lambda d: d[1])   # Guy, Dec 2: rewarded videos shown per type (counts); the dollars come from AdMob in the report
         sh, shu = add(q(["customEvent:kind"], ["eventCount"], ev("share_done")), lambda d: d[1]), add(q([], ["totalUsers"], ev("share_done")))
+        def _safe(f):   # Guy, Dec 12: a field GA4 hasn't finished registering must not stop the report
+            try:
+                return f()
+            except Exception as x:
+                print(f"FREE PACK QUESTION SKIPPED: {str(x)[:120]}", flush=True)
+                return {}
+        # Guy, Dec 12: "see when players turn off the free color pack preview" (pack_pill a = off / on / shop, since save 276) and
+        # "a metric that tracks if they finished the level with color pack trial on" (level_end tp = 1 on / 0 off, save 875+, free pack levels only)
+        pkt = _safe(lambda: add(q(["customEvent:a"], ["eventCount"], ev("pack_pill")), lambda d: d[1]))
+        pku = _safe(lambda: add(q(["customEvent:a"], ["totalUsers"], ev("pack_pill")), lambda d: d[1]))
+        tpe = _safe(lambda: add(q(["customEvent:tp", "customEvent:outcome"], ["eventCount"], ev("level_end")), lambda d: d[1] + "|" + d[2]))
         # Guy, Nov 28: "make all the cards in that area clickable": breakdowns for the card pop-ups
         byv = add(q(["appVersion"], ["activeUsers"]), lambda d: d[1])   # players by version (a player on two versions counts in both)
         wkd = add(q(["customEvent:kind", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])
@@ -651,7 +662,7 @@ def fetch(keys_dir, today):
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
                                     "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7),
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], min(roff[k], NEWN[k] - min(NEWN[k], ron[k]))], "rfull": rfull[k],
-                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh),
+                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh), "pack": {"taps": g(pkt), "users": g(pku), "tp": g(tpe)},
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}
