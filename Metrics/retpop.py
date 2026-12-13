@@ -55,7 +55,7 @@ def terms_html():
             + (f"<span style='font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap'>{_esc(at)}</span>" if at else "") + "</div>"
             f"<div class='sub' style='margin:0 0 8px'>{summ}</div>"   # Guy, Dec 5: "remove the text in the legend. The icons are enough" (no refresh times)
             f"<table class='cmnt tmtab'><tr><th></th><th style='text-align:left'>Term</th><th class='tmn'>Now</th><th class='tmn'>Before</th><th class='tmn'>Change</th></tr>{''.join(out)}</table>"
-            "<style>.tmtab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px} .tmtab td{padding:5px 6px} .tmn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .tmc{color:var(--muted)} .tmtab td.tmt{width:99%;white-space:nowrap;text-align:left}</style>")
+            "<style>/* Guy, Dec 13: Safari laid the table out wider than the pop-up (term column width:99% + nowrap pushed Change past the edge); small columns now take 1% each */ .tmtab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px} .tmtab td{padding:5px 6px} .tmtab{width:100%;max-width:100%} .tmtab td:first-child,.tmtab th:first-child{width:1%;white-space:nowrap} .tmn{width:1%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .tmc{color:var(--muted)} .tmtab td.tmt{text-align:left;overflow-wrap:anywhere}</style>")
 
 
 def _series(days):
