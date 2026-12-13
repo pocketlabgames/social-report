@@ -1388,6 +1388,12 @@ def game_section():
     D = {d: G.get("daily", {}).get(d, {}) for d in days}
     days = [d for d in days if d >= "2026-11-01"] or days[-1:]   # 1.3.1 went live Nov 1
     D = {d: D[d] for d in days}
+    # Guy, Dec 13 (data check: chart 64 vs card 65 yesterday, 39 vs 40 today): the chart's day count and the card were two GA4 questions asked minutes
+    # apart while late events still arrive; today's and yesterday's bars now take the Active players card's own Firebase count (one number)
+    for _pk, _pd in (("today", today), ("yest", today - dt.timedelta(days=1))):
+        _tp = (((G.get("tiles") or {}).get("all") or {}).get(_pk + "|all") or {}).get("players")
+        if _tp is not None and _pd.isoformat() in D:
+            D[_pd.isoformat()] = {**D[_pd.isoformat()], "players": _tp}
     while len(days) > 1 and not D[days[0]]:   # start at the first day with data
         days.pop(0)
     W, P = G.get("week", {}), G.get("week", {}).get("players", 0)

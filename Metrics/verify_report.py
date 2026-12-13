@@ -540,7 +540,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         if _RX and _RX["names"]:
             _gl = {x["label"] for x in (G.get("vx") or {}).values()} | set(G.get("vxwait") or []) | {(G.get("vf") or {}).get("label"), (G.get("pre") or {}).get("label")}
             C.true("Reward videos by version: bars are Game stats version groups", all(k in _gl or k.startswith("Before ") or " to " in k for k in _RX["names"]) and "Older" not in _RX["names"], f"{_RX['names']}")
-            _rw = G.get("rwv") or {}; _nd = len(_RX["g"][_RX["names"][0]]["w"]); _dd = sorted(_rw)[-_nd:]
+            _rw = G.get("rwv") or {}; _nd = len(_RX["g"][_RX["names"][0]]["w"]); _dd = [(today - dt.timedelta(days=_nd - 1 - i)).isoformat() for i in range(_nd)]   # Dec 13: the chart's own days (one per calendar day to today); sorted(rwv) skipped a day with no rows (Nov 20) and shifted every later day
             _bad = [d for i, d in enumerate(_dd) if sum(_RX["g"][k]["w"][i] for k in _RX["names"]) != sum(n[0] for n in (_rw.get(d) or {}).values())]
             C.true("Reward videos by version: each day's groups add up to all versions", not _bad, f"days off: {_bad[:5]}")
     except Exception as _x:
@@ -628,7 +628,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _b7 = _k7 = 0
         for i in range(8, 15):
             _d = today - dt.timedelta(days=i); _key = _d.strftime("%Y%m%d")
-            _n, _k = funnel(_d, today, [AND(has("firstSessionDate", _key), has("date", _key), L1V), among("date", [(_d + dt.timedelta(days=j)).strftime("%Y%m%d") for j in (7,)])])   # Dec 7: on day 7 itself   # Nov 27: played level 1
+            _n, _k = funnel(_d, _d + dt.timedelta(days=7), [AND(has("firstSessionDate", _key), has("date", _key), L1V), among("date", [(_d + dt.timedelta(days=j)).strftime("%Y%m%d") for j in (7,)])])   # Dec 7: on day 7 itself   # Nov 27: played level 1
             _b7 += _n; _k7 += _k
         _t7 = tile("Day-7 return")
         C.same("Day-7 return: new players (all versions)", n1(_t7[1], r"of ([\d,]+) new"), _b7, max(2, wobble(_b7)))

@@ -5,8 +5,8 @@ from the raw events' own timestamps, in Eastern days. Same questions, same answe
 so every card, chart and check reads the same numbers for the same day.
 
 Days and engines:
-  before Nov 19   GA4 (raw export didn't exist yet; those days stay on the UTC-4 clock; Nov 1-18 only, before Nov 1 UTC-4 = Eastern)
-  Nov 19 - Dec 12 these raw events, Eastern days (a day counts once the next day's export table is saved, so its last hour is in)
+  before Nov 22   GA4 (raw export didn't exist yet; those days stay on the UTC-4 clock; Nov 1-18 only, before Nov 1 UTC-4 = Eastern)
+  Nov 22 - Dec 12 these raw events, Eastern days (a day counts once the next day's export table is saved, so its last hour is in)
   Dec 13 on       GA4 (the property counts Eastern days now)
 
 Raw events: Metrics/raw/events-*.parquet, one file per export table (beaker-lab.analytics_558070583.events_YYYYMMDD), saved once and never
@@ -20,7 +20,7 @@ import re
 import threading
 
 TZ = "America/New_York"
-FIRST = dt.date(2026, 11, 19)   # first Eastern day with a full raw record
+FIRST = dt.date(2026, 11, 22)   # first Eastern day with a full raw record (Dec 13: the export started Nov 22; tables Nov 19-21 hold only late events, 17-28 KB vs 548 KB)
 LAST = dt.date(2026, 12, 12)    # last day GA4 counted on the old clock (the property switched to Eastern during Dec 12)
 TABLES = [(FIRST + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((LAST - FIRST).days + 2)]   # Nov 19 .. Dec 13
 RAW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "raw")
