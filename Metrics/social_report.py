@@ -965,7 +965,10 @@ def dl_estimate(installs, rcnew, now):
     rs = [r for r in (ratio(7), ratio(14)) if r is not None]
     if not rs:
         return {}
-    r = min(min(rs), 1.0)
+    # Guy, Dec 13 ("why are only 10 installs but 12 new players"): the ratio (0.85) made today's installs read below the New players card
+    # (RevenueCat's same first opens), and Apple then posted more, not fewer: Dec 10-12 Apple 148 vs RevenueCat 98 (Dec 12 estimate ~29, Apple 51).
+    # Day by day the two don't track, so the estimate is RevenueCat's first opens as they are: one number with the New players card.
+    r = 1.0
     out = {}
     for k in (0, 1):
         d = (td - dt.timedelta(days=k)).isoformat()

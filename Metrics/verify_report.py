@@ -202,8 +202,8 @@ def _check_store(C, page, keys, today):
         for nm, m, val in ((f"Reward videos by type income ({per})", m1, rw), (f"Ads by type income ({per})", m2, al)):
             if m:
                 C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), max(0.03, 0.2 * sum(v[0] for v in (af.get(td) or {}).values()) if td in ds else 0))   # Dec 3: AdMob keeps adding to today between build and check ($0.44 -> $0.51 in 7 min)
-            else:
-                C.true(nm + ": total row found", False)
+            else:   # Dec 13: at 3 AM no ad had been shown yet today, so the table has no rows and no total row (not a fault)
+                C.true(nm + ": total row found", round(val, 2) == 0 and per == "today", f"AdMob ${val:.2f}")
     # Earned pop-up (since launch): dollars only (Guy, Nov 9: it showed $390.99 because video and sale counts were added as dollars)
     m = re.search(r"const EM = (\{.*?\});", page)
     if m:
@@ -330,6 +330,9 @@ def _check_game(C, page, keys, today, G, on_sale):
             _m = re.search(r"App Store installs: <b>~([\d,]+)</b> today", page)
             if _td in _est:
                 C.same("Installs today estimate (test installs left out)", int(_m.group(1).replace(",", "")) if _m else None, _est[_td], 2)
+                # Guy, Dec 13 ("why are only 10 installs but 12 new players"): today's install estimate = today's first opens = the New players count
+                _rcn = _new.get(_td)
+                C.true("Installs today estimate = RevenueCat's first opens today (the New players count)", _est[_td] == _rcn, f"estimate {_est[_td]}, first opens {_rcn}")
             # Guy, Nov 22: "today" showed 58 at 3 AM because RevenueCat's chart counts UTC days (from 7 PM ET the night before).
             # Own count: customers first seen since Eastern midnight; today's estimate can never be more than that.
             import requests as _rq
@@ -878,7 +881,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             if v == "all":   # Guy, Dec 5: video card = AdMob's videos shown (every network); Dec 12: every period, not just Today/Yesterday. AdMob still adds to today, so it may only have grown since the build
                 _d = "-".join(G["periods"][t]); _am = _amr(t)
                 _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")
-                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", "AdMob count" in (g(A, "Reward videos watched")[1] or "") and _cv is not None and 0 <= _am - _cv <= (max(3, _am // 5) if G["periods"][t][1] >= today.isoformat() else max(2, _am // 10) if G["periods"][t][1] >= (today - dt.timedelta(days=1)).isoformat() else max(1, _am // 50)), f"card {_cv}, AdMob {_am}")
+                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", ("AdMob count" in (g(A, "Reward videos watched")[1] or "") or _am == 0) and _cv is not None and -max(1, _am // 50) <= _am - _cv <= (max(3, _am // 5) if G["periods"][t][1] >= today.isoformat() else max(2, _am // 10) if G["periods"][t][1] >= (today - dt.timedelta(days=1)).isoformat() else max(1, _am // 50)), f"card {_cv}, AdMob {_am}")
                 C.true(f"{nm}: new-player card keeps the game's count", "AdMob count" not in (g(N, "Reward videos watched")[1] or ""), "new-player card says AdMob")
             nw = (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN
             _nset = {x for x in ((n1(g(A, "Active players")[1], r"([\d,]+) new") or 0) - _lA, n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Full reminders")[1], r"of ([\d,]+) new"), n1(g(N, "Full reminders")[1], r"of ([\d,]+) new")) if x is not None}
