@@ -1,8 +1,9 @@
 name: Social Report
 on:
   schedule:
-    # Every 30 min at :04 and :34, around the clock (Guy, Nov 2); the Mac launchd job is the main trigger. GitHub cron can run late.
-    - cron: "4,34 * * * *"
+    # Guy, Dec 13: the Mac launchd job (tools/trigger.sh) starts runs at :10 and :40 (Dec 13 only :40), so the report is fresh at the full and half hour.
+    # This GitHub cron is only a backup (it often fires late or not at all), at :40, so it never adds a :10 run on Dec 13. Was :04/:34 (Guy, Nov 2).
+    - cron: "40 * * * *"
   workflow_dispatch:
 permissions:
   actions: read
