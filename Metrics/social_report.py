@@ -1184,7 +1184,10 @@ def sources_section(est=None):
             **{"dl_" + k: [(dlx.get(d) or {}).get(k, 0) for d in alld] for k, _, _ in src},
             "ads": [m(d, "ads") for d in alld], "iap": [m(d, "iap") for d in alld], "n": [purch(d) or 0 for d in alld],
             "posted": [(MONEY.get(d) or {}).get("iap") is not None for d in alld],
-            "est": [((est or {}).get(d) if d not in dlx else None) for d in alld]}   # Guy, Dec 12: the same "~N today" estimate as the top card, until Apple posts the day
+            "est": [(None if d in dlx else INSTALLS[d] if INSTALLS.get(d) is not None else (est or {}).get(d)) for d in alld],   # Guy, Dec 12: the same "~N today" estimate as the top card, until Apple posts the day
+            # Guy, Dec 13 ("the gray downloads bar (estimated) should show for yesterday too until Apple catches up"): Apple's sales total posts a day
+            # before its by-source split, so a day with the total but no split shows the total as the gray bar (exact, no "~")
+            "estx": [(d not in dlx and INSTALLS.get(d) is not None) for d in alld]}
     ES = [("ads", "Ads (AdMob)", "#1E9E55"), ("iap", "Purchases (App Store)", "#2A78D6")]
     sw = lambda c: f"<svg width='10' height='10'><rect width='10' height='10' rx='2' fill='{c}'/></svg>"
     legend = ("".join(f"<span class='lg'>{sw(c)}{l} <b class='lgn' data-k='dl_{k}'>{sum(data['dl_' + k]):,}</b></span>" for k, l, c in src)
@@ -1193,7 +1196,7 @@ def sources_section(est=None):
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(3);   // Guy, Dec 6: earnings three decimals
  const html = i => { const dall = X.src.reduce((a, s) => a + X['dl_' + s.k][i], 0), t = X.ads[i] + X.iap[i];
   const rows = X.src.filter(s => X['dl_' + s.k][i]).sort((a, b) => X['dl_' + b.k][i] - X['dl_' + a.k][i]);   // Guy, Nov 6: most to least, no 0-download sources
-  let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : X.est[i] != null ? '~' + n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (estimate, Apple hasn’t posted the day)' : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
+  let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : X.est[i] != null ? (X.estx[i] ? n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (Apple hasn’t posted where they came from yet)' : '~' + n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (estimate, Apple hasn’t posted the day)') : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
   if (dall) h += '<div class="rtt-bar">' + rows.map(s => `<i style="width:${X['dl_' + s.k][i] / dall * 100}%;background:${s.c}"></i>`).join('') + '</div>';
   rows.forEach(s => { const d = X['dl_' + s.k][i]; h += `<div class="ctt-r"><i style="background:${s.c}"></i>${s.l}: ${n(d)} download${d === 1 ? '' : 's'} (${Math.round(d / dall * 100)}%)</div>`; });
   h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#1E9E55"></i>Ads (AdMob): ${usd(X.ads[i])}</div>`;

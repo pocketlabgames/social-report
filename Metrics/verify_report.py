@@ -803,6 +803,15 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("Time drop-down: Today, Yesterday, Last 7 days, This month, Last month", re.findall(r"<option value='(\w+)'(?: selected)?>([^<]+)</option>", (re.findall(r"<select id='tsel'.*?</select>", page) or [""])[0]) == [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")] and "bl_tsel_default" in page, "wrong or missing")
         C.true("Players filter on the page", "id='psel'" in page and "bl_psel_default" in page, "missing")
         # Guy, Dec 13 (screenshot): in Safari the US search terms table ran past the ratings pop-up's right edge (term column width:99% + nowrap)
+        # Guy, Dec 13: "the gray downloads bar (estimated) should show for yesterday too until Apple catches up"
+        _m = re.search(r'window\.SRCCHART = .*?const X = (\{.*?\}), cv =', page, re.S)
+        if _m:
+            try:
+                _X = json.loads(_m.group(1))
+                _miss = [_X["full"][i] for i in range(len(_X["full"])) if not _X["hasdl"][i] and _X["est"][i] is None and i >= len(_X["full"]) - 2]
+                C.true("Downloads chart: today and yesterday without Apple's by-source split show the gray bar", not _miss, f"no gray bar on {_miss}")
+            except Exception as _e:
+                C.true("Downloads chart data readable for the gray-bar check", False, str(_e)[:80])
         C.true("US search terms table fits the pop-up in Safari (no 99%-wide nowrap term column)", "class='cmnt tmtab'" not in page or (".tmtab td.tmt{width:99%" not in page and ".tmtab{width:100%;table-layout:fixed}" in page and "<colgroup>" in page), "term column can push Change past the pop-up edge")
         _NM = ["Active players", "Day-1 return", "Day-7 return", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Free color pack", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
         _VW = {"all": want, **({"pre": [v for v in want if _ver(v) < (1, 3, 11)]} if G.get("pre") else {}), **({"vf": [v for v in want if (1, 3, 11) <= _ver(v) <= (1, 3, 17)]} if G.get("vf") else {}), **{k: B["vers"] for k, B in (G.get("vx") or {}).items()}}
