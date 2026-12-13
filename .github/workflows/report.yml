@@ -17,12 +17,12 @@ permissions:
   contents: write
   pages: write
   id-token: write
-concurrency:
-  group: report
-  cancel-in-progress: false
 jobs:
   report:
     if: github.event_name == 'schedule' || inputs.source == 'mac' || inputs.source == 'guy'
+    concurrency:   # job level (Dec 13): a skipped dispatch never waits in, or bumps a real run out of, the queue
+      group: report
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 29
     environment:
