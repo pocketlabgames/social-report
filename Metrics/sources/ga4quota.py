@@ -44,9 +44,17 @@ def _again(r):
     return False
 
 
-def post(s, url, json=None, **k):
+def post(s, url, json=None, _raw=True, **k):
     """Same as s.post(url, json=...) for a GA4 Data API call, plus the token count."""
     if isinstance(json, dict):   # Dec 7: every question passes test_devices.fit (GA4 field limit: report 9, funnel 10)
+        # Guy, Dec 12 2026 ("Make it all Eastern time. Even historical."): days GA4 counted on its old UTC-4 clock (Nov 19 - Dec 12) are
+        # answered from Google's raw event export in Eastern days (raw_eastern.py); every other day is asked of GA4 as before.
+        # Dec 13: raw gets the question before fit(): it has no field limit, so it keeps the full test-device filter (fit's lighter one drops 3 real devices)
+        if _raw:
+            from . import raw_eastern
+            ra = raw_eastern.answer(url, json, lambda b, u=None: post(s, u or url, json=b, _raw=False, **k))   # the rest of a batch / GA4 pieces: not asked of raw again
+            if ra is not None:
+                return ra
         if "requests" in json:
             json = {**json, "requests": [{**fit(b), "returnPropertyQuota": True} for b in json["requests"]]}
         else:

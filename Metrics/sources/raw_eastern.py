@@ -1,0 +1,494 @@
+"""Guy, Dec 12 2026 ("Make it all Eastern time. Even historical." / "can't you keep a timestamp and timezone on data so you can fix it?"):
+Firebase (GA4) counted days on a UTC-4 clock until Dec 12, 2026 (the property was set to "GMT-04:00"; America/New_York from Dec 12 ~4 PM ET).
+GA4 never redoes old days, so for Nov 19 - Dec 12 (the days Google's raw event export has) every GA4 question is answered here instead,
+from the raw events' own timestamps, in Eastern days. Same questions, same answer shape as the GA4 Data API (_run) and Funnel API (_fun1),
+so every card, chart and check reads the same numbers for the same day.
+
+Days and engines:
+  before Nov 19   GA4 (raw export didn't exist yet; those days stay on the UTC-4 clock; Nov 1-18 only, before Nov 1 UTC-4 = Eastern)
+  Nov 19 - Dec 12 these raw events, Eastern days (a day counts once the next day's export table is saved, so its last hour is in)
+  Dec 13 on       GA4 (the property counts Eastern days now)
+
+Raw events: Metrics/raw/events-*.parquet, one file per export table (beaker-lab.analytics_558070583.events_YYYYMMDD), saved once and never
+changed. fetch_missing() saves tables that aren't saved yet (needs Private Keys/data-token.json, BigQuery read-only).
+"""
+import datetime as dt
+import glob
+import json
+import os
+import re
+import threading
+
+TZ = "America/New_York"
+FIRST = dt.date(2026, 11, 19)   # first Eastern day with a full raw record
+LAST = dt.date(2026, 12, 12)    # last day GA4 counted on the old clock (the property switched to Eastern during Dec 12)
+TABLES = [(FIRST + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((LAST - FIRST).days + 2)]   # Nov 19 .. Dec 13
+RAW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "raw")
+_LOCK = threading.Lock()
+_DB = [None, set()]   # connection, saved table suffixes
+_MEMO = {}   # Dec 13: SQL -> rows (saved days never change; a batch is worked out twice, see answer())
+
+PCOL = "coalesce(x.value.string_value, cast(x.value.int_value as varchar), cast(x.value.double_value as varchar), cast(x.value.float_value as varchar))"
+
+
+def _db():
+    import duckdb
+    with _LOCK:
+        files = sorted(glob.glob(os.path.join(RAW, "events-*.parquet")))
+        have = {re.search(r"events-(\d{8})", f).group(1) for f in files}
+        if _DB[0] is None or have != _DB[1]:
+            con = duckdb.connect()
+            if files:
+                con.execute(f"CREATE TABLE ev AS SELECT * FROM read_parquet({json.dumps(files)})")
+            _DB[0], _DB[1] = con, have
+        return _DB[0]
+
+
+def covered():
+    """Eastern days answered from raw events: a day needs its own table and the next one (the old clock's next day held its last hour)."""
+    _db()
+    have = _DB[1]
+    out = set()
+    for i in range((LAST - FIRST).days + 1):
+        d = FIRST + dt.timedelta(days=i)
+        if d.strftime("%Y%m%d") in have and (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have and (d == FIRST or (d - dt.timedelta(days=1)).strftime("%Y%m%d") in have):
+            out.add(d)
+    return out
+
+
+def fetch_missing(keys_dir, log=print):
+    """Save every export table from Nov 19 to Dec 13 that isn't saved yet (each once; finished tables never change)."""
+    import pandas as pd
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import AuthorizedSession, Request
+    os.makedirs(RAW, exist_ok=True)
+    _db()
+    need = [t for t in TABLES if t not in _DB[1] and dt.datetime.strptime(t, "%Y%m%d").date() < dt.date.today()]
+    if not need:
+        return []
+    tok = os.path.join(keys_dir, "data-token.json")
+    c = Credentials.from_authorized_user_file(tok)
+    if not c.valid and c.refresh_token:
+        c.refresh(Request())
+    s = AuthorizedSession(c)
+    B = "https://bigquery.googleapis.com/bigquery/v2/projects/beaker-lab"
+    got = []
+    for t in need:
+        ex = s.post(B + "/queries", json={"query": f"SELECT COUNT(*) FROM `beaker-lab.analytics_558070583.INFORMATION_SCHEMA.TABLES` WHERE table_name = 'events_{t}'", "useLegacySql": False, "timeoutMs": 60000}, timeout=90).json()
+        if int(((ex.get("rows") or [{"f": [{"v": 0}]}])[0]["f"][0]["v"]) or 0) == 0:
+            continue   # Google hasn't exported that day yet
+        sql = (f"SELECT event_timestamp ts, event_name, user_pseudo_id uid, is_active_user active, user_first_touch_timestamp ft, app_info.version ver, "
+               f"geo.city city, geo.region region, geo.country country, device.mobile_os_hardware_model model, device.operating_system_version osv, "
+               f"traffic_source.medium medium, TO_JSON_STRING(event_params) ep, TO_JSON_STRING(user_properties) up "
+               f"FROM `beaker-lab.analytics_558070583.events_{t}`")
+        r = s.post(B + "/queries", json={"query": sql, "useLegacySql": False, "timeoutMs": 120000, "maxResults": 50000}, timeout=180).json()
+        if "jobReference" not in r:
+            raise RuntimeError(f"BigQuery events_{t}: {str(r)[:200]}")
+        jid, loc = r["jobReference"]["jobId"], r["jobReference"].get("location")
+        rows = []
+        while True:
+            while not r.get("jobComplete"):
+                r = s.get(f"{B}/queries/{jid}", params={"location": loc, "maxResults": 50000, "timeoutMs": 60000}, timeout=120).json()
+            names = [f["name"] for f in r["schema"]["fields"]] if r.get("schema") else names
+            rows += [[c.get("v") for c in row["f"]] for row in r.get("rows", [])]
+            if not r.get("pageToken"):
+                break
+            r = s.get(f"{B}/queries/{jid}", params={"location": loc, "maxResults": 50000, "pageToken": r["pageToken"], "timeoutMs": 60000}, timeout=120).json()
+        _save(t, pd.DataFrame(rows, columns=names))
+        got.append(t)
+        log(f"RAW EASTERN: saved events_{t} ({len(rows):,} events)")
+    return got
+
+
+def _save(t, df):
+    """One export table -> Metrics/raw/events-YYYYMMDD.parquet with flat columns and params as key/value lists."""
+    import duckdb
+    con = duckdb.connect()
+    con.register("d", df)
+    con.execute(f"""COPY (SELECT CAST(ts AS BIGINT) ts, event_name, uid, CAST(active AS BOOLEAN) active, CAST(ft AS BIGINT) ft, ver, city, region, country, model, osv, medium,
+        list_transform(CAST(json(ep) AS JSON[]), lambda x: struct_pack(k := json_extract_string(x, '$.key'),
+            v := coalesce(json_extract_string(x, '$.value.string_value'), json_extract_string(x, '$.value.int_value'), json_extract_string(x, '$.value.double_value'), json_extract_string(x, '$.value.float_value')))) ep,
+        list_transform(CAST(json(coalesce(up, '[]')) AS JSON[]), lambda x: struct_pack(k := json_extract_string(x, '$.key'),
+            v := coalesce(json_extract_string(x, '$.value.string_value'), json_extract_string(x, '$.value.int_value'), json_extract_string(x, '$.value.double_value'), json_extract_string(x, '$.value.float_value')))) up
+        FROM d) TO '{os.path.join(RAW, f"events-{t}.parquet")}' (FORMAT PARQUET)""")
+
+
+# ---- GA4 question -> SQL --------------------------------------------------------------------------------------------------------------
+_ET = f"timezone('{TZ}', to_timestamp(ts / 1000000))"
+_FT = f"timezone('{TZ}', to_timestamp(ft / 1000000))"
+
+
+def _param(lst, k):
+    return f"coalesce(list_extract(list_transform(list_filter({lst}, lambda x: x.k = '{k}'), lambda x: x.v), 1), '(not set)')"
+
+
+def field(name):
+    f = {"date": f"strftime({_ET}, '%Y%m%d')", "dateHour": f"strftime({_ET}, '%Y%m%d%H')", "firstSessionDate": f"strftime({_FT}, '%Y%m%d')",
+         "eventName": "event_name", "appVersion": "coalesce(ver, '(not set)')", "city": "coalesce(city, '(not set)')", "region": "coalesce(region, '(not set)')",
+         "country": "coalesce(country, '(not set)')", "deviceModel": "coalesce(model, '(not set)')",
+         "operatingSystemVersion": "coalesce(regexp_replace(osv, '^iOS ', ''), '(not set)')", "firstUserMedium": "coalesce(medium, '(not set)')"}
+    if name in f:
+        return f[name]
+    if name.startswith("customEvent:"):
+        return _param("ep", name.split(":", 1)[1])
+    if name.startswith("customUser:"):
+        return _param("up", name.split(":", 1)[1])
+    raise NotImplementedError(f"raw_eastern: field {name}")
+
+
+NOT_EXPORTED = {"ad_impression", "ad_click"}   # GA4 shows these (AdMob link) but the BigQuery export doesn't have them
+
+
+def _lit(v):
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def cond(e):
+    """A GA4 FilterExpression (dimensionFilter or funnel filterExpression) as SQL."""
+    if not e:
+        return "TRUE"
+    if "andGroup" in e:
+        xs = e["andGroup"].get("expressions") or []
+        return "(" + " AND ".join(cond(x) for x in xs) + ")" if xs else "TRUE"
+    if "orGroup" in e:
+        xs = e["orGroup"].get("expressions") or []
+        return "(" + " OR ".join(cond(x) for x in xs) + ")" if xs else "FALSE"
+    if "notExpression" in e:
+        return f"(NOT {cond(e['notExpression'])})"
+    f = e.get("filter") or e.get("funnelFieldFilter")
+    if f is None:
+        raise NotImplementedError(f"raw_eastern: filter {list(e)}")
+    col = field(f["fieldName"])
+    if f["fieldName"] == "eventName" and NOT_EXPORTED & set((f.get("inListFilter") or {}).get("values") or [(f.get("stringFilter") or {}).get("value")]):
+        raise NotImplementedError("raw_eastern: AdMob-linked events aren't in the export")
+    if "inListFilter" in f:
+        vs = f["inListFilter"].get("values") or []
+        return f"({col} IN ({', '.join(_lit(v) for v in vs)}))" if vs else "FALSE"
+    if "stringFilter" in f:
+        sf = f["stringFilter"]; v = sf.get("value", ""); m = sf.get("matchType", "EXACT")
+        if sf.get("caseSensitive") is False:
+            col, v = f"lower({col})", v.lower()
+        return {"EXACT": f"({col} = {_lit(v)})", "BEGINS_WITH": f"starts_with({col}, {_lit(v)})", "ENDS_WITH": f"ends_with({col}, {_lit(v)})",
+                "CONTAINS": f"contains({col}, {_lit(v)})", "FULL_REGEXP": f"regexp_full_match({col}, {_lit(v)})",
+                "PARTIAL_REGEXP": f"regexp_matches({col}, {_lit(v)})"}[m]
+    raise NotImplementedError(f"raw_eastern: filter kind {list(f)}")
+
+
+_MET = {"eventCount": "count(*)", "activeUsers": "count(DISTINCT CASE WHEN active THEN uid END)", "totalUsers": "count(DISTINCT uid)",
+        }   # Dec 12 check vs GA4 (Dec 1-7 on its own clock): these 3 match exactly; sessions and engagement time don't, so they stay on GA4
+
+
+def _day(x, today):
+    if x == "today":
+        return today
+    if x == "yesterday":
+        return today - dt.timedelta(days=1)
+    m = re.fullmatch(r"(\d+)daysAgo", x)
+    return today - dt.timedelta(days=int(m.group(1))) if m else dt.date.fromisoformat(x)
+
+
+def _span(a, b):
+    return f"({_ET} >= TIMESTAMP '{a.isoformat()} 00:00:00' AND {_ET} < TIMESTAMP '{(b + dt.timedelta(days=1)).isoformat()} 00:00:00')"
+
+
+def run(body, a, b):
+    """A runReport body over Eastern days a..b -> [(dims), (metrics)] like ga4_game_lite._run."""
+    dims = [d["name"] for d in body.get("dimensions") or []]
+    mets = [m["name"] for m in body.get("metrics") or []]
+    for m in mets:
+        if m not in _MET:
+            raise NotImplementedError(f"raw_eastern: metric {m}")
+    sel = [f"{field(d)} AS d{i}" for i, d in enumerate(dims)] + [f"{_MET[m]} AS m{i}" for i, m in enumerate(mets)]
+    sql = f"SELECT {', '.join(sel)} FROM ev WHERE {_span(a, b)} AND {cond(body.get('dimensionFilter'))}"
+    if dims:
+        sql += " GROUP BY " + ", ".join(f"d{i}" for i in range(len(dims)))
+    with _LOCK:
+        hit = _MEMO.get(sql)
+    if hit is None:
+        con = _db().cursor()
+        hit = con.execute(sql).fetchall()
+        with _LOCK:
+            _MEMO[sql] = hit
+    rows = hit
+    out = [([str(r[i]) for i in range(len(dims))], [float(r[len(dims) + j] or 0) for j in range(len(mets))]) for r in rows]
+    if not dims:
+        out = [x for x in out if any(x[1])]   # GA4 answers an all-zero total with no rows
+    if body.get("metricFilter"):
+        raise NotImplementedError("raw_eastern: metricFilter")
+    return out
+
+
+def funnel(steps, a, b):
+    """Closed funnel like GA4's runFunnelReport: users with step 1 in a..b, then each later step after the one before. -> [users at each step]."""
+    con = _db().cursor()
+    ctes, prev = [], None
+    for i, st in enumerate(steps):
+        if prev is None:
+            ctes.append(f"s0 AS (SELECT uid, min(ts) t FROM ev WHERE {_span(a, b)} AND {cond(st)} GROUP BY uid)")
+        else:
+            ctes.append(f"s{i} AS (SELECT e.uid, min(e.ts) t FROM (SELECT uid, ts FROM ev WHERE {_span(a, b)} AND {cond(st)}) e JOIN {prev} p ON e.uid = p.uid AND e.ts >= p.t GROUP BY e.uid)")
+        prev = f"s{i}"
+    sql = "WITH " + ", ".join(ctes) + " SELECT " + ", ".join(f"(SELECT count(*) FROM s{i})" for i in range(len(steps)))
+    return [int(x) for x in con.execute(sql).fetchone()]
+
+
+def cohorts(body, today):
+    """cohortSpec question (cohort = firstSessionDate day) -> rows [cohort, nthDay] cohortActiveUsers, or None if a day isn't covered."""
+    spec = body["cohortSpec"]; cov = covered(); n = int(spec["cohortsRange"].get("endOffset", 0)); out = []
+    con = _db().cursor()
+    for c in spec["cohorts"]:
+        d = dt.date.fromisoformat(c["dateRange"]["startDate"])
+        if c["dateRange"]["endDate"] != c["dateRange"]["startDate"] or any(d + dt.timedelta(days=i) not in cov for i in range(n + 1)):
+            return None
+        sql = (f"WITH c AS (SELECT DISTINCT uid FROM ev WHERE strftime({_FT}, '%Y%m%d') = '{d.strftime('%Y%m%d')}' AND {cond(body.get('dimensionFilter'))}) "
+               f"SELECT date_diff('day', DATE '{d.isoformat()}', CAST({_ET} AS DATE)) k, count(DISTINCT ev.uid) FROM ev JOIN c USING (uid) "
+               f"WHERE active AND {_span(d, d + dt.timedelta(days=n))} AND {cond(body.get('dimensionFilter'))} GROUP BY k")
+        out += [([c["name"], str(k).zfill(4)], [float(v)]) for k, v in con.execute(sql).fetchall() if v]
+    return out
+
+
+def _cov_range(dr, today, cov):
+    try:
+        a, b = _day(dr["startDate"], today), _day(dr["endDate"], today)
+    except Exception:
+        return None
+    return (a, b) if a <= b and all(a + dt.timedelta(days=i) in cov for i in range((b - a).days + 1)) else None
+
+
+def _order(rows, body):
+    ob = body.get("orderBys") or []
+    dims = [d["name"] for d in body.get("dimensions") or []]; mets = [m["name"] for m in body.get("metrics") or []]
+    for o in reversed(ob or [{"metric": {"metricName": mets[0]}, "desc": True}] if mets else []):
+        if "metric" in o:
+            i = mets.index(o["metric"]["metricName"]); rows.sort(key=lambda r: r[1][i], reverse=bool(o.get("desc")))
+        elif "dimension" in o:
+            i = dims.index(o["dimension"]["dimensionName"]); num = o["dimension"].get("orderType") == "NUMERIC"
+            rows.sort(key=lambda r: (float(r[0][i]) if num and re.fullmatch(r"-?\d+(\.\d+)?", r[0][i]) else r[0][i]), reverse=bool(o.get("desc")))
+    off = int(body.get("offset", 0)); lim = int(body.get("limit", 10000))
+    return rows[off:off + lim], len(rows)
+
+
+def _piece(ask_ga4, q):
+    """One GA4 piece of a split question -> rows. Dec 13: a piece whose days all ended 3+ days ago (Nov 1-18) has a final answer, so it is kept in
+    cache/ga4-cache.json like the report's own final questions and not asked again (splitting had added ~1,200 GA4 questions a run)."""
+    from . import ga4_game_lite as G
+    key = None
+    if G._fin(q):
+        key = G._hk("p", q)
+        if G._kept(key):
+            return [(list(k), list(v)) for k, v in G._KEEP[key]]
+    r = ask_ga4(q)
+    if not r.ok:
+        raise RuntimeError(f"GA4 {r.status_code}: {r.text[:200]}")
+    rows = [([v["value"] for v in z.get("dimensionValues", [])], [float(m["value"]) for m in z["metricValues"]]) for z in r.json().get("rows", [])]
+    if key and not getattr(r, "placeholder", False):
+        G._KEEP_NEW[key] = rows
+    return rows
+
+
+def _split(body, today, ask_ga4):
+    """A question whose days are partly old-clock days saved here: when every answer row belongs to one day (a "date" dimension) or the
+    numbers simply add up (eventCount only), the saved days come from raw events and the rest from GA4, then the rows are put together."""
+    dims = [d["name"] for d in body.get("dimensions") or []]; mets = [m["name"] for m in body.get("metrics") or []]
+    drs = body.get("dateRanges") or []
+    if len(drs) != 1 or not mets or not ("date" in dims or set(mets) == {"eventCount"}) or body.get("metricFilter"):
+        return None
+    try:
+        a, b = _day(drs[0]["startDate"], today), _day(drs[0]["endDate"], today)
+    except Exception:
+        return None
+    cov = covered(); days = [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
+    mine = [d for d in days if d in cov]
+    if not mine or len(mine) == len(days):
+        return None
+    lo, hi = min(mine), max(mine)
+    if any(d not in cov for d in days if lo <= d <= hi):
+        return None
+    rows = run(body, lo, hi)
+    for x, y in ((a, lo - dt.timedelta(days=1)), (hi + dt.timedelta(days=1), b)):
+        if x <= y:
+            q = {**body, "dateRanges": [{"startDate": x.isoformat(), "endDate": y.isoformat()}], "limit": 100000}
+            q.pop("offset", None); q.pop("orderBys", None)
+            rows += _piece(ask_ga4, q)
+    if "date" not in dims:   # eventCount only: add the two parts up per row
+        t = {}
+        for k, v in rows:
+            t[tuple(k)] = [p + q for p, q in zip(t.get(tuple(k), [0] * len(v)), v)]
+        rows = [(list(k), v) for k, v in t.items()]
+    return rows
+
+
+def report(body, today, ask_ga4=None):
+    """One runReport body -> GA4-shaped JSON from raw events, or None when any of its days isn't an old-clock day saved here."""
+    if not os.path.isdir(RAW):
+        return None
+    if "cohortSpec" in body:
+        return None   # Dec 12: cohort counts didn't match GA4's on its own clock (26 vs 27 players); not used by the report, so GA4 answers them
+    else:
+        drs = body.get("dateRanges") or []
+        if len(drs) > 1:
+            rows = _multi(body, today, ask_ga4)
+            if rows is None:
+                return None
+            ab = None
+        elif len(drs) != 1:
+            return None
+        else:
+            ab = _cov_range(drs[0], today, covered())
+        if len(drs) > 1:
+            pass
+        elif ab:
+            rows = run(body, *ab)
+        else:
+            rows = _split(body, today, ask_ga4) if ask_ga4 else None
+            if rows is None:
+                return None
+    rows, total = _order(rows, body)
+    return {"rows": [{"dimensionValues": [{"value": v} for v in r[0]], "metricValues": [{"value": str(int(m)) if float(m).is_integer() else str(m)} for m in r[1]]} for r in rows],
+            "rowCount": total, "metadata": {"timeZone": TZ, "dataSource": "raw-eastern"}}
+
+
+def _multi(body, today, ask_ga4):
+    """Several date ranges in one question (GA4 adds a last "dateRange" dimension = the range's name). Dec 13: these went to GA4 whole, so a
+    card (several periods per question) and its data check (one period) read different sources: GA4 shows custom fields like first_try only
+    from the day each was registered, the raw events have them from the start (month wins 601 vs 1,339). Each range is answered here (or
+    split), a range with no saved day is asked of GA4 alone; a range that touches saved days but can't be split sends the whole question to GA4."""
+    cov = covered(); rows = []
+    for i, dr in enumerate(body["dateRanges"]):
+        nm = dr.get("name") or f"date_range_{i}"
+        one = {**body, "dateRanges": [{"startDate": dr["startDate"], "endDate": dr["endDate"]}], "limit": 100000}
+        one.pop("offset", None); one.pop("orderBys", None)
+        try:
+            a, b = _day(dr["startDate"], today), _day(dr["endDate"], today)
+        except Exception:
+            return None
+        if not any(a + dt.timedelta(days=k) in cov for k in range((b - a).days + 1)):
+            if not ask_ga4:
+                return None
+            got = _piece(ask_ga4, one)
+        else:
+            ab = _cov_range(one["dateRanges"][0], today, cov)
+            got = run(one, *ab) if ab else (_split(one, today, ask_ga4) if ask_ga4 else None)
+            if got is None:
+                return None
+        rows += [(k + [nm], v) for k, v in got]
+    return rows
+
+
+def funnel_report(body, today):
+    drs = body.get("dateRanges") or []
+    if not os.path.isdir(RAW) or len(drs) != 1 or not body.get("funnel") or body["funnel"].get("isOpenFunnel"):
+        return None
+    ab = _cov_range(drs[0], today, covered())
+    if not ab:
+        return None
+    st = body["funnel"]["steps"]
+    if any(x.get("isDirectlyFollowedBy") or x.get("withinDurationFromPriorStep") for x in st):
+        return None
+    n = funnel([x.get("filterExpression") for x in st], *ab)
+    return {"funnelTable": {"rows": [{"dimensionValues": [{"value": f"{i + 1}. {x.get('name', '')}"}], "metricValues": [{"value": str(v)}]} for i, (x, v) in enumerate(zip(st, n))]},
+            "metadata": {"timeZone": TZ, "dataSource": "raw-eastern"}}
+
+
+class Answer:
+    ok, status_code = True, 200
+
+    def __init__(self, j):
+        self._j = j; self.text = json.dumps(j)[:2000]
+
+    def json(self):
+        return self._j
+
+    def raise_for_status(self):
+        pass
+
+
+ASKED = {"raw": 0}
+FALLBACK = []   # Dec 13: questions that touch saved old-clock days but went to GA4 (their numbers are on the old clock): (reason, body)
+
+
+def _miss(body, today, why):
+    if handles(body):
+        FALLBACK.append((why, body))
+
+
+def _one(body, today, ask, note=True):
+    try:
+        j = report(body, today, ask)
+    except NotImplementedError as e:
+        if note:
+            _miss(body, today, str(e))
+        return None
+    if j is None and note:
+        _miss(body, today, "shape (cohort / range can't be split)")
+    return j
+
+
+def answer(url, body, post_rest):
+    """GA4 Data API call -> the raw-event answer where every day asked is an old-clock day saved here, else None (ask GA4).
+    batchRunReports: questions answered here are filled in and the rest are asked of GA4 in one batch (post_rest(body))."""
+    if os.environ.get("RAW_EASTERN") == "off" or not isinstance(body, dict):
+        return None
+    today = dt.datetime.now(dt.timezone.utc).astimezone(__import__("zoneinfo").ZoneInfo(TZ)).date()
+    try:
+        if url.endswith(":runFunnelReport"):
+            try:
+                j = funnel_report(body, today)
+                if j is None:
+                    _miss(body, today, "funnel shape")
+            except NotImplementedError as e:
+                j = None; _miss(body, today, str(e))
+            if j is not None:
+                ASKED["raw"] += 1
+                return Answer(j)
+            return None
+        if url.endswith(":runReport"):   # Dec 13: as a batch of one, so its GA4 pieces go together in one call
+            burl = url[: -len(":runReport")] + ":batchRunReports"
+            r = answer(burl, {"requests": [body]}, lambda b: post_rest(b, burl))
+            if r is None or not r.ok:
+                return r
+            return Answer(r.json()["reports"][0])
+        if url.endswith(":batchRunReports"):
+            # Dec 13: GA4 pieces of split questions used to go one per call (~2.6x the calls). Pass 1 notes every piece GA4 must answer
+            # (placeholder answers, nothing kept), then the pieces and the questions raw can't answer go to GA4 together, 5 per batch call,
+            # then pass 2 puts the answers together (raw SQL answers are reused from pass 1).
+            reqs = body.get("requests") or []
+            need = {}
+            def rec(q):
+                need.setdefault(json.dumps(q, sort_keys=True), q); a = Answer({"rows": []}); a.placeholder = True; return a
+            first = [_one(b, today, rec, note=False) for b in reqs]
+            if not any(m is not None for m in first):
+                return None
+            rest = [b for b, m in zip(reqs, first) if m is None]
+            for b in rest:
+                _miss(b, today, "shape (cohort / range can't be split)")
+            asks = list(need.values()) + rest; got = []
+            for i in range(0, len(asks), 5):
+                r = post_rest({**body, "requests": asks[i:i + 5]})
+                if not r.ok:
+                    return r
+                got += list(r.json().get("reports", []))
+            ans = {json.dumps(q, sort_keys=True): Answer(rep) for q, rep in zip(need.values(), got)}
+            restrep = got[len(need):]
+            mine = [_one(b, today, lambda q: ans[json.dumps(q, sort_keys=True)], note=False) if m is not None else None for b, m in zip(reqs, first)]
+            ASKED["raw"] += sum(m is not None for m in mine)
+            return Answer({"reports": [m if m is not None else restrep.pop(0) for m in mine], **({} if rest else {"metadata": {"dataSource": "raw-eastern"}})})
+    except NotImplementedError:
+        return None
+    return None
+
+
+def handles(body):
+    """True when every date range of this question (or any question of a batch) is answered here: its saved GA4 answer can't be reused."""
+    try:
+        today = dt.datetime.now(dt.timezone.utc).astimezone(__import__("zoneinfo").ZoneInfo(TZ)).date(); cov = covered()
+        bs = body.get("requests") or [body]
+        def touches(d):   # any saved old-clock day in the range: its old saved GA4 answer can't be reused
+            try:
+                a, b = _day(d["startDate"], today), _day(d["endDate"], today)
+            except Exception:
+                return False
+            return any(a + dt.timedelta(days=i) in cov for i in range((b - a).days + 1))
+        return any(any(touches(d) for d in b.get("dateRanges") or []) for b in bs)
+    except Exception:
+        return False

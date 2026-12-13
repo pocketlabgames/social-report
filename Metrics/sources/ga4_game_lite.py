@@ -76,7 +76,10 @@ def _post(s, *a, **k):
             import traceback, collections
             fr = [f for f in traceback.extract_stack()[:-1] if f.name not in ("_post", "_run", "_fun1")][-1]
             TALLY[f"{fr.name}:{fr.lineno}"] = TALLY.get(f"{fr.name}:{fr.lineno}", 0) + 1
-        return ga4quota.post(s, *a, **k)
+        r = ga4quota.post(s, *a, **k)
+        if getattr(r, "_j", None) is not None and (r._j.get("metadata") or {}).get("dataSource") == "raw-eastern":
+            CALLS[0] -= 1   # Dec 12: answered from saved raw events, not a GA4 question
+        return r
 
 
 # Guy, Dec 5 ("Can we speed up the social report pulls?" / "Yes, build it"): every question whose dates all end 3+ days ago has a final
@@ -124,6 +127,8 @@ def _short(x):   # Dec 5 diagnostic: a question's shape with long lists cut to a
         return [_short(i) for i in x] if len(j) < 160 else f"[{len(x)} items #{hashlib.sha1(j.encode()).hexdigest()[:8]}]"
     return x
 def _hk(kind, body):
+    from . import raw_eastern   # Dec 12: answers from the Eastern raw events get their own keys (old saved GA4 answers were on the UTC-4 clock)
+    kind = kind + ("E" if raw_eastern.handles(body) else "")
     c = _canon(body); key = kind + hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:24]
     _DESC[key] = _short(c)
     return key
