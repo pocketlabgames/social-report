@@ -6,6 +6,8 @@ GH=/opt/homebrew/bin/gh; R=pocketlabgames/social-report
 # Guy, Dec 13: runs at :10 and :40 so the report is fresh at the full and half hour; "every hour ... around the 40 min mark but just for today":
 # on Dec 13, 2026 the :10 slot is skipped (Google Analytics' daily limit ran out Dec 12), from Dec 14 both slots run.
 if [[ "$(date +%F)" == "2026-12-13" && "$(date +%M)" -lt 30 ]]; then echo "$(date '+%F %T') Dec 13: :40 only; skipping this slot"; exit 0; fi
+# Guy, Dec 13: hours listed in tools/skip-runs.txt are skipped ("skip the next two hourly runs")
+if grep -qx "$(TZ=America/New_York date '+%F %H')" "$(dirname "$0")/skip-runs.txt" 2>/dev/null; then echo "$(date '+%F %T') hour listed in skip-runs.txt; skipping this slot"; exit 0; fi
 for i in {1..50}; do
   busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
   [[ "$busy" == "0" ]] && break

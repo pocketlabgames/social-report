@@ -30,6 +30,10 @@ jobs:
       url: https://pocketlabgames.github.io/social-report/
     steps:
       - uses: actions/checkout@v4
+      # Guy, Dec 13: the backup cron skips hours listed in tools/skip-runs.txt (no Google Analytics used; the last page stays live)
+      - name: Skip window
+        if: github.event_name == 'schedule'
+        run: if grep -qx "$(TZ=America/New_York date '+%F %H')" tools/skip-runs.txt; then echo SKIP=1 >> "$GITHUB_ENV"; touch Metrics/ga4-failed.flag; echo "hour listed in skip-runs.txt"; fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -40,6 +44,7 @@ jobs:
           KEYS_TGZ: ${{ secrets.KEYS_TGZ }}
         run: mkdir -p "Private Keys" && echo "$KEYS_TGZ" | base64 -d | tar xz -C "Private Keys"
       - name: Report
+        if: env.SKIP != '1'
         working-directory: Metrics
         env:
           REPORT_SITE: "1"
@@ -56,6 +61,7 @@ jobs:
           # Guy, Dec 3: "new site preview" page, same password
           if [ -f Metrics/Preview.html ]; then npx -y staticrypt@3 Metrics/Preview.html -p "$PW" --short -d site --salt d33749e38069f5b95adc7158ec6fc89f --config false --template-title "Beaker Lab - Social Report" && mv site/Preview.html site/preview.html; fi
       - name: Save history
+        if: env.SKIP != '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -101,7 +107,7 @@ jobs:
           timeout: 300000
       # Guy, Dec 1: same data check as before, now after the page is live (build log only, never changes the page)
       - name: Data check
-        if: always()
+        if: always() && env.SKIP != '1'
         working-directory: Metrics
         env:
           TZ: America/New_York

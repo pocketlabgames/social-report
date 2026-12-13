@@ -1,0 +1,5 @@
+# Guy, Dec 13 2:11 PM: "skip the next two hourly runs. I'll be busy and I can always manually refresh."
+# One Eastern "YYYY-MM-DD HH" per line: the Mac trigger (tools/trigger.sh) and the GitHub backup cron skip runs in that hour.
+# A run Guy asks for (source=guy) is never skipped.
+2026-12-13 14
+2026-12-13 15
