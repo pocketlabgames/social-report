@@ -45,6 +45,9 @@ def _ftw(rows):   # Guy, Dec 5: (won first try = win + first_try 1 + help 0, tri
     return w, n
 
 
+LATE = 15   # Dec 13: events one phone sends late in one batch (Firebase sends when the app goes to the background); only allowed when the source is HIGHER and the period includes today
+
+
 def wobble(n):
     """Allowed gap on event counts Firebase is still processing: 15%, at least 3 (Dec 3: just after midnight yesterday's counts still jump 3-4 between build and check)."""
     return max(3, n * 0.15)
@@ -616,8 +619,8 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), max(0.03, 0.2 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0]))   # Dec 3: today still filling in AdMob
         for t_, v_ in _rwt.items():
             r_ = _rows.get(_nm(t_))
-            C.same(f"Reward pop-up {_nm(t_)}: watched", r_[0] if r_ else 0, v_[0], wobble(v_[0]))
-            C.same(f"Reward pop-up {_nm(t_)}: offers", r_[1] if r_ else 0, v_[1], wobble(v_[1]))
+            C.same(f"Reward pop-up {_nm(t_)}: watched", r_[0] if r_ else 0, v_[0], wobble(v_[0]), LATE)   # last 7 days includes today: late batches only add (Dec 13: Out of moves 25 vs 35)
+            C.same(f"Reward pop-up {_nm(t_)}: offers", r_[1] if r_ else 0, v_[1], wobble(v_[1]), LATE)
             _x = (min(_rwi[0] * v_[2] / _sh, _ppa * v_[2]) if _ppa is not None else _rwi[0] * v_[2] / _sh) if _sh else 0
             C.same(f"Reward pop-up {_nm(t_)}: income (cents)", round(_cents(r_[2]) * 100) if r_ else 0, round(_x * 100), max(3, round(_x * 100 * 0.15), round(100 * 0.2 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0])))   # Dec 8 (run 48172229108: Hint 3 vs 7 cents): today still filling in AdMob, same room as the total
     C.same("Active players, last 7 days (1.3.1+, test days left out)", n1(tile("Active players")[0], r"([\d,]+)"), players, 2)
@@ -879,7 +882,8 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), _gr)
             C.same(f"{nm}: rewarded ads = the Reward videos card", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), n1(g(A, "Reward videos watched")[0], r"([\d,]+)"), 0)   # Guy, Dec 12: same number on both cards
-            if v != "all": C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0)))); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0) + kd.get("rwi", 0), max(2, wobble(kd.get("interstitial", 0) + kd.get("rwi", 0))))
+            _lt = LATE if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 13 (run 49133932399: 1.6.8 today rewarded 4 vs 14): one phone's late batch lands between build and check
+            if v != "all": C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0))), _lt); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0) + kd.get("rwi", 0), max(2, wobble(kd.get("interstitial", 0) + kd.get("rwi", 0))), _lt)
             if v == "all":   # Guy, Dec 5: video card = AdMob's videos shown (every network); Dec 12: every period, not just Today/Yesterday. AdMob still adds to today, so it may only have grown since the build
                 _d = "-".join(G["periods"][t]); _am = _amr(t)
                 _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")
@@ -961,7 +965,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             day_ev[(r[0][0], "tries")] = day_ev.get((r[0][0], "tries"), 0) + int(r[1][0])
     for i, lab in enumerate(X["labels"]):
         d = dt.datetime.strptime(f"{lab} {today.year}", "%m/%d %Y" if "/" in lab else "%b %d %Y").date()
-        k, gap, recent_day = d.strftime("%Y%m%d"), (1 if d >= today - dt.timedelta(days=1) else 0), d >= today - dt.timedelta(days=1)
+        k, gap, recent_day = d.strftime("%Y%m%d"), (1 if d >= today - dt.timedelta(days=3) else 0), d >= today - dt.timedelta(days=1)   # Dec 13 (run 49133932399: 12/11 58 vs 59): Firebase takes events up to 72 h late, so the last 3 days can gain a player between build and check
         C.same(f"Players on {lab}", X["players"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
         C.same(f"Players on released versions, {lab}", X["newer"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
         if d.isoformat() in C.iapn:   # Dec 12: days Apple has posted; other days use RevenueCat, checked against the Purchases card below
