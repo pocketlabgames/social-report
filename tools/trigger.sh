@@ -16,4 +16,4 @@ done
 busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
 if [[ "$busy" != "0" && -n "$busy" ]]; then echo "$(date '+%F %T') still busy after 25 min; skipping this slot"; exit 0; fi
 echo "$(date '+%F %T') starting"
-$GH workflow run report.yml -R $R && sleep 5 && $GH run list -R $R -w report.yml -L 1 --json url --jq '.[0].url'
+$GH workflow run report.yml -R $R -f source=mac && sleep 5 && $GH run list -R $R -w report.yml -L 1 --json url --jq '.[0].url'

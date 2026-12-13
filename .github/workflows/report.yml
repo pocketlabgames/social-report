@@ -5,6 +5,13 @@ on:
     # This GitHub cron is only a backup (it often fires late or not at all), at :40, so it never adds a :10 run on Dec 13. Was :04/:34 (Guy, Nov 2).
     - cron: "40 * * * *"
   workflow_dispatch:
+    inputs:
+      source:
+        # Guy, Dec 13 ("we run more reports than should have been run"): only the :10/:40 Mac trigger (source=mac) or a run Guy asks for
+        # (source=guy) builds; a plain `gh workflow run report.yml` from another session is skipped at once (no Google Analytics used).
+        description: "mac (the :10/:40 trigger) or guy (Guy asked); anything else is skipped"
+        required: false
+        default: "other"
 permissions:
   actions: read
   contents: write
@@ -15,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   report:
+    if: github.event_name == 'schedule' || inputs.source == 'mac' || inputs.source == 'guy'
     runs-on: ubuntu-latest
     timeout-minutes: 29
     environment:
