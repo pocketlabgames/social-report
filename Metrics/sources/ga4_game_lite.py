@@ -451,7 +451,12 @@ def fetch(keys_dir, today):
         if l1:
             plain = reached(base, dr, st)
             ml = lambda lv: GE(lv)
-            return {str(lv): (_fun1(s, [{"andGroup": {"expressions": [base, l1of(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[0 if lv <= 1 else 1]
+            # Dec 14 (page 632 vs data check 621; run 49311695761): GA4's funnel counted 11 more players at step 1 than a plain count with the very
+            # same filter (621 = 621 on every first day), so the level-1 bar is the plain count, one number with the check and the other cards
+            def _l1n():
+                r = _run(s, {"dateRanges": [dr], "metrics": [{"name": "totalUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base, l1of(base), NO_CT]}}})
+                return int(r[0][1][0]) if r else 0
+            return {str(lv): ((_l1n() if lv <= 1 else _fun1(s, [{"andGroup": {"expressions": [base, l1of(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[1])
                               if plain.get(str(lv)) else 0) for lv in ks}
         rs = _many(s, [{"dateRanges": [dr], "metrics": [{"name": "activeUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base] + [GE(lv)]}}} for lv in ks])
         return {str(lv): int(next(iter(r), ([], [0]))[1][0]) for lv, r in zip(ks, rs)}
@@ -466,13 +471,6 @@ def fetch(keys_dir, today):
             group = lambda vs, ds: {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": vs}}}, {"filter": {"fieldName": "firstSessionDate", "inListFilter": {"values": ds}}}]}}
             cmp["since"] = since.isoformat()
             cmp["new"] = reached(group([v for v in vers if _ver(v) >= COMPARE], dates(since, today)), dall, STEPS, True)
-            try:   # Dec 14 diagnostic (page 632 vs data check 621): the same step-1 filter as a plain count
-                _g = group([v for v in vers if _ver(v) >= COMPARE], dates(since, today)); _f1 = {"andGroup": {"expressions": [_g, l1of(_g), NO_CT]}}
-                _p = _run(s, {"dateRanges": [dall], "metrics": [{"name": "totalUsers"}, {"name": "activeUsers"}], "dimensionFilter": _f1})
-                _pd = _run(s, {"dateRanges": [dall], "dimensions": [{"name": "firstSessionDate"}], "metrics": [{"name": "totalUsers"}], "dimensionFilter": _f1, "limit": 500})
-                print(f"NEWVER REPORT DIAG: funnel step 1 {cmp['new'].get('1')}, plain count [total, active] {[int(x) for x in _p[0][1]] if _p else None}, dall {dall}; by first day {sorted((k[0], int(v[0])) for k, v in _pd)}", flush=True)
-            except Exception as _e:
-                print(f"NEWVER REPORT DIAG failed: {_e}", flush=True)
             b0 = RELEASED.get(".".join(map(str, BASE))) or START
             cmp["base"], cmp["bsince"] = ".".join(map(str, BASE)), b0.isoformat()
             cmp["old"] = reached(group([v for v in vers if BASE <= _ver(v) < COMPARE], dates(b0, since - dt.timedelta(days=1))), dall, STEPS, True)

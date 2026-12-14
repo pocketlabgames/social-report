@@ -1028,15 +1028,6 @@ def _check_game(C, page, keys, today, G, on_sale):
         old = AND(released_only(START, today, [v for v in want if bv <= _ver(v) < ver]), among("firstSessionDate", dates(b0, since - dt.timedelta(days=1))))
         _cn_src = reach_of(1, AND(new, L1V), (START, today))
         C.same("New players on the new version", X["cn"], _cn_src, 1, grown(X["cn"]))   # Nov 27: played level 1
-        if not (-1 <= _cn_src - X["cn"] <= 1 + grown(X["cn"])):   # Dec 14 (630 vs 621 since 1.7.4 went live): print where the two differ
-            try:
-                _ff2 = AND(new, L1V)
-                _tu = one((START, today), metrics=("totalUsers",), flt=_ff2)
-                _bd = {tuple(k): [int(v[0]), int(v[1])] for k, v in run((START, today), ["firstSessionDate"], ("activeUsers", "totalUsers"), _ff2)}
-                _nm = {tuple(k): int(v[0]) for k, v in run((START, today), ["firstSessionDate"], ("totalUsers",), AND(among("firstSessionDate", dates(since, today)), L1V, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": [v for v in G.get("versions", []) if _ver(v) >= ver]}}}))}
-                print(f"NEWVER DIAG: page {X['cn']}, active {_cn_src}, total {_tu}; by first day [active,total] vs no-release-filter total: " + "; ".join(f"{k[0]}: {_bd.get(k)} / {_nm.get(k)}" for k in sorted(set(_bd) | set(_nm)) if _bd.get(k, [0, 0])[1] != _nm.get(k, 0) or _bd.get(k, [0, 0])[0] != _bd.get(k, [0, 0])[1]) + f"; all days {sorted((k[0], v[1]) for k, v in _bd.items())}", flush=True)
-            except Exception as _e:
-                print(f"NEWVER DIAG failed: {_e}", flush=True)
         C.same("New players before the new version", X["co"], reach_of(1, AND(old, L1V), (START, today)), 1)
     # retention (the same way Firebase's cohorts define it)
     a, b = today - dt.timedelta(days=8), today - dt.timedelta(days=2)
