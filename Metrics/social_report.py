@@ -1379,6 +1379,39 @@ def search_section(est=None, today=None):
             f"<p class='sub' style='margin:4px 0 14px'>{note}</p>{js}")
 
 
+def views_section():
+    """Guy, Dec 14: "Add the App Store views chart to the Social Report. This is great news. It's moving in the right direction."
+    = App Store Connect > Analytics > Metrics > App Store: Impressions (Unique Devices), by date, all sources (UTC days).
+    Apple's Analytics Reports API drops small rows (privacy), so it shows about half of this; the numbers come from the
+    App Store Connect page itself, read in Guy's Chrome into asc-impressions-cache.json (one value per day, newest read wins)."""
+    f = os.path.join(HERE, "asc-impressions-cache.json")
+    V = (json.load(open(f)).get("days") or {}) if os.path.exists(f) else {}
+    if len(V) < 7:
+        return ""
+    days = sorted(V)[-60:]; D = lambda x: dt.date.fromisoformat(x)
+    vals = [V[d] for d in days]
+    avg = [round(sum(vals[max(0, i - 6):i + 1]) / len(vals[max(0, i - 6):i + 1])) if i >= 6 else None for i in range(len(vals))]
+    w1 = sum(vals[-7:]); w0 = sum(vals[-14:-7]) if len(vals) >= 14 else 0
+    data = {"labels": [f"{D(d).month}/{D(d).day}" for d in days], "full": [f"{D(d):%a %b} {D(d).day}" for d in days], "v": vals, "avg": avg}
+    js = """<script>window.VIEWSCHART = () => { const X = __DATA__, cv = document.getElementById('viewsc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
+ const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';
+ const ch = new Chart(cv, {type: 'bar', data: {labels: X.labels, datasets: [
+   {type: 'line', label: '7-day average', data: X.avg, borderColor: '#2a78d6', borderWidth: 2, pointRadius: 0, tension: .2, spanGaps: false},
+   {label: 'Views', data: X.v, backgroundColor: dark ? 'rgba(42,120,214,.35)' : 'rgba(42,120,214,.25)', borderRadius: 3}]},
+  options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+   plugins: {legend: {display: false}, tooltip: {callbacks: {title: t => X.full[t[0].dataIndex], label: c => ' ' + c.dataset.label + ': ' + (c.raw == null ? '-' : Math.round(c.raw).toLocaleString())}}},
+   scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 12}}},
+    y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0, callback: v => Math.round(v).toLocaleString()}}}}}); }; </script>""".replace("__DATA__", json.dumps(data))
+    sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
+    legend = (f"<span class='lg'><svg width='12' height='10'><rect width='12' height='10' rx='2' fill='rgba(42,120,214,.25)'/></svg>Views per day</span>"
+              f"<span class='lg'>{sw("stroke='#2a78d6'")}7-day average</span>")
+    ch = (f" Last 7 days: <b>{w1:,}</b> vs <b>{w0:,}</b> the 7 days before ({(w1 - w0) / w0 * 100:+.0f}%)." if w0 else "")
+    note = f"Times the game was shown anywhere on the App Store (search, browse, ads), one per device per day. Apple's numbers, UTC days, through {D(days[-1]):%b} {D(days[-1]).day}.{ch}"
+    return (f"<h2 class='sh' id='sec-views'>App Store views</h2><div class='lgs' style='margin-top:6px'>{legend}</div>"
+            f"<div class='chart' style='height:280px'><canvas id='viewsc' role='img' aria-label='App Store views (unique devices) per day'></canvas></div>"
+            f"<p class='sub' style='margin:4px 0 14px'>{note}</p>{js}")
+
+
 def game_section():
     """Guy, Nov 2: game stats from Firebase / GA4 (builds 1.3.1+ only): players, furthest level, win rate, ads, Super Stir /
     Super Solve and purchases, with a furthest-level funnel (where players stop) and players per day."""
@@ -2959,6 +2992,7 @@ function rangeSlider(chart, D, O) {{   // Guy, Oct 27: drag the blue window to l
 mk(document.getElementById('c'), D);
 if (window.SRCCHART) SRCCHART();
 if (window.SRCHCHART) SRCHCHART();   // Guy, Nov 17: App Store search chart
+if (window.VIEWSCHART) VIEWSCHART();   // Guy, Dec 14: App Store views chart
 if (window.GAMECHART) GAMECHART();   // Guy, Nov 2: Firebase game stats charts   // Guy, Oct 29: App Store sources chart
 </script>{cmap_html()}{rmap_html()}{retpop.ret_html(RET, GAME)}{earn_html(money_daily)}</body></html>"""
     open(OUT_HTML, "w").write(doc)
@@ -3088,7 +3122,7 @@ def main():
             old = write_html(day["since"].strftime("%b %-d, %Y · %-I:%M %p"), build_rows(bsnap, bprev, rd), rd, bsnap, bprev,
                              blabels, bser, "history file", [], (), None, None, None, dry=True)
     phist = json.load(open(POSTS_HIST)) if os.path.exists(POSTS_HIST) else []
-    src_html = sources_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now)) + search_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now), now.date())   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
+    src_html = sources_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now)) + search_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now), now.date()) + views_section()   # Guy, Dec 14: App Store views chart under search   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
     posts_html = game_section() + posts_section(POSTS, phist, now)
     if complete and POSTS:
         phist.append({"checked_at": now.strftime("%Y-%m-%d %H:%M"), "posts": {**CARRY, **{r["id"]: r["views"] for r in POSTS}}})

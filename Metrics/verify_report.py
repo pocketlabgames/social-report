@@ -548,6 +548,14 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.true("Reward videos by version: at most 4 colored groups, older ones in one gray bar", len(_col) <= 4 and len(_gry) <= 1 and all(k.startswith("Before ") for k in _gry) and len(set(c for _, c in _col)) == len(_col), f"{list(zip(_RX['names'], _RX['c']))}")
     except Exception as _x:
         C.true("Reward videos by version check ran", False, f"{type(_x).__name__}: {str(_x)[:120]}")
+    try:   # Guy, Dec 14: "Add the App Store views chart": chart = asc-impressions-cache.json (App Store Connect Impressions, unique devices)
+        _vc = (json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "asc-impressions-cache.json"))).get("days") or {})
+        _vm = re.search(r'window\.VIEWSCHART = \(\) => \{ const X = (\{.*?\}), cv', page)
+        _VX = json.loads(_vm.group(1)) if _vm else None
+        _vd = sorted(_vc)[-60:]
+        C.true("App Store views chart shows every cached day with Apple's numbers", bool(_VX) and _VX["v"] == [_vc[d] for d in _vd], f"chart {(_VX or {}).get('v', [])[-3:]} vs cache {[_vc[d] for d in _vd][-3:]}")
+    except Exception as _x:
+        C.true("App Store views chart check ran", False, f"{type(_x).__name__}: {str(_x)[:120]}")
     _isft = "won first try" in (tile("Win rate")[1] or "")   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try
     C.true("Win rate: first try once 1.6.5+ sends it", _isft == (_ft0[1] > 0) or (not _isft and _ft0[1] <= 5), f"card {'first try' if _isft else 'per try'}, first-try tries {_ft0[1]}")
     if _isft:
