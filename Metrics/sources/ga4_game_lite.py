@@ -533,6 +533,19 @@ def fetch(keys_dir, today):
                     x = o.setdefault((d[-1], who), {}); k = pick(d); x[k] = x.get(k, 0) + int(v[i])
             return o
         players = add(q([], ["activeUsers"]))
+        # Dec 14 (data check: Active players 284 vs 281): a player GA4 lists under two first-session days was summed twice;
+        # "all" players = one question with no firstSessionDate split, so each player counts once
+        try:
+            _chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]
+            _ans = _runs(s, [{"dateRanges": ch, "metrics": [{"name": "activeUsers"}], "dimensionFilter": fil, "limit": 1000} for ch in _chs])
+            for ch, rows in zip(_chs, _ans):
+                for r in rows:
+                    k = r[0][-1] if len(ch) > 1 else ch[0]["name"]
+                    if (k, "all") in players:
+                        players[(k, "all")]["n"] = int(r[1][0])
+        except RuntimeError as x:
+            if not extra or "limited to 9" not in str(x):
+                raise
         # Guy, Dec 8: "Can some of these empty cards fallback on firebase": sessions + foreground time for the Apple cards on days Apple hasn't posted (Today/Yesterday)
         ses = {}
         for d, v in q([], ["sessions", "userEngagementDuration", "activeUsers"]):
