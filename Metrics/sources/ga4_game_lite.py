@@ -466,6 +466,13 @@ def fetch(keys_dir, today):
             group = lambda vs, ds: {"andGroup": {"expressions": [newer, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": vs}}}, {"filter": {"fieldName": "firstSessionDate", "inListFilter": {"values": ds}}}]}}
             cmp["since"] = since.isoformat()
             cmp["new"] = reached(group([v for v in vers if _ver(v) >= COMPARE], dates(since, today)), dall, STEPS, True)
+            try:   # Dec 14 diagnostic (page 632 vs data check 621): the same step-1 filter as a plain count
+                _g = group([v for v in vers if _ver(v) >= COMPARE], dates(since, today)); _f1 = {"andGroup": {"expressions": [_g, l1of(_g), NO_CT]}}
+                _p = _run(s, {"dateRanges": [dall], "metrics": [{"name": "totalUsers"}, {"name": "activeUsers"}], "dimensionFilter": _f1})
+                _pd = _run(s, {"dateRanges": [dall], "dimensions": [{"name": "firstSessionDate"}], "metrics": [{"name": "totalUsers"}], "dimensionFilter": _f1, "limit": 500})
+                print(f"NEWVER REPORT DIAG: funnel step 1 {cmp['new'].get('1')}, plain count [total, active] {[int(x) for x in _p[0][1]] if _p else None}, dall {dall}; by first day {sorted((k[0], int(v[0])) for k, v in _pd)}", flush=True)
+            except Exception as _e:
+                print(f"NEWVER REPORT DIAG failed: {_e}", flush=True)
             b0 = RELEASED.get(".".join(map(str, BASE))) or START
             cmp["base"], cmp["bsince"] = ".".join(map(str, BASE)), b0.isoformat()
             cmp["old"] = reached(group([v for v in vers if BASE <= _ver(v) < COMPARE], dates(b0, since - dt.timedelta(days=1))), dall, STEPS, True)

@@ -1034,7 +1034,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                 _tu = one((START, today), metrics=("totalUsers",), flt=_ff2)
                 _bd = {tuple(k): [int(v[0]), int(v[1])] for k, v in run((START, today), ["firstSessionDate"], ("activeUsers", "totalUsers"), _ff2)}
                 _nm = {tuple(k): int(v[0]) for k, v in run((START, today), ["firstSessionDate"], ("totalUsers",), AND(among("firstSessionDate", dates(since, today)), L1V, {"filter": {"fieldName": "appVersion", "inListFilter": {"values": [v for v in G.get("versions", []) if _ver(v) >= ver]}}}))}
-                print(f"NEWVER DIAG: page {X['cn']}, active {_cn_src}, total {_tu}; by first day [active,total] vs no-release-filter total: " + "; ".join(f"{k[0]}: {_bd.get(k)} / {_nm.get(k)}" for k in sorted(set(_bd) | set(_nm)) if _bd.get(k, [0, 0])[1] != _nm.get(k, 0) or _bd.get(k, [0, 0])[0] != _bd.get(k, [0, 0])[1]), flush=True)
+                print(f"NEWVER DIAG: page {X['cn']}, active {_cn_src}, total {_tu}; by first day [active,total] vs no-release-filter total: " + "; ".join(f"{k[0]}: {_bd.get(k)} / {_nm.get(k)}" for k in sorted(set(_bd) | set(_nm)) if _bd.get(k, [0, 0])[1] != _nm.get(k, 0) or _bd.get(k, [0, 0])[0] != _bd.get(k, [0, 0])[1]) + f"; all days {sorted((k[0], v[1]) for k, v in _bd.items())}", flush=True)
             except Exception as _e:
                 print(f"NEWVER DIAG failed: {_e}", flush=True)
         C.same("New players before the new version", X["co"], reach_of(1, AND(old, L1V), (START, today)), 1)
