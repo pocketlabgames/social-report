@@ -1390,7 +1390,7 @@ def views_section():
     vals = [V[d] for d in days]
     avg = [round(sum(vals[max(0, i - 6):i + 1]) / len(vals[max(0, i - 6):i + 1])) if i >= 6 else None for i in range(len(vals))]
     w1 = sum(vals[-7:]); w0 = sum(vals[-14:-7]) if len(vals) >= 14 else 0
-    data = {"labels": [f"{D(d).month}/{D(d).day}" for d in days], "full": [f"{D(d):%a %b} {D(d).day}" for d in days], "v": vals, "avg": avg}
+    data = {"labels": [f"{D(d).month}/{D(d).day}" for d in days], "full": [D(d).strftime("%a. %-m/%-d") for d in days], "v": vals, "avg": avg}
     js = """<script>window.VIEWSCHART = () => { const X = __DATA__, cv = document.getElementById('viewsc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';
  const ch = new Chart(cv, {type: 'bar', data: {labels: X.labels, datasets: [
