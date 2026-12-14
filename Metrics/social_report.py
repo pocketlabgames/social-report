@@ -1884,15 +1884,18 @@ def game_section():
                 if lo <= x <= hi:
                     return lab
             return GRP[0][0] if x < GRP[0][2] else None
-        PAL = ["#5BAE4A", "#C9A227", "#9B6BD1", "#12A4A4", "#E8833A", "#6C7BD9", "#D45D9B", "#E05A5A"]   # newest group first: fixed color by place from the newest group
+        PAL = ["#5BAE4A", "#C9A227", "#9B6BD1", "#12A4A4"]   # newest group first: fixed color by place from the newest group
+        NEW4 = GRP[::-1][:4]   # Guy, Dec 14: "always represent the last 4 major updates in color and anything older in gray"
+        OLD = "Before " + ".".join(map(str, NEW4[-1][1]))
+        grp = (lambda g0: lambda v: (lambda k: k if k is None or k in [a for a, _, _ in NEW4] else OLD)(g0(v)))(grp)
         seen = {grp(v) for d in days for v, n in (R.get(d) or {}).items() if n[0] or n[1]} - {None}
-        names = [lab for lab, _, _ in GRP[::-1] if lab in seen]   # newest first, only groups with videos in these days
-        allg = [lab for lab, _, _ in GRP[::-1]]
+        allg = [lab for lab, _, _ in NEW4] + [OLD]
+        names = [lab for lab in allg if lab in seen]   # newest first, only groups with videos in these days
         out = {k: {"w": [], "o": []} for k in names}
         for d in days:
             for k in names:
                 out[k]["w"].append(sum(n[0] for v, n in (R.get(d) or {}).items() if grp(v) == k)); out[k]["o"].append(sum(n[1] for v, n in (R.get(d) or {}).items() if grp(v) == k))
-        return {"names": names, "g": out, "c": [PAL[allg.index(k) % len(PAL)] if allg.index(k) < len(PAL) else "#b4b2a9" for k in names]}
+        return {"names": names, "g": out, "c": [PAL[allg.index(k)] if allg.index(k) < len(PAL) else "#b4b2a9" for k in names]}
     RWV = _rwv()
     LV = G.get("lv") or {}   # Guy, Nov 8: win rate per level (1.3.4+ lv_start_N / lv_win_N)
     lvn = sorted(int(k) for k, v in LV.items() if v.get("start"))

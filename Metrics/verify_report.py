@@ -543,6 +543,8 @@ def _check_game(C, page, keys, today, G, on_sale):
             _rw = G.get("rwv") or {}; _nd = len(_RX["g"][_RX["names"][0]]["w"]); _dd = [(today - dt.timedelta(days=_nd - 1 - i)).isoformat() for i in range(_nd)]   # Dec 13: the chart's own days (one per calendar day to today); sorted(rwv) skipped a day with no rows (Nov 20) and shifted every later day
             _bad = [d for i, d in enumerate(_dd) if sum(_RX["g"][k]["w"][i] for k in _RX["names"]) != sum(n[0] for n in (_rw.get(d) or {}).values())]
             C.true("Reward videos by version: each day's groups add up to all versions", not _bad, f"days off: {_bad[:5]}")
+            _col = [(k, c) for k, c in zip(_RX["names"], _RX["c"]) if c != "#b4b2a9"]; _gry = [k for k, c in zip(_RX["names"], _RX["c"]) if c == "#b4b2a9"]   # Guy, Dec 14: newest 4 groups in color, everything older one gray bar
+            C.true("Reward videos by version: at most 4 colored groups, older ones in one gray bar", len(_col) <= 4 and len(_gry) <= 1 and all(k.startswith("Before ") for k in _gry) and len(set(c for _, c in _col)) == len(_col), f"{list(zip(_RX['names'], _RX['c']))}")
     except Exception as _x:
         C.true("Reward videos by version check ran", False, f"{type(_x).__name__}: {str(_x)[:120]}")
     _isft = "won first try" in (tile("Win rate")[1] or "")   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try
