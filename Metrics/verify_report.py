@@ -539,11 +539,12 @@ def _check_game(C, page, keys, today, G, on_sale):
         _RX = json.loads(_rm.group(1)) if _rm else None
         if _RX and _RX["names"]:
             _gl = {x["label"] for x in (G.get("vx") or {}).values()} | set(G.get("vxwait") or []) | {(G.get("vf") or {}).get("label"), (G.get("pre") or {}).get("label")}
-            C.true("Reward videos by version: bars are Game stats version groups", all(k in _gl or k.startswith("Before ") or " to " in k for k in _RX["names"]) and "Older" not in _RX["names"], f"{_RX['names']}")
+            C.true("Reward videos by version: bars are Game stats version groups", all(k in _gl or k.startswith("Before ") or " to " in k or k == "1.7.5+" for k in _RX["names"]) and "Older" not in _RX["names"], f"{_RX['names']}")
             _rw = G.get("rwv") or {}; _nd = len(_RX["g"][_RX["names"][0]]["w"]); _dd = [(today - dt.timedelta(days=_nd - 1 - i)).isoformat() for i in range(_nd)]   # Dec 13: the chart's own days (one per calendar day to today); sorted(rwv) skipped a day with no rows (Nov 20) and shifted every later day
             _bad = [d for i, d in enumerate(_dd) if sum(_RX["g"][k]["w"][i] for k in _RX["names"]) != sum(n[0] for n in (_rw.get(d) or {}).values())]
             C.true("Reward videos by version: each day's groups add up to all versions", not _bad, f"days off: {_bad[:5]}")
             _col = [(k, c) for k, c in zip(_RX["names"], _RX["c"]) if c != "#b4b2a9"]; _gry = [k for k, c in zip(_RX["names"], _RX["c"]) if c == "#b4b2a9"]   # Guy, Dec 14: newest 4 groups in color, everything older one gray bar
+            C.true("Reward videos by version: 1.7.5+ is the newest group, 1.7.1 closed at 1.7.4", _RX["names"][0] == "1.7.5+" and "1.7.1+" not in _RX["names"], f"{_RX['names']}")   # Guy, Dec 14: "Update this section to include 1.7.5+"
             C.true("Reward videos by version: at most 4 colored groups, older ones in one gray bar", len(_col) <= 4 and len(_gry) <= 1 and all(k.startswith("Before ") for k in _gry) and len(set(c for _, c in _col)) == len(_col), f"{list(zip(_RX['names'], _RX['c']))}")
     except Exception as _x:
         C.true("Reward videos by version check ran", False, f"{type(_x).__name__}: {str(_x)[:120]}")

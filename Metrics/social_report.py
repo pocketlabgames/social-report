@@ -1880,6 +1880,8 @@ def game_section():
         VF0, VF1 = getattr(_gg, "VF", (1, 3, 11)), getattr(_gg, "VF_TO", (1, 3, 17))
         GRP = [("Before " + ".".join(map(str, VF0)), (0,), VF0[:2] + (VF0[2] - 1,)), (".".join(map(str, VF0)) + " to " + ".".join(map(str, VF1)), VF0, VF1)] + \
               [(L or ".".join(map(str, X)) + "+", X, H or (999,)) for X, H, L in VXG]   # same names and ranges as the Game stats version filter
+        if GRP[-1][1] == (1, 7, 1):   # Guy, Dec 14: "Update this section to include 1.7.5+" (this chart only): 1.7.1+ closes at 1.7.4
+            GRP = GRP[:-1] + [("1.7.1 to 1.7.4", (1, 7, 1), (1, 7, 4)), ("1.7.5+", (1, 7, 5), (999,))]
         def grp(v):
             x = vk(v)
             for lab, lo, hi in GRP:
@@ -1892,7 +1894,7 @@ def game_section():
         grp = (lambda g0: lambda v: (lambda k: k if k is None or k in [a for a, _, _ in NEW4] else OLD)(g0(v)))(grp)
         seen = {grp(v) for d in days for v, n in (R.get(d) or {}).items() if n[0] or n[1]} - {None}
         allg = [lab for lab, _, _ in NEW4] + [OLD]
-        names = [lab for lab in allg if lab in seen]   # newest first, only groups with videos in these days
+        names = [lab for lab in allg if lab in seen or lab == NEW4[0][0]]   # newest first, only groups with videos in these days (Guy, Dec 14: the newest group always shows, even before its first video)
         out = {k: {"w": [], "o": []} for k in names}
         for d in days:
             for k in names:
