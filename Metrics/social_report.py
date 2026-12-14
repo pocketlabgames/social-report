@@ -1248,7 +1248,7 @@ def sources_section(est=None):
 
 def search_section(est=None, today=None):
     """Guy, Nov 17: App Store search, times shown (gray dotted, light gray fill, left axis) vs downloads from search
-    (solid blue, light blue fill, right axis), with a projection to the next Sunday. Projection: each day = the same weekday
+    (solid blue, light blue fill, right axis), with a projection through today + 3 days (Guy, Dec 14; was the next Sunday). Projection: each day = the same weekday
     last week; low = no growth, high = last week's growth (Mon-Sat and Sunday grown separately), line = halfway;
     downloads = times shown x last 7 days' download rate."""
     SS = json.load(open(SSPLIT)) if os.path.exists(SSPLIT) else {}
@@ -1270,10 +1270,8 @@ def search_section(est=None, today=None):
     gs = (g(wk1, True) / g(wk0, True)) if g(wk0, True) else 1.0
     gw, gs = max(1.0, min(gw, 3.0)), max(1.0, min(gs, 3.0))
     rate = sum(dl.get(d, 0) for d in wk1) / max(1, sum(imp.get(d, 0) for d in wk1))
-    end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)   # through the next Sunday
     today = today or dt.date.today()
-    if end < today:
-        end = today + dt.timedelta(days=(6 - today.weekday()) % 7)
+    end = today + dt.timedelta(days=3)   # Guy, Dec 14: "generate today's estimate and the next three days ... dynamic": rolls forward every run (was: through the next Sunday)
     proj = []
     x = D(last) + dt.timedelta(days=1)
     while x <= end:
@@ -1375,7 +1373,7 @@ def search_section(est=None, today=None):
     legend = (f"<span class='lg'>{s1}Times shown in search (left)</span><span class='lg'>{s2}Downloads from search (right; = Search + Social est. in the chart above)</span>"
               f"<span class='lg'>{s4}Estimated (until Apple posts)</span><span class='lg'>{s3}Projected</span>")
     return (f"<h2 class='sh' id='sec-search'>App Store search</h2><div class='lgs' style='margin-top:6px'>{legend}</div>"
-            f"<div class='chart' style='height:300px'><canvas id='srchc' role='img' aria-label='App Store search: times shown and downloads per day, with a projection to next Sunday'></canvas></div>{RNG('rngh')}"
+            f"<div class='chart' style='height:300px'><canvas id='srchc' role='img' aria-label='App Store search: times shown and downloads per day, with a projection through the next 3 days'></canvas></div>{RNG('rngh')}"
             f"<p class='sub' style='margin:4px 0 14px'>{note}</p>{js}")
 
 

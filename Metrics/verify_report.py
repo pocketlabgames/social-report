@@ -1095,10 +1095,9 @@ def _check_search_chart(C, page):
     D = dt.date.fromisoformat; last = days[-1]
     w = lambda k, sun: sum(imp.get((D(last) - dt.timedelta(days=i + k)).isoformat(), 0) for i in range(7) if ((D(last) - dt.timedelta(days=i + k)).weekday() == 6) == sun)
     f = lambda sun: max(1.0, min(w(0, sun) / w(7, sun), 3.0)) if w(7, sun) else 1.0
-    end = D(last) + dt.timedelta(days=(6 - D(last).weekday()) or 7)
     _td = dt.date.today() if not hasattr(C, "today") else C.today
-    if end < _td:   # Dec 14: past Sunday already gone -> the next Sunday, as the chart does
-        end = _td + dt.timedelta(days=(6 - _td.weekday()) % 7)
+    end = _td + dt.timedelta(days=3)   # Guy, Dec 14: projection = today + the next 3 days, rolling every run
+    C.true("Search projection ends 3 days after today", X["full"][-1].endswith(f" {end.month}/{end.day}"), f"last day {X['full'][-1]}, want {end}")
     def base(x):   # the same weekday a week before; if Apple hasn't posted it yet, its own projected middle
         k = (x - dt.timedelta(days=7)).isoformat()
         if k in imp:
@@ -1108,8 +1107,8 @@ def _check_search_chart(C, page):
         fk = f(D(k).weekday() == 6)
         return round(base(D(k)) * (1 + fk) / 2)
     b = base(end)
-    C.same("Search projected Sunday (middle)", X["mid"][-1], round(b * (1 + f(True)) / 2), 0)
-    C.same("Search projected Sunday (high)", X["hi"][-1], round(b * f(True)), 0)
+    C.same("Search projected last day (middle)", X["mid"][-1], round(b * (1 + f(end.weekday() == 6)) / 2), 0)
+    C.same("Search projected last day (high)", X["hi"][-1], round(b * f(end.weekday() == 6)), 0)
 
 def _check_views(C, page, snap, prev, stale, errors, plats):
     C.true("Every source pulled", not errors, "; ".join(errors)[:300])
