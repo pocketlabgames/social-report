@@ -124,13 +124,41 @@ def fetch(keys_dir, today):
     reel_ids, fb, retention = set(), [], []
     reels = _all(f"{pid}/video_reels", pt, fields="id,description,created_time,permalink_url,length,views,post_id,"
                                                   "content_category,updated_time", limit=50)
+    import json as _json, threading as _th
+    _kf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cache", "meta-reel-insights.json")
+    try:
+        _keep = _json.load(open(_kf))
+    except Exception:
+        _keep = {}
+    _lk = _th.Lock()
     def reel_extra(v):
-        ins = {m["name"]: m["values"][0]["value"] for m in _get(f"{v['id']}/video_insights", pt).get("data", [])}
+        # Guy, Dec 14 ("Why do these errors keep happening?"): since Dec 13 11:40 PM a few reels a run (not the same ones)
+        # answer video_insights with Meta's "unexpected error", and one such reel failed all of Instagram + Facebook. Now: one more try,
+        # then only that reel keeps its last good insights (Metrics/cache/meta-reel-insights.json).
+        try:
+            try:
+                _r = _get(f"{v['id']}/video_insights", pt)
+            except RuntimeError as e0:
+                if "#80001" in str(e0) or "too many calls" in str(e0):
+                    raise
+                __import__("time").sleep(2); _r = _get(f"{v['id']}/video_insights", pt)
+            ins = {m["name"]: m["values"][0]["value"] for m in _r.get("data", [])}
+            with _lk:
+                _keep[v["id"]] = ins
+        except RuntimeError as e:
+            if "#80001" in str(e) or "too many calls" in str(e):
+                raise   # rate limit: the whole pull waits and retries as before
+            ins = _keep.get(v["id"]) or {}
+            print(f"WARN meta reel {v['id']} insights not answered ({str(e)[:80]}); using its last good numbers" if ins else f"WARN meta reel {v['id']} insights not answered ({str(e)[:80]}); left blank", flush=True)
         post = (_post_insights(f"{pid}_{v['post_id']}", pt) if not LITE else _post_insights_lite(f"{pid}_{v['post_id']}", pt)) if v.get("post_id") else {}
         return ins, post
 
     with ThreadPoolExecutor(WORKERS) as ex:
         extras = list(ex.map(reel_extra, reels))
+    try:
+        os.makedirs(os.path.dirname(_kf), exist_ok=True); _json.dump(_keep, open(_kf, "w"))
+    except Exception:
+        pass
     for v, (ins, post) in zip(reels, extras):
         reel_ids.add(str(v.get("post_id")))
         social = ins.get("post_video_social_actions") or {}
