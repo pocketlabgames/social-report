@@ -249,6 +249,7 @@ def fetch():
         for k in ("d1", "d7"):
             v = (_TA["d7|all"].get(k) or [0, 0])
             RET[k], RET[k + "_n"] = (round(v[0] / v[1] * 100, 1) if v[1] else None), v[1]
+            RET[k + "_span"] = v[2:4] if len(v) >= 4 else [None, None]   # Guy, Dec 14: show which start days the badge covers
     snap = {}
 
     def watch(d):   # views-weighted average watch time (s) over the posts that report one
@@ -1276,7 +1277,8 @@ def search_section(est=None, today=None):
     proj = []
     x = D(last) + dt.timedelta(days=1)
     while x <= end:
-        b = imp.get((x - dt.timedelta(days=7)).isoformat(), 0); f = gs if x.weekday() == 6 else gw
+        _bk = (x - dt.timedelta(days=7)).isoformat()   # Dec 14 (data check: Sunday 0 vs 2,165): when Apple lags 2+ days the base day is itself projected; use its middle
+        b = imp[_bk] if _bk in imp else next((q[2] for q in proj if q[0] == _bk), 0); f = gs if x.weekday() == 6 else gw
         proj.append((x.isoformat(), round(b), round(b * (1 + f) / 2), round(b * f)))
         x += dt.timedelta(days=1)
     days = sorted(imp)[-60:] + [p[0] for p in proj]
@@ -1393,7 +1395,7 @@ def game_section():
     for _pk, _pd in (("today", today), ("yest", today - dt.timedelta(days=1))):
         _tp = (((G.get("tiles") or {}).get("all") or {}).get(_pk + "|all") or {}).get("players")
         if _tp is not None and _pd.isoformat() in D:
-            D[_pd.isoformat()] = {**D[_pd.isoformat()], "players": _tp}
+            D[_pd.isoformat()] = {**D[_pd.isoformat()], "players": _tp + (D[_pd.isoformat()].get("late") or 0)}   # Dec 14 (9 vs 13): keep the RevenueCat first opens added at load, like the card
     while len(days) > 1 and not D[days[0]]:   # start at the first day with data
         days.pop(0)
     W, P = G.get("week", {}), G.get("week", {}).get("players", 0)
@@ -2511,7 +2513,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             un, ua = int(REVIEWS.get("us_n") or 0), REVIEWS.get("us_avg")   # Guy, Nov 26: "only display US ratings in the top card. Clicking it shows a list of ratings by country but only for countries with ratings"
             right += f"<div class='dayt rclick' title='{html.escape(tip)} Click for ratings by country.'>{un:,}{f' · {ua:.1f}★' if ua is not None and un else ''} {lab('US ratings', 'US Ratings')}</div>"
         if RET.get("d1") is not None:   # Guy, Oct 26: Firebase next-day return of new players (last 7 complete days)
-            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + " (Firebase, last 7 complete days)"
+            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + (lambda a, b: f" (new players who started {dt.date.fromisoformat(a).strftime('%b %-d')}–{dt.date.fromisoformat(b).strftime('%-d')}, back the next day by {(dt.date.fromisoformat(b) + dt.timedelta(days=1)).strftime('%b %-d')}; today not counted)" if a and b else " (last 7 complete days; today not counted)")(*(RET.get("d1_span") or [None, None]))
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
