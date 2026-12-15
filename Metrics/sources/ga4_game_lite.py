@@ -599,6 +599,19 @@ def fetch(keys_dir, today):
         def reach(lv):   # plain counts; for "new" an upper bound (reinstalls included), see half_new
             if lv not in cache:
                 cache[lv] = add(q([], ["activeUsers"], GE(lv))) if any(x >= lv for x in every) else {}
+                # Dec 14 (data check: furthest-level players 292 vs 289): "all" = one question with no first-session-day split, so each player counts once
+                if cache[lv]:
+                    try:
+                        _chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]
+                        _ans = _runs(s, [{"dateRanges": ch, "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, GE(lv)), "limit": 1000} for ch in _chs])
+                        for ch, rows in zip(_chs, _ans):
+                            for r in rows:
+                                k = r[0][-1] if len(ch) > 1 else ch[0]["name"]
+                                if (k, "all") in cache[lv]:
+                                    cache[lv][(k, "all")]["n"] = int(r[1][0])
+                    except RuntimeError as x:
+                        if not extra or "limited to 9" not in str(x):
+                            raise
             return cache[lv]
         half, grp = {}, {}
         for sr, ls in lvl.items():
