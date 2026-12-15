@@ -1,5 +1,5 @@
 {
- "day": "2026-12-14",
+ "day": "2026-12-15",
  "rule": "v4 Dec 11: CT = New Haven area only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
@@ -49,6 +49,12 @@
    "Cupertino",
    "iPhone12,1",
    "27.0.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone12,8",
+   "27.2.1"
   ],
   [
    "California",
@@ -343,6 +349,12 @@
    "Sunnyvale",
    "iPhone99,10",
    "27.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
+   "iPhone99,7",
+   "26.5"
   ],
   [
    "Central Visayas",
