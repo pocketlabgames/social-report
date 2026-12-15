@@ -1194,7 +1194,7 @@ def sources_section(est=None):
     legend = ("".join(f"<span class='lg'>{sw(c)}{l} <b class='lgn' data-k='dl_{k}'>{sum(data['dl_' + k]):,}</b></span>" for k, l, c in src)
               + "<br>" + "".join(f"<span class='lg'>{sw(c)}{l} <b class='lgn' data-k='{k}' data-usd='1'>${sum(data[k]):,.2f}</b></span>" for k, l, c in ES))
     js = """<script>window.SRCCHART = () => { const X = __DATA__, cv = document.getElementById('srcc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;   // started by the main chart script (the password page writes this page in after 'load' has fired)
- const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(3);   // Guy, Dec 6: earnings three decimals
+ const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(2);   // Guy, Dec 15: two decimals everywhere (only today's top-card Earned keeps three)
  const html = i => { const dall = X.src.reduce((a, s) => a + X['dl_' + s.k][i], 0), t = X.ads[i] + X.iap[i];
   const rows = X.src.filter(s => X['dl_' + s.k][i]).sort((a, b) => X['dl_' + b.k][i] - X['dl_' + a.k][i]);   // Guy, Nov 6: most to least, no 0-download sources
   let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : X.est[i] != null ? (X.estx[i] ? n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (Apple hasn’t posted where they came from yet)' : '~' + n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (estimate, Apple hasn’t posted the day)') : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
@@ -2362,7 +2362,7 @@ EARN_JS = """
         {label: 'Purchases (App Store)', data: g.map(x => Math.round(x.p * 100) / 100), backgroundColor: '#2a78d6', borderRadius: 4, maxBarThickness: 60, stack: 'e'}]},
       options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
         plugins: {legend: {display: true, position: 'top', align: 'start', labels: {color: ink, boxWidth: 10, boxHeight: 10, generateLabels: c => c.data.datasets.map((d, i) => ({text: d.label + ' $' + (i ? tp : ta).toFixed(2), fillStyle: d.backgroundColor, strokeStyle: d.backgroundColor, fontColor: ink, datasetIndex: i}))}},
-        tooltip: {callbacks: {title: it => it.length && by === 'day' && window.DDD ? DDD((d => (d.getMonth() + 1) + '/' + d.getDate())(day(g[it[0].dataIndex].k))) : it.length ? it[0].label : '', label: c => c.dataset.label + ': $' + c.parsed.y.toFixed(3), footer: it => 'Total: $' + it.reduce((s, c) => s + c.parsed.y, 0).toFixed(3)}}},
+        tooltip: {callbacks: {title: it => it.length && by === 'day' && window.DDD ? DDD((d => (d.getMonth() + 1) + '/' + d.getDate())(day(g[it[0].dataIndex].k))) : it.length ? it[0].label : '', label: c => c.dataset.label + ': $' + c.parsed.y.toFixed(2), footer: it => 'Total: $' + it.reduce((s, c) => s + c.parsed.y, 0).toFixed(3)}}},
         scales: {x: {stacked: true, grid: {display: false}, ticks: {color: ink, autoSkip: true, maxRotation: 0}},
                  y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: ink, callback: v => '$' + v}}}}});
   };
@@ -2550,7 +2550,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
-            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.3f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days (today + 6 days before) · <b>${money['m']:,.2f}</b> in {money['month']}"   # Guy, Dec 7: 3 decimals only for today and yesterday
+            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.2f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days (today + 6 days before) · <b>${money['m']:,.2f}</b> in {money['month']}"   # Guy, Dec 7: 3 decimals only for today and yesterday
                      f" (ads ${money['mads']:,.2f} + App Store ${money['miap']:,.2f})</div>")
         v3now = {p: (snap.get(p) or {}).get("views_3s") for p in PLAT}
         v3b = {p: (day_base.get(p) or {}).get("views_3s") for p in PLAT} if day_base else {}
@@ -2950,7 +2950,7 @@ const YDL = {{id:'ysame', afterDatasetsDraw(ch) {{   // Guy, Oct 29: medium pale
   plugins:{{legend:{{display:false}}, tooltip:{{enabled:false, external:TT, itemSort:(a, b) => TTR(a) - TTR(b), callbacks:{{
    labelColor: c => ({{borderColor:'rgba(0,0,0,0)', backgroundColor: c.dataset.type === 'line' ? c.dataset.borderColor : c.dataset.backgroundColor, borderWidth:1, borderRadius:2}}),
    title: it => {{ const t = it.filter(c => c.dataset.type !== 'line' && c.dataset.stack !== 's').reduce((s, c) => s + (c.parsed.y || 0), 0); return (window.DDD ? DDD(it[0].label) : it[0].label) + ' · ' + sg(t) + ' views'; }},
-   label: c => c.dataset.stack === 's' ? 'Google Ads spend: $' + (c.parsed.y || 0).toFixed(2) : c.dataset.label === 'Earned' ? 'Earned: $' + c.parsed.y.toFixed(3) + (EP.has(c.dataIndex + O.v) ? ' (Ads only)' : '') + VSP(D.earned, c.dataIndex + O.v) : c.dataset.type === 'line' ? 'Installs: ' + (EST.has(c.dataIndex + O.v) ? '~' : '') + fmt(c.parsed.y) + (EST.has(c.dataIndex + O.v) ? ' (estimate)' : '') + VSP(D.installs, c.dataIndex + O.v) : c.dataset.label + ': ' + sg(c.parsed.y) }}}}}},
+   label: c => c.dataset.stack === 's' ? 'Google Ads spend: $' + (c.parsed.y || 0).toFixed(2) : c.dataset.label === 'Earned' ? 'Earned: $' + c.parsed.y.toFixed(2) + (EP.has(c.dataIndex + O.v) ? ' (Ads only)' : '') + VSP(D.earned, c.dataIndex + O.v) : c.dataset.type === 'line' ? 'Installs: ' + (EST.has(c.dataIndex + O.v) ? '~' : '') + fmt(c.parsed.y) + (EST.has(c.dataIndex + O.v) ? ' (estimate)' : '') + VSP(D.installs, c.dataIndex + O.v) : c.dataset.label + ': ' + sg(c.parsed.y) }}}}}},
   scales:{{x:{{stacked:true, grid:{{display:false}}, ticks:{{color:muted, maxRotation:0, autoSkip:false, font:{{size:12}}, callback(v) {{ return TWO(this.getLabelForValue(v).split(' ')[0]); }}}}}}, y:{{stacked:true, beginAtZero:true, min:0, grid:{{color:grid}}, ticks:{{color:muted, callback:v => v.toLocaleString()}}, title:{{display:true, text:'Views gained', color:muted}}}},
    ...(D.installs ? {{y2:{{position:'right', beginAtZero:true, grid:{{display:false}}, ticks:{{color:'#7B4FD6', precision:0}}, title:{{display:true, text:'Installs', color:'#7B4FD6'}}}}}} : {{}}),
    ...(D.earned ? {{y3:{{display:false, beginAtZero:true}}}} : {{}}),

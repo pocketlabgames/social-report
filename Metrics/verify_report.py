@@ -192,6 +192,9 @@ def _check_store(C, page, keys, today):
                            ("Earned last 7 days", r"yesterday · <b>\$([\d,.]+)</b> last 7 days[^<]* · <b>\$", both(week)), ("Earned this month", r"last 7 days[^<]* · <b>\$([\d,.]+)</b> in ", both(month)),
                            ("Earned from ads this month", r"\(ads \$([\d,.]+) \+ App Store", sum(ads.get(d, 0) for d in month)), ("Earned from App Store this month", r"App Store \$([\d,.]+)\)", sum(iap.get(d, 0) for d in month))):
         C.same(name, _num(pat, page), round(val, 2), 0.10)
+    # Guy, Dec 15: "dollar amounts all should have two decimals across the report except for the first value after 'earned' (today) in the top card"
+    _d3 = re.findall(r"\$[\d,]+\.\d{3}\b", re.sub(r"Earned: <b>\$[\d,.]+</b> today", "", page)) + re.findall(r"toFixed\(3\)", page)
+    C.true("Dollar amounts have two decimals (only today's top-card Earned has three)", not _d3, f"three-decimal amounts: {_d3[:5]}")
     # Guy, Dec 2: "Ads by type" and "Reward videos by type" income = AdMob (every network), all versions, all players; was the game's own late values ($0.01 vs AdMob)
     af = _admob_all_sources(keys, today - dt.timedelta(days=40), today, by_format=True)
     for per, ds in (("today", [td]), ("yest", [y]), ("d7", week)):
