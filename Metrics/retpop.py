@@ -94,9 +94,8 @@ def ranks_html():
         else:
             lines.append(f"○ The {len(new)} 🆕 ({', '.join(_esc(r[0]) for r in nb)}) were outside the top 250 at {_esc(pa)} and are back now.")
         lines.append(f"“{_esc(best[0])}” is the best 🆕 at #{best[1]}.")
-    out250 = sum(1 for r in rows if r[1] is None)
     tiles = cell(10, "Top 10") + cell(20, "Top 20") + cell(50, "Top 50") + cell(250, "Top 250")
-    extra = f"🆕 {len(new)} new · ❌ {len(lost)} dropped · ⚫ {out250} not in top 250 · {len(rows)} terms"
+    extra = f"🆕 {len(new)} new · ❌ {len(lost)} dropped · {len(rows)} terms"
     return (f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 6px'><h2 style='margin:0'>US search ranks</h2>"
             f"<span style='font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap'>{_esc(c.get('at') or '')} vs {_esc(pa)}</span></div>"
             f"<div class='rkg'>{tiles}</div><div class='sub' style='margin:6px 0 4px'>{extra}</div>"
