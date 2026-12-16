@@ -11,7 +11,8 @@ if grep -qx "$(TZ=America/New_York date '+%F %H')" "$(dirname "$0")/skip-runs.tx
 # Guy, Dec 15 ("Do both, skip 12-4 and hourly game stats"): Google Analytics' daily limit ran out at 9:40 PM. No runs midnight-4 AM Eastern;
 # the :40 run shows the :10 run's saved game stats (game=cache, no Google Analytics questions).
 if (( $(TZ=America/New_York date +%-H) < 4 )); then echo "$(date '+%F %T') midnight-4 AM: skipping this slot"; exit 0; fi
-GAME=pull; (( $(date +%-M) >= 30 )) && GAME=cache
+# Guy, Dec 16: runs every 15 min (:10 :25 :40 :55); game stats still pulled at :10 only until the stream answers today (Dec 17 on)
+GAME=pull; (( $(date +%-M) >= 20 )) && GAME=cache
 for i in {1..50}; do
   busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
   [[ "$busy" == "0" ]] && break

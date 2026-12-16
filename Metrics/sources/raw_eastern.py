@@ -24,6 +24,13 @@ FIRST = dt.date(2026, 11, 22)   # first Eastern day with a full raw record (Dec 
 LAST = dt.date(2026, 12, 12)    # last day GA4 counted on the old clock (the property switched to Eastern during Dec 12)
 TABLES = [(FIRST + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((LAST - FIRST).days + 2)]   # Nov 19 .. Dec 13
 RAW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "raw")
+# Guy, Dec 16 ("pull all data, store on GitHub, then query that data" / streaming export on): Dec 13 on, every day Google has exported is
+# answered here too, so Google Analytics' daily token limit stops capping the refreshes. Finished days (4+ days old, final) are saved in raw/
+# and committed; newer daily tables and today's streaming table (events_intraday_) go to raw/live/, fetched fresh every run, never committed.
+LIVE = os.path.join(RAW, "live")
+STREAM_FROM = dt.date(2026, 12, 17)   # streaming export started Dec 16 ~1:34 AM ET: a day read from its streaming table is whole from Dec 17
+FINAL_AFTER = 4                        # GA4 adds late events to a daily table for up to 72 h
+_LIVEDAYS = set()                      # days whose data came from a streaming table (no daily table yet)
 _LOCK = threading.Lock()
 _DB = [None, set()]   # connection, saved table suffixes
 _MEMO = {}   # Dec 13: SQL -> rows (saved days never change; a batch is worked out twice, see answer())
@@ -36,6 +43,8 @@ def _db():
     with _LOCK:
         files = sorted(glob.glob(os.path.join(RAW, "events-*.parquet")))
         have = {re.search(r"events-(\d{8})", f).group(1) for f in files}
+        lv = [f for f in sorted(glob.glob(os.path.join(LIVE, "events-*.parquet"))) if re.search(r"events-(\d{8})", f).group(1) not in have]
+        files += lv; have |= {re.search(r"events-(\d{8})", f).group(1) for f in lv}
         if _DB[0] is None or have != _DB[1]:
             con = duckdb.connect()
             if files:
@@ -53,6 +62,18 @@ def covered():
         d = FIRST + dt.timedelta(days=i)
         if d.strftime("%Y%m%d") in have and (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have and (d == FIRST or (d - dt.timedelta(days=1)).strftime("%Y%m%d") in have):
             out.add(d)
+    # Dec 16: Dec 13 on (property counts Eastern days): a day needs its own table and the next one (late events), today needs only its own
+    today = dt.datetime.now(dt.timezone.utc).astimezone(__import__("zoneinfo").ZoneInfo(TZ)).date()
+    try:
+        _LIVEDAYS.update(dt.date.fromisoformat(x) for x in json.load(open(os.path.join(LIVE, "streaming-days.json"))))
+    except Exception:
+        pass
+    ok = lambda d: d.strftime("%Y%m%d") in have and (d not in _LIVEDAYS or d >= STREAM_FROM)
+    d = LAST + dt.timedelta(days=1)
+    while d <= today:
+        if ok(d) and (d == today or (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have):
+            out.add(d)
+        d += dt.timedelta(days=1)
     return out
 
 
@@ -61,46 +82,65 @@ def fetch_missing(keys_dir, log=print):
     import pandas as pd
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import AuthorizedSession, Request
-    os.makedirs(RAW, exist_ok=True)
-    _db()
-    need = [t for t in TABLES if t not in _DB[1] and dt.datetime.strptime(t, "%Y%m%d").date() < dt.date.today()]
-    if not need:
-        return []
+    os.makedirs(LIVE, exist_ok=True)
     tok = os.path.join(keys_dir, "data-token.json")
     c = Credentials.from_authorized_user_file(tok)
     if not c.valid and c.refresh_token:
         c.refresh(Request())
     s = AuthorizedSession(c)
     B = "https://bigquery.googleapis.com/bigquery/v2/projects/beaker-lab"
+    # Dec 16: one free table list instead of a (billed) INFORMATION_SCHEMA query per day
+    tl = s.get(B + "/datasets/analytics_558070583/tables", params={"maxResults": 1000}, timeout=60).json()
+    names = {x["tableReference"]["tableId"] for x in tl.get("tables", [])}
+    today = dt.datetime.now(dt.timezone.utc).astimezone(__import__("zoneinfo").ZoneInfo(TZ)).date()
+    have = {re.search(r"events-(\d{8})", f).group(1) for f in glob.glob(os.path.join(RAW, "events-*.parquet"))}
+    jobs = []   # (source table, saved name, folder)
+    for n in sorted(names):
+        m = re.fullmatch(r"events_(\d{8})", n)
+        if m:
+            t = m.group(1); day = dt.datetime.strptime(t, "%Y%m%d").date()
+            if t in TABLES or day > LAST:
+                if (today - day).days >= FINAL_AFTER:
+                    if t not in have:
+                        jobs.append((n, t, RAW))
+                elif day > LAST:
+                    jobs.append((n, t, LIVE))
+    for n in sorted(names):   # streaming tables: only days with no daily table yet
+        m = re.fullmatch(r"events_intraday_(\d{8})", n)
+        if m and f"events_{m.group(1)}" not in names:
+            jobs.append((n, m.group(1), LIVE)); _LIVEDAYS.add(dt.datetime.strptime(m.group(1), "%Y%m%d").date())
+    for f in glob.glob(os.path.join(LIVE, "events-*.parquet")):   # live copies of days no longer in the job list (now final, or gone)
+        if not any(j[1] in f and j[2] == LIVE for j in jobs):
+            os.remove(f)
+    json.dump(sorted(d.isoformat() for d in _LIVEDAYS), open(os.path.join(LIVE, "streaming-days.json"), "w"))   # read by covered() in other processes (data check)
     got = []
-    for t in need:
-        ex = s.post(B + "/queries", json={"query": f"SELECT COUNT(*) FROM `beaker-lab.analytics_558070583.INFORMATION_SCHEMA.TABLES` WHERE table_name = 'events_{t}'", "useLegacySql": False, "timeoutMs": 60000}, timeout=90).json()
-        if int(((ex.get("rows") or [{"f": [{"v": 0}]}])[0]["f"][0]["v"]) or 0) == 0:
-            continue   # Google hasn't exported that day yet
+    for n, t, folder in jobs:
         sql = (f"SELECT event_timestamp ts, event_name, user_pseudo_id uid, is_active_user active, user_first_touch_timestamp ft, app_info.version ver, "
                f"geo.city city, geo.region region, geo.country country, device.mobile_os_hardware_model model, device.operating_system_version osv, "
                f"traffic_source.medium medium, TO_JSON_STRING(event_params) ep, TO_JSON_STRING(user_properties) up "
-               f"FROM `beaker-lab.analytics_558070583.events_{t}`")
+               f"FROM `beaker-lab.analytics_558070583.{n}`")
         r = s.post(B + "/queries", json={"query": sql, "useLegacySql": False, "timeoutMs": 120000, "maxResults": 50000}, timeout=180).json()
         if "jobReference" not in r:
             raise RuntimeError(f"BigQuery events_{t}: {str(r)[:200]}")
         jid, loc = r["jobReference"]["jobId"], r["jobReference"].get("location")
-        rows = []
+        rows = []; cols = []
         while True:
             while not r.get("jobComplete"):
                 r = s.get(f"{B}/queries/{jid}", params={"location": loc, "maxResults": 50000, "timeoutMs": 60000}, timeout=120).json()
-            names = [f["name"] for f in r["schema"]["fields"]] if r.get("schema") else names
+            cols = [f["name"] for f in r["schema"]["fields"]] if r.get("schema") else cols
             rows += [[c.get("v") for c in row["f"]] for row in r.get("rows", [])]
             if not r.get("pageToken"):
                 break
             r = s.get(f"{B}/queries/{jid}", params={"location": loc, "maxResults": 50000, "pageToken": r["pageToken"], "timeoutMs": 60000}, timeout=120).json()
-        _save(t, pd.DataFrame(rows, columns=names))
+        _save(t, pd.DataFrame(rows, columns=cols), folder)
         got.append(t)
-        log(f"RAW EASTERN: saved events_{t} ({len(rows):,} events)")
+        log(f"RAW EASTERN: saved {n} ({len(rows):,} events){' (live)' if folder == LIVE else ''}")
+    with _LOCK:
+        _DB[0] = None   # reload with the new files
     return got
 
 
-def _save(t, df):
+def _save(t, df, folder=RAW):
     """One export table -> Metrics/raw/events-YYYYMMDD.parquet with flat columns and params as key/value lists."""
     import duckdb
     con = duckdb.connect()
@@ -110,7 +150,7 @@ def _save(t, df):
             v := coalesce(json_extract_string(x, '$.value.string_value'), json_extract_string(x, '$.value.int_value'), json_extract_string(x, '$.value.double_value'), json_extract_string(x, '$.value.float_value')))) ep,
         list_transform(CAST(json(coalesce(up, '[]')) AS JSON[]), lambda x: struct_pack(k := json_extract_string(x, '$.key'),
             v := coalesce(json_extract_string(x, '$.value.string_value'), json_extract_string(x, '$.value.int_value'), json_extract_string(x, '$.value.double_value'), json_extract_string(x, '$.value.float_value')))) up
-        FROM d) TO '{os.path.join(RAW, f"events-{t}.parquet")}' (FORMAT PARQUET)""")
+        FROM d) TO '{os.path.join(folder, f"events-{t}.parquet")}' (FORMAT PARQUET)""")
 
 
 # ---- GA4 question -> SQL --------------------------------------------------------------------------------------------------------------
