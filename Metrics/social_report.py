@@ -133,10 +133,15 @@ def fetch():
                 print(f"TIMING {m.__name__.split('.')[-1]}: {time.time() - t0:.0f}s", flush=True)   # build log only (Guy, Nov 20: why runs take 5+ min)
                 return got, None
             except Exception as e:
-                print(f"RETRY {m.__name__.split('.')[-1]} try {attempt}: {type(e).__name__} after {time.time() - t0:.0f}s", flush=True)   # build log only
-                if attempt == 3:
+                # Guy, Dec 16 ("fix the retry rule"): a bug in our code (NameError etc.) or a used-up Google limit ("Exhausted") fails the same way every
+                # try, and each try re-asked Google (Dec 16 9:18 AM run: 21,285 tokens, the hour's 14,000 project limit gone). Those stop at once.
+                fatal = isinstance(e, (NameError, AttributeError, TypeError, ImportError, SyntaxError)) or "Exhausted" in str(e)
+                print(f"RETRY {m.__name__.split('.')[-1]} try {attempt}: {type(e).__name__} after {time.time() - t0:.0f}s" + (" (not retried: code error or Google limit used up)" if fatal else ""), flush=True)   # build log only
+                if fatal:
+                    import traceback; traceback.print_exc()   # build log: where the code error is
+                if attempt == 3 or fatal:
                     msg = re.sub(r"(token|key|secret)=[^&\s'\"]+", r"\1=***", f"{type(e).__name__}: {e}", flags=re.I)   # never show keys
-                    return {}, f"{m.__name__.split('.')[-1]} (3 tries): {msg}"[:200]
+                    return {}, f"{m.__name__.split('.')[-1]} ({attempt} {'try' if attempt == 1 else 'tries'}): {msg}"[:200]
                 time.sleep(10 * attempt)
 
     INSTALLS.clear(); APPLE7.clear(); COUNTRIES.clear(); CFIRST.clear(); REVIEWS.clear(); MONEY.clear(); RCNEW.clear(); RCTX.clear(); GADS.clear(); METAADS.clear(); RET.clear(); ASCR.clear(); GAME.clear()
@@ -2584,7 +2589,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         updated = re.sub(r",? \d{4} · ", ", ", stamp)   # Guy, Nov 7: moved here from the page title line
         day_html = (f"<div class='day'><div class='dayl'>{head}</div><div class='dayv'>{big} <small>views</small> <small class='sub2'>(last updated: {e(updated)})</small>{sub}</div>"
                     f"<div class='dayr'>{right}</div><div class='dayp dayps'>{parts}</div>{inst}</div>" + PIN_JS)
-    stale_html = "".join(f"<p class='warn'>{NAME[p]} couldn’t be pulled after 3 tries, so its numbers are from the last good check ({e(t)}).</p>" for p, t in stale.items())
+    stale_html = "".join(f"<p class='warn'>{NAME[p]} couldn’t be pulled, so its numbers are from the last good check ({e(t)}).</p>" for p, t in stale.items())
     stale_html += "".join(f"<p class='warn'>⚠️ {e(x)}</p>" for x in CHECKS)
     if len(snap) == len(PLAT) and not stale:   # keep the last complete run (Mac report cache)
         os.makedirs(os.path.dirname(LAST), exist_ok=True)
