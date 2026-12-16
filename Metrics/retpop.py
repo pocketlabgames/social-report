@@ -38,7 +38,7 @@ def terms_html():
         elif now is None and before is not None:
             em, ch = "❌", "dropped out"; lost += 1
         elif now is None:
-            em, ch = "⚫", "not in top 250"
+            em, ch = "⚫", ""   # Guy, Dec 16: "not in top 250" is implied by the — rank
         elif now < before:
             if small(before - now, before): em, ch = "🔵▲", f"{before - now}"; sup += 1
             else: em, ch = "🟢▲", f"{before - now}"; up += 1
