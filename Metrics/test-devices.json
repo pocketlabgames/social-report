@@ -1,5 +1,5 @@
 {
- "day": "2026-12-15",
+ "day": "2026-12-16",
  "rule": "v4 Dec 11: CT = New Haven area only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
@@ -65,14 +65,32 @@
   [
    "California",
    "Cupertino",
+   "iPhone16,1",
+   "27.3"
+  ],
+  [
+   "California",
+   "Cupertino",
    "iPhone16,2",
    "27.2.1"
   ],
   [
    "California",
    "Cupertino",
+   "iPhone16,2",
+   "27.3"
+  ],
+  [
+   "California",
+   "Cupertino",
    "iPhone17,1",
    "27.2.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone17,1",
+   "27.3"
   ],
   [
    "California",
@@ -91,6 +109,12 @@
    "Cupertino",
    "iPhone17,2",
    "27.2.1"
+  ],
+  [
+   "California",
+   "Cupertino",
+   "iPhone17,2",
+   "27.3"
   ],
   [
    "California",
@@ -409,6 +433,12 @@
    "Ho Chi Minh City",
    "iPhone16,2",
    "27.0.1"
+  ],
+  [
+   "Kabul",
+   "Kabul",
+   "iPad15,7",
+   "26.5"
   ],
   [
    "Kabul",
