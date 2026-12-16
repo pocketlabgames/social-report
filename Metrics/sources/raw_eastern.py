@@ -383,6 +383,7 @@ def report(body, today, ask_ga4=None):
             rows = _split(body, today, ask_ga4) if ask_ga4 else None
             if rows is None:
                 return None
+    rows = [r for r in rows if any(float(m or 0) for m in r[1])]   # Dec 16: GA4 leaves out rows whose numbers are all 0 (versions/first days with 0 players)
     rows, total = _order(rows, body)
     return {"rows": [{"dimensionValues": [{"value": v} for v in r[0]], "metricValues": [{"value": str(int(m)) if float(m).is_integer() else str(m)} for m in r[1]]} for r in rows],
             "rowCount": total, "metadata": {"timeZone": TZ, "dataSource": "raw-eastern"}}
