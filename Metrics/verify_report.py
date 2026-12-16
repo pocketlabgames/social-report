@@ -1140,7 +1140,7 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
     page = open(html_path, encoding="utf-8").read()
     C = Checks()
     for name, step in (("Views", lambda: _check_views(C, page, snap, prev, stale, errors, plats)), ("App Store, downloads and money", lambda: C.__setattr__("on_sale", _check_store(C, page, keys, today))),
-                       ("Game stats", lambda: _check_game(C, page, keys, today, G, getattr(C, "on_sale", None) or _on_sale(keys))), ("Social (est.)", lambda: _check_social_split(C, page)), ("App Store search", lambda: _check_search_chart(C, page)), ("Download sources", lambda: _check_sources(C))):
+                       ("Game stats", lambda: None if (G or {}).get("_hourly") else _check_game(C, page, keys, today, G, getattr(C, "on_sale", None) or _on_sale(keys))), ("Social (est.)", lambda: _check_social_split(C, page)), ("App Store search", lambda: _check_search_chart(C, page)), ("Download sources", lambda: _check_sources(C))):
         try:
             step()
         except Exception as e:

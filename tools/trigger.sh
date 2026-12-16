@@ -8,6 +8,10 @@ GH=/opt/homebrew/bin/gh; R=pocketlabgames/social-report
 if [[ "$(date +%F)" == "2026-12-13" && "$(date +%M)" -lt 30 ]]; then echo "$(date '+%F %T') Dec 13: :40 only; skipping this slot"; exit 0; fi
 # Guy, Dec 13: hours listed in tools/skip-runs.txt are skipped ("skip the next two hourly runs")
 if grep -qx "$(TZ=America/New_York date '+%F %H')" "$(dirname "$0")/skip-runs.txt" 2>/dev/null; then echo "$(date '+%F %T') hour listed in skip-runs.txt; skipping this slot"; exit 0; fi
+# Guy, Dec 15 ("Do both, skip 12-4 and hourly game stats"): Google Analytics' daily limit ran out at 9:40 PM. No runs midnight-4 AM Eastern;
+# the :40 run shows the :10 run's saved game stats (game=cache, no Google Analytics questions).
+if (( $(TZ=America/New_York date +%-H) < 4 )); then echo "$(date '+%F %T') midnight-4 AM: skipping this slot"; exit 0; fi
+GAME=pull; (( $(date +%-M) >= 30 )) && GAME=cache
 for i in {1..50}; do
   busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
   [[ "$busy" == "0" ]] && break
@@ -18,4 +22,4 @@ done
 busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
 if [[ "$busy" != "0" && -n "$busy" ]]; then echo "$(date '+%F %T') still busy after 25 min; skipping this slot"; exit 0; fi
 echo "$(date '+%F %T') starting"
-$GH workflow run report.yml -R $R -f source=mac && sleep 5 && $GH run list -R $R -w report.yml -L 1 --json url --jq '.[0].url'
+$GH workflow run report.yml -R $R -f source=mac -f game=$GAME && sleep 5 && $GH run list -R $R -w report.yml -L 1 --json url --jq '.[0].url'

@@ -12,6 +12,11 @@ on:
         description: "mac (the :10/:40 trigger) or guy (Guy asked); anything else is skipped"
         required: false
         default: "other"
+      game:
+        # Guy, Dec 15 ("hourly game stats"): the :40 Mac trigger sends game=cache (no Google Analytics; the :10 run's game stats)
+        description: "cache = show the last saved game stats"
+        required: false
+        default: "pull"
 permissions:
   actions: read
   contents: write
@@ -33,7 +38,11 @@ jobs:
       # Guy, Dec 13: the backup cron skips hours listed in tools/skip-runs.txt (no Google Analytics used; the last page stays live)
       - name: Skip window
         if: github.event_name == 'schedule'
-        run: if grep -qx "$(TZ=America/New_York date '+%F %H')" tools/skip-runs.txt; then echo SKIP=1 >> "$GITHUB_ENV"; touch Metrics/ga4-failed.flag; echo "hour listed in skip-runs.txt"; fi
+        run: |
+          if grep -qx "$(TZ=America/New_York date '+%F %H')" tools/skip-runs.txt; then echo SKIP=1 >> "$GITHUB_ENV"; touch Metrics/ga4-failed.flag; echo "hour listed in skip-runs.txt"; fi
+          # Guy, Dec 15 ("skip 12-4"): no scheduled runs midnight to 4 AM Eastern; the backup cron (:40) shows saved game stats
+          if [ "$(TZ=America/New_York date '+%H')" -lt 4 ]; then echo SKIP=1 >> "$GITHUB_ENV"; touch Metrics/ga4-failed.flag; echo "midnight-4 AM: skipped"; fi
+          echo GAME_FROM_CACHE=1 >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,6 +58,7 @@ jobs:
         env:
           REPORT_SITE: "1"
           TZ: America/New_York
+          GAME_FROM_CACHE: ${{ inputs.game == 'cache' && '1' || env.GAME_FROM_CACHE }}
           CHECK_LATER: "1"   # Guy, Dec 1: the data check runs after the page is live (last step), same check
         run: python social_report.py --no-open
       - name: Encrypt

@@ -134,9 +134,12 @@ def fetch():
         srcs.append(money_lite)
     if rc_lite and os.path.exists(os.path.join(KEYS, "revenuecat-key.txt")):
         srcs.append(rc_lite)
-    if ga4_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")):
+    # Guy, Dec 15 ("Do both, skip 12-4 and hourly game stats"): Google's daily limit (200,000 tokens) ran out at 9:40 PM with a full pull every
+    # 30 min. The :40 run (GAME_FROM_CACHE=1) skips both Google Analytics pulls and shows the :10 run's saved game stats.
+    HOURLY = os.environ.get("GAME_FROM_CACHE") == "1" and os.path.exists(GAMEC)
+    if ga4_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")) and not HOURLY:
         srcs.append(ga4_lite)
-    if ga4_game_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")):
+    if ga4_game_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")) and not HOURLY:
         srcs.append(ga4_game_lite)
     if asc_ret_lite and os.path.exists(os.path.join(KEYS, "asc-metrics.json")):
         srcs.append(asc_ret_lite)
@@ -226,7 +229,7 @@ def fetch():
         except Exception: pass
     elif os.path.exists(GAMEC):
         try:
-            c = json.load(open(GAMEC)); GAME.update(c["game"]); GAME["_stale"] = c["at"]
+            c = json.load(open(GAMEC)); GAME.update(c["game"]); GAME["_hourly" if HOURLY else "_stale"] = c["at"]
             if not RET: RET.update(c.get("ret") or {})
         except Exception: pass
     # Guy, Dec 12 ("How many players are active today? 46? 37? Mistakes like this shouldn't happen"): ONE number for today's players, used by every
@@ -2046,6 +2049,8 @@ def game_section():
   + `<div class="ctt-r">${n(X.stir_nt[i])} Super Stir · ${n(X.solve_nt[i])} Super Solve · ${pl(X.purchase_ok[i], 'purchase')}</div>`, [avgLn]);
  if (gdc && window.RANGE) RANGE(gdc, X.labels, X.players, document.getElementById('rngg'), document.getElementById('rnggl')); }; </script>""".replace("__DATA__", json.dumps(data))
     stale_note = f"<p class='sub' style='color:#C0392B'>Google Analytics didn't answer this run; showing the last numbers from {e(GAME['_stale'])}.</p>" if GAME.get("_stale") else ""
+    if GAME.get("_hourly"):   # Guy, Dec 15: game stats refresh once an hour (at :10)
+        stale_note = f"<p class='sub'>Game stats from {e(GAME['_hourly'])} (they refresh once an hour).</p>"
     return (f"<style>.sh3{{font-size:18px;margin:22px 0 4px}} .gst{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 18px}} "
             f".gt{{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px}} .gt b{{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}} "
             f".gctl{{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;vertical-align:middle}} .gctl>*{{margin:0!important}} @media(max-width:640px){{.gctl{{display:flex;margin-top:8px}}}}"
