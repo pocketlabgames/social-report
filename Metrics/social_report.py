@@ -57,6 +57,17 @@ RCNEW = {}      # {date: RevenueCat new customers (first opens)} for the same-da
 APPLE7 = {}     # Guy, Dec 12: Game stats' All versions / Last 7 days Apple cards, reused by the Retention card so both show the same numbers
 
 
+
+def WIL_(a, n):
+    """Guy, Dec 16 ("add error ranges"): 95% Wilson range for a return rate (a of n came back). Small groups swing a lot: 30% of 25 could really be 16-50%."""
+    if not n:
+        return ""
+    import math
+    z = 1.96; p = a / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    lo, hi = max(0.0, c - h) * 100, min(1.0, c + h) * 100
+    f = (lambda x: f"{x:.1f}") if hi < 10 else (lambda x: f"{x:.0f}")
+    return f"likely {f(lo)}–{f(hi)}%"
+
 def purch(d):   # Guy, Dec 12 ("review every metric"): ONE purchases count per day for the card, its pop-up and both charts: Apple's sales report
     """where Apple has posted the day, else RevenueCat (Apple posts a day late)."""
     m = MONEY.get(d) or {}
@@ -254,7 +265,8 @@ def fetch():
     if _TA.get("d7|all"):
         _rows = lambda k: sorted({r[0]: r for p in ("last|all", "month|all", "d7|all") for r in ((_TA.get(p) or {}).get(k) or []) if r[1]}.values())
         RET["d1days"] = json.dumps({r[0]: [r[1], r[2]] for r in _rows("d1d")}); RET["d7rows"] = _rows("d7d")
-        for k in ("d1", "d7"):
+        RET["d28rows"] = _rows("d28d")
+        for k in ("d1", "d7", "d28"):
             v = (_TA["d7|all"].get(k) or [0, 0])
             RET[k], RET[k + "_n"] = (round(v[0] / v[1] * 100, 1) if v[1] else None), v[1]
             RET[k + "_span"] = v[2:4] if len(v) >= 4 else [None, None]   # Guy, Dec 14: show which start days the badge covers
@@ -1640,7 +1652,7 @@ def game_section():
                 return ("—", name, "no new players to count yet")
             a, b = v[2], v[3]
             sp = mdx(a) + ("" if a == b else "–" + dt.date.fromisoformat(b).strftime('%-d' if a[:7] == b[:7] else '%b %-d'))
-            return (f"{v[0] / v[1] * 100:.1f}%", name, f"{v[0]:,} of {v[1]:,} new players · started {sp}", days_pop(B.get(k + "d") or [], "Came back", v[:2] if view == "all" and per == "d7" and RET.get(k) is not None else None), name + " by start day")
+            return (f"{v[0] / v[1] * 100:.1f}%", name, f"{v[0]:,} of {v[1]:,} new players · started {sp} · {WIL_(v[0], v[1])}", days_pop(B.get(k + "d") or [], "Came back", v[:2] if view == "all" and per == "d7" and RET.get(k) is not None else None), name + " by start day")
         oc = B.get("outcome") or {}; tries = sum(x for k, x in oc.items() if k not in ("skip", "", "(not set)"))
         fw, fn = (B.get("ft") or [0, 0])[:2]   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try; per try before that
         kd = B.get("kind") or {}; ads = sum(kd.values())
@@ -1665,7 +1677,7 @@ def game_section():
         return [(f"{n:,}", "New players" if who == "new" else "Active players", (f"of {B.get('other', 0) + rcx:,} active players" if who == "new" else f"{nw:,} new") + late,
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
-                ret("d1", "Day-1 return"), ret("d7", "Day-7 return"),
+                ret("d1", "Day-1 return"), ret("d7", "Day-7 return"), ret("d28", "Day-28 return"),
                 ((pct(fw, fn), "Win rate", f"{fw:,} of {fn:,} levels won first try · 1.6.5+", win_pop(B), "Win rate by level") if fn else
                  (pct(oc.get("win", 0), tries), "Win rate", f"{oc.get('win', 0):,} of {tries:,} tries · a restart counts as a try" if tries else "no tries yet", win_pop(B), "Win rate by level")),
                 (f"{hf[0]}" if hf else "—", "Typical furthest level", f"half of {pl(hf[1])}{fbn} · top player {hf[2]:,}" if hf else "no players yet", lv_pop(B), "Players by furthest level"),
@@ -2427,7 +2439,9 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         if ASCR.get("d1") is not None and ASC_D1_ON:   # Guy, Oct 27: hidden until Apple's Retention page shows data (opt-in sample too small); Firebase is the day-1 number for now
             tiles.append((f"{ASCR['d1']:.0f}%", "Day-1 return", f"of {ASCR.get('d1_n', 0):,} new devices opened it again the next day (estimate)"))
         if RET.get("d7") is not None:   # Guy, Oct 27: Day-7 return from Firebase (all players)
-            tiles.append((f"{RET['d7']:.1f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 (Firebase)"))
+            tiles.append((f"{RET['d7']:.1f}%", "Day-7 return", f"of {int(RET.get('d7_n') or 0):,} new players came back on day 7 (Firebase) · {WIL_(round(RET['d7'] * (RET.get('d7_n') or 0) / 100), RET.get('d7_n') or 0)}"))
+        if RET.get("d28") is not None:   # Guy, Dec 16: Day-28 return (came back on day 28 itself), same method as Day-1 / Day-7
+            tiles.append((f"{RET['d28']:.1f}%", "Day-28 return", f"of {int(RET.get('d28_n') or 0):,} new players came back on day 28 (Firebase) · {WIL_(round(RET['d28'] * (RET.get('d28_n') or 0) / 100), RET.get('d28_n') or 0)}"))
         if APPLE7:   # Guy, Dec 12 ("review every metric"): the same three numbers as Game stats, All versions, Last 7 days
             tiles += [APPLE7[k] for k in ("Sessions per device", "Avg session", "Deletions") if k in APPLE7]
         elif ASCR.get("spd") is not None:
@@ -2556,7 +2570,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             un, ua = int(REVIEWS.get("us_n") or 0), REVIEWS.get("us_avg")   # Guy, Nov 26: "only display US ratings in the top card. Clicking it shows a list of ratings by country but only for countries with ratings"
             right += f"<div class='dayt rclick' title='{html.escape(tip)} Click for ratings by country.'>{un:,}{f' · {ua:.1f}★' if ua is not None and un else ''} {lab('US ratings', 'US Ratings')}</div>"
         if RET.get("d1") is not None:   # Guy, Oct 26: Firebase next-day return of new players (last 7 complete days)
-            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day" + (f" · Day-7: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + (lambda a, b: f" (new players who started {dt.date.fromisoformat(a).strftime('%b %-d')}–{dt.date.fromisoformat(b).strftime('%-d')}, back the next day by {(dt.date.fromisoformat(b) + dt.timedelta(days=1)).strftime('%b %-d')}; today not counted)" if a and b else " (last 7 complete days; today not counted)")(*(RET.get("d1_span") or [None, None]))
+            tip = f"Day-1: {RET['d1']:.1f}% of {int(RET.get('d1_n') or 0):,} new players came back the next day ({WIL_(round(RET['d1'] * (RET.get('d1_n') or 0) / 100), RET.get('d1_n') or 0)})" + (f" · Day-7: {RET['d7']:.1f}%" if RET.get("d7") is not None else "") + (f" · Day-28: {RET['d28']:.1f}%" if RET.get("d28") is not None else "") + (lambda a, b: f" (new players who started {dt.date.fromisoformat(a).strftime('%b %-d')}–{dt.date.fromisoformat(b).strftime('%-d')}, back the next day by {(dt.date.fromisoformat(b) + dt.timedelta(days=1)).strftime('%b %-d')}; today not counted)" if a and b else " (last 7 complete days; today not counted)")(*(RET.get("d1_span") or [None, None]))
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"

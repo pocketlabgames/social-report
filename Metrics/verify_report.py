@@ -649,6 +649,19 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.same("Day-7 return: came back (all versions)", n1(_t7[1], r"^([\d,]+) of"), _k7, 1)
     except Exception as _e7:
         C.fails.append(f"Day-7 check could not run: {type(_e7).__name__}: {_e7}"[:240])
+    try:   # Guy, Dec 16: All versions Day-28 tile, own pull (first days 29-35 days ago, back on day 28 itself)
+        _b28 = _k28 = 0
+        for i in range(29, 36):
+            _d = today - dt.timedelta(days=i); _key = _d.strftime("%Y%m%d")
+            if _d < dt.date(2026, 11, 1):
+                continue
+            _n, _k = funnel(_d, _d + dt.timedelta(days=28), [AND(has("firstSessionDate", _key), has("date", _key), L1V), among("date", [(_d + dt.timedelta(days=28)).strftime("%Y%m%d")])])
+            _b28 += _n; _k28 += _k
+        _t28 = tile("Day-28 return")
+        C.same("Day-28 return: new players (all versions)", n1(_t28[1], r"of ([\d,]+) new"), _b28, max(2, wobble(_b28)))
+        C.same("Day-28 return: came back (all versions)", n1(_t28[1], r"^([\d,]+) of"), _k28, 1)
+    except Exception as _e28:
+        C.fails.append(f"Day-28 check could not run: {type(_e28).__name__}: {_e28}"[:240])
     from sources import test_devices as _TD   # Dec 7 (Guy: "figure out the Google field limit"): every question fit under GA4's limit
     C.true("Every Google Analytics question fits the field limit (report 9, funnel 10)", not _TD.OVER, f"{len(_TD.OVER)} over: {_TD.OVER[:2]}")
     # Guy, Nov 21: Reminders on = new players (first opened in the last 7 days) with quiet (soft_provisional) or full reminders (soft_authorized / remind_allow)

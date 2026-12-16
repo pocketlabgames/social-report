@@ -201,7 +201,7 @@ except Exception:
 _KEEP_NEW = {}
 
 
-def _back(s, days, flt, until=None):
+def _back(s, days, flt, until=None, n_days=None):   # Guy, Dec 16: n_days=28 for the Day-28 tiles (came back on day 28 itself)
     """Guy, Nov 24: new players of each first day (YYYYMMDD) who played the next day, tied to the version they STARTED on (funnel: step 1 = first
     day on these versions, step 2 = next day). Before, anyone with that first day who came back on these or later versions was counted, so players
     who started on 1.3.18/19 were added to "1.3.11 to 1.3.17" (29 shown, really 16). With until set: came back on day 7 itself (Day-7 tiles; Guy, Dec 7)."""
@@ -210,7 +210,7 @@ def _back(s, days, flt, until=None):
     # Nov 27: step 1 also needs a level-1 event that first day (L1), so reinstalls that got their progress back are not "new players"
     def nxt(d):
         d0 = dt.datetime.strptime(d, "%Y%m%d").date()
-        a = d0 + dt.timedelta(days=7 if until else 1); n = a   # Guy, Dec 7: Day-7 = came back ON day 7 (was day 7 or later, which made recent start days look worse)
+        a = d0 + dt.timedelta(days=n_days or (7 if until else 1)); n = a   # Guy, Dec 7: Day-7 = came back ON day 7 (was day 7 or later, which made recent start days look worse)
         return {"filter": {"fieldName": "date", "inListFilter": {"values": [(a + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range((n - a).days + 1)]}}}, n
     return _fun(s, days, flt, nxt)
 
@@ -626,7 +626,7 @@ def fetch(keys_dir, today):
             grp[sr] = [reach(x).get(sr, {}).get("n", 0) if x > v[0] else top for x in GB]   # Guy, Nov 28: players by furthest level, groups GB (count = reached this group or higher)
         # first days: level 10 on day one, next day, day 7 (Dec 7: on day 7 itself)
         first = min(a for _, a, _ in PER); whole = {"startDate": first.isoformat(), "endDate": today.isoformat()}
-        first14 = max(START, min(first, today - dt.timedelta(days=14))); fw = {"startDate": first14.isoformat(), "endDate": today.isoformat()}
+        first14 = max(START, min(first, today - dt.timedelta(days=35)))   # Guy, Dec 16: back 35 days (was 14) so the Day-28 tiles have their start days; fw = {"startDate": first14.isoformat(), "endDate": today.isoformat()}
         two = lambda *f: {(d, d2): int(n) for (d, d2), (n,) in _run(s, {"dateRanges": [fw], "dimensions": [{"name": "firstSessionDate"}, {"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, INN("firstSessionDate", [key(d) for d in span(first14, today)]), *f), "limit": 100000})}
         # Nov 27: new players = first day on these versions AND a level-1 event that day (L1); level 10 = the same players (max level is per player)
         pair = two(L1); base = {d: n for (d, d2), n in pair.items() if d == d2}
@@ -638,13 +638,15 @@ def fetch(keys_dir, today):
         hi10 = {(d, d): n for d, n in _fun(s, _h, fil, lambda d: (AND(_m10, INN("date", [d])), D(d))).items()}
         W1 = {"today": span(max(START, today - dt.timedelta(days=1)), today - dt.timedelta(days=1)), "yest": span(max(START, today - dt.timedelta(days=2)), today - dt.timedelta(days=2)), "d7": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=2))}
         W7 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=8)), "d7": span(max(START, today - dt.timedelta(days=14)), today - dt.timedelta(days=8))}
+        W28 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=29)), today - dt.timedelta(days=29)), "d7": span(max(START, today - dt.timedelta(days=35)), today - dt.timedelta(days=29))}   # Guy, Dec 16: Day-28 = came back on day 28 itself (GameAnalytics' long benchmark)
         for k, a, b in PER:
             if k in ("month", "last"):
-                W1[k], W7[k] = span(a, min(b, today - dt.timedelta(days=2))), span(a, min(b, today - dt.timedelta(days=8)))
-        W1, W7 = ({k: [d for d in w if since <= d <= until] for k, w in W.items()} for W in (W1, W7))
+                W1[k], W7[k], W28[k] = span(a, min(b, today - dt.timedelta(days=2))), span(a, min(b, today - dt.timedelta(days=8))), span(a, min(b, today - dt.timedelta(days=29)))
+        W1, W7, W28 = ({k: [d for d in w if since <= d <= until] for k, w in W.items()} for W in (W1, W7, W28))
         n1 = sorted({key(d) for w in W1.values() for d in w if base.get(key(d))}); n7 = sorted({key(d) for w in W7.values() for d in w if base.get(key(d))})
         D = lambda k: dt.datetime.strptime(k, "%Y%m%d").date()
-        b1, b7 = _back(s, n1, fil), _back(s, n7, fil, until=today)   # Nov 27: every group through the funnel (step 1 = played level 1 on the first day); all versions used plain counts before
+        n28 = sorted({key(d) for w in W28.values() for d in w if base.get(key(d))})
+        b1, b7, b28 = _back(s, n1, fil), _back(s, n7, fil, until=today), _back(s, n28, fil, until=today, n_days=28)   # Nov 27: every group through the funnel (step 1 = played level 1 on the first day); all versions used plain counts before
         ret = lambda w, bk: [sum(min(bk.get(key(d), 0), base.get(key(d), 0)) for d in w), sum(base.get(key(d), 0) for d in w)] + ([w[0].isoformat(), w[-1].isoformat()] if w else [None, None])
         # reminders: new players of the period (counted up to today)
         # Nov 27: only new players who played level 1: funnel reminder status (sent at launch) -> level-1 event, first day in the period
@@ -716,11 +718,12 @@ def fetch(keys_dir, today):
                                     "kind": {**{x: n for x, n in g(kind).items() if x not in ("", "(not set)", "rewarded")}, "rewarded": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|"))}, "stir": g(sup).get("super_stir", 0), "solve": g(sup).get("super_solve", 0), "superu": g(supu).get("n", 0),
                                     "offers": sum(n for x, n in g(mv).items() if x.startswith("rewarded_offer_shown|")), "watched": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|")), "missed": sum(n for x, n in g(mv).items() if x.startswith("rewarded_unavailable|")), "watchu": g(mvu).get("n", 0),
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
-                                    "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7),
+                                    "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7), "d28": ret(W28[k], b28),
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], min(roff[k], NEWN[k] - min(NEWN[k], ron[k]))], "rfull": rfull[k],
                                     "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh), "pack": {"taps": g(pkt), "users": g(pku), "tp": g(tpe)},
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
+                                    "d28d": [[d.isoformat(), base.get(key(d), 0), min(b28.get(key(d), 0), base.get(key(d), 0))] for d in W28[k]],
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}
         return S
 
