@@ -58,6 +58,53 @@ def terms_html():
             "<style>/* Guy, Dec 13: Safari laid the table out wider than the pop-up (term column width:99% + nowrap pushed Change past the edge); fixed layout with set column widths, the only layout WebKit kept inside the pop-up (Dec 13, second try) */ .tmtab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px} .tmtab td{padding:5px 6px} .tmtab{width:100%;table-layout:fixed} .tmtab td:first-child{white-space:nowrap;overflow:hidden} .tmn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .tmc{color:var(--muted)} .tmtab td.tmt{text-align:left;white-space:normal;overflow-wrap:anywhere}</style>")
 
 
+def ranks_html():
+    """Guy, Dec 16: top of the ratings pop-up: how many search terms rank in the top 10 / 20 / 50 / 250 now vs the last check,
+    then the plain-English lines the search-terms session writes (drops, top-10 change, which 🆕 terms were just added)."""
+    try:
+        c = json.load(open(TERMS))
+    except Exception:
+        return ""
+    rows = [r for r in c.get("rows") or [] if r[1] != "ERR"]
+    if not rows:
+        return ""
+    pa = c.get("prev_at") or "the last check"
+    isn = lambda v: isinstance(v, int)
+    cnt = lambda i, n: sum(1 for r in rows if isn(r[i]) and r[i] <= n)
+    def cell(n, lab):
+        a, b = cnt(1, n), cnt(2, n); d = a - b
+        ch = f"<span style='color:{'#2E9E5B' if d > 0 else '#C0392B'}'>{'+' if d > 0 else ''}{d}</span>" if d else "<span class='tmc'>same</span>"
+        return f"<div class='gt'><b>{a}</b><span>{lab} · {ch}</span></div>"
+    new = [r for r in rows if isn(r[1]) and r[2] is None]
+    lost = [r for r in rows if r[1] is None and isn(r[2])]
+    added = set(c.get("added") or [])
+    lines = []
+    t10, p10 = cnt(1, 10), cnt(2, 10)
+    if lost:
+        lines.append(f"🔴 {len(lost)} dropped out of the top 250: {', '.join(_esc(r[0]) for r in lost)}. {t10} terms are in the top 10 ({'up' if t10 > p10 else 'down' if t10 < p10 else 'same as'} {p10} at {_esc(pa)}).")
+    else:
+        lines.append(f"🟢 Nothing dropped, and {t10} terms are now in the top 10" + (f", up from {p10} at {_esc(pa)}." if t10 > p10 else f", down from {p10} at {_esc(pa)}." if t10 < p10 else f", same as at {_esc(pa)}."))
+    if new:
+        na = [r for r in new if r[0] in added]; nb = [r for r in new if r[0] not in added]
+        best = min(new, key=lambda r: r[1])
+        if na and nb:
+            lines.append(f"○ {len(na)} of the {len(new)} 🆕 are terms you added. The other {len(nb)} ({', '.join(_esc(r[0]) for r in nb)}) were outside the top 250 at {_esc(pa)} and are back now.")
+        elif na:
+            lines.append(f"○ All {len(new)} 🆕 are terms you added.")
+        else:
+            lines.append(f"○ The {len(new)} 🆕 ({', '.join(_esc(r[0]) for r in nb)}) were outside the top 250 at {_esc(pa)} and are back now.")
+        lines.append(f"“{_esc(best[0])}” is the best 🆕 at #{best[1]}.")
+    out250 = sum(1 for r in rows if r[1] is None)
+    tiles = cell(10, "Top 10") + cell(20, "Top 20") + cell(50, "Top 50") + cell(250, "Top 250")
+    extra = f"🆕 {len(new)} new · ❌ {len(lost)} dropped · ⚫ {out250} not in top 250 · {len(rows)} terms"
+    return (f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:4px 0 6px'><h2 style='margin:0'>US search ranks</h2>"
+            f"<span style='font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap'>{_esc(c.get('at') or '')} vs {_esc(pa)}</span></div>"
+            f"<div class='rkg'>{tiles}</div><div class='sub' style='margin:6px 0 4px'>{extra}</div>"
+            f"<ul class='rkl'>{''.join(f'<li>{x}</li>' for x in lines)}</ul>"
+            "<style>.rkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .rkg .gt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}"
+            " .rkg .gt b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums} .rkg .gt span{font-size:12px;color:var(--muted)} .rkl{margin:6px 0 18px;padding-left:18px} .rkl li{margin:4px 0;line-height:1.4}</style>")
+
+
 def _series(days):
     """days: sorted [(date, new, back)] -> labels, new, back, day %, 7-start-day %"""
     ks = [d for d, _, _ in days]
