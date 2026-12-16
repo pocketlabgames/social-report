@@ -20,12 +20,14 @@ def _stars(app_id, today):
     """{country code: [ratings, average]} from Apple's public lookup; refreshed once a day, last good values kept on errors."""
     cache = json.load(open(RCACHE)) if os.path.exists(RCACHE) else {}
     by = cache.get("by", {})
-    if cache.get("date") == today.isoformat():
-        # Guy, Nov 18: a new rating waited ~a day for the next daily pass; recheck the US + countries that already have ratings every run (few lookups)
-        todo = sorted({"US"} | {c for c, v in by.items() if v and v[0]})
-    else:
-        cc = json.load(open(CCACHE)) if os.path.exists(CCACHE) else {}
-        todo = sorted({k for day in cc.values() for k in day} | {"US"})
+    # Guy, Nov 18: recheck the US + countries that already have ratings every run (few lookups).
+    # Guy, Dec 16: a Congo rating waited for the next daily pass (report said 14, store had 15). Every other country with a
+    # download is now checked in turns, 15 a run, so each one is rechecked about every 2 hours instead of once a day
+    cc = json.load(open(CCACHE)) if os.path.exists(CCACHE) else {}
+    rest = sorted({k for day in cc.values() for k in day} - {"US"} - {c for c, v in by.items() if v and v[0]})
+    i = cache.get("rot", 0) % max(len(rest), 1)
+    turn = (rest[i:] + rest[:i])[:15]
+    todo = sorted({"US"} | {c for c, v in by.items() if v and v[0]} | set(turn))
     # Guy, Nov 19: Apple's lookup servers disagreed (3 vs 2 US ratings, flipping every run from Nov 18). Countries with ratings
     # (and the US) are asked 5 times; the most common answer wins, a tie goes to the lower count (what the App Store showed)
     multi = {"US"} | {c for c, v in by.items() if v and v[0]}
@@ -45,7 +47,7 @@ def _stars(app_id, today):
         if got:
             n = min(got, key=lambda x: (-sum(1 for g in got if g[0] == x[0]), x[0]))[0]
             by[c] = [n, next(a for m, a in got if m == n)]
-    json.dump({"date": today.isoformat(), "by": by}, open(RCACHE, "w"), indent=0, sort_keys=True)
+    json.dump({"date": today.isoformat(), "by": by, "rot": i + len(turn)}, open(RCACHE, "w"), indent=0, sort_keys=True)
     return by
 
 
