@@ -71,7 +71,9 @@ def covered():
     ok = lambda d: d.strftime("%Y%m%d") in have and (d not in _LIVEDAYS or d >= STREAM_FROM)
     d = LAST + dt.timedelta(days=1)
     while d <= today:
-        if ok(d) and (d == today or (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have):
+        # Dec 16 (data check: Dec 15 players 43 raw vs 69 GA4): Google keeps adding late events to a day's export table for ~3 days, so a past
+        # day is answered from raw only once it is FINAL_AFTER days old (like the committed tables); newer days are asked of GA4; today = the stream
+        if ok(d) and (d == today or (d <= today - dt.timedelta(days=FINAL_AFTER) and (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have)):
             out.add(d)
         d += dt.timedelta(days=1)
     return out
