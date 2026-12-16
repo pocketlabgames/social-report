@@ -37,12 +37,12 @@ def grown(n):
     return max(5, n * 0.02)
 
 
-def _ftw(rows):   # Guy, Dec 5: (won first try = win + first_try 1 + help 0, tries that say first_try, skips left out) from lv_left rows (outcome, first_try, help)
+def _ftw(rows):   # Guy, Dec 16 ("regardless of attempts"): (levels won on any try, levels started = first tries, skips left out) from lv_left rows (outcome, first_try, help)
     w = n = 0
     for (o, f, h), (c,) in rows:
         if f in ("0", "1") and o not in ("skip", "", "(not set)"):
-            n += int(c); w += int(c) if (o == "win" and f == "1" and h == "0") else 0
-    return w, n
+            n += int(c) if f == "1" else 0; w += int(c) if o == "win" else 0
+    return w, max(w, n)
 
 
 LATE = 15   # Dec 13: events one phone sends late in one batch (Firebase sends when the app goes to the background); only allowed when the source is HIGHER and the period includes today
@@ -559,7 +559,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("App Store views chart shows every cached day with Apple's numbers", bool(_VX) and _VX["v"] == [_vc[d] for d in _vd], f"chart {(_VX or {}).get('v', [])[-3:]} vs cache {[_vc[d] for d in _vd][-3:]}")
     except Exception as _x:
         C.true("App Store views chart check ran", False, f"{type(_x).__name__}: {str(_x)[:120]}")
-    _isft = "won first try" in (tile("Win rate")[1] or "")   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try
+    _isft = "levels won" in (tile("Win rate")[1] or "")   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try
     C.true("Win rate: first try once 1.6.5+ sends it", _isft == (_ft0[1] > 0) or (not _isft and _ft0[1] <= 5), f"card {'first try' if _isft else 'per try'}, first-try tries {_ft0[1]}")
     if _isft:
         wins, tries = _ft0
@@ -735,7 +735,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             g_ = _wgn(int(k_)) if k_.isdigit() and int(k_) >= 1 else "Level not sent (older versions)" if k_ in ("", "(not set)") else "Events and other"
             x_ = _wg.setdefault(g_, [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
         if _isft:   # Dec 5: first-try card; the pop-up's rows stay per try, its first-try line = the card
-            C.true("Win rate pop-up: first-try line = the card", f"{n1(tile('Win rate')[1], r'^([\d,]+) of'):,} of {n1(tile('Win rate')[1], r'of ([\d,]+) levels'):,}</b> levels won first try" in ((re.search(r"<template class='lvt' data-t='Win rate by level'>(.*?)</template>", _s0, re.S) or [None, ""])[1] or ""), "first-try line missing")
+            C.true("Win rate pop-up: first-try line = the card", f"{n1(tile('Win rate')[1], r'^([\d,]+) of'):,} of {n1(tile('Win rate')[1], r'of ([\d,]+) levels'):,}</b> levels won" in ((re.search(r"<template class='lvt' data-t='Win rate by level'>(.*?)</template>", _s0, re.S) or [None, ""])[1] or ""), "first-try line missing")
         else:
             C.true("Win rate pop-up: total = the card", bool(_t) and (_i(_t[0]), _i(_t[1])) == (n1(tile("Win rate")[1], r"^([\d,]+) of"), n1(tile("Win rate")[1], r"of ([\d,]+) (?:tries|levels)")), f"{_t}")
         for g_, (w_, n_) in _wg.items():
@@ -911,7 +911,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.true(f"{nm}: RevenueCat first opens only on Today, all versions", (v == "all" and t == "today") or not (_lA or _lN), f"{_lA} / {_lN}")
             C.true(f"{nm}: both cards add the same first opens", _lA == _lN, f"{_lA} / {_lN}")
             C.same(f"{nm}: active players", (n1(g(A, "Active players")[0], r"([\d,]+)") or 0) - _lA, na, mvn(na)); C.same(f"{nm}: new players", (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN, nn, mvn(nn))
-            _fw, _fn = o.pop("_ft", (0, 0)); _isf = "won first try" in (g(A, "Win rate")[1] or "")
+            _fw, _fn = o.pop("_ft", (0, 0)); _isf = "levels won" in (g(A, "Win rate")[1] or "")
             C.true(f"{nm}: win rate is first try once 1.6.5+ sends it", _isf == (_fn > 0) or (not _isf and _fn <= 5), f"card {'first try' if _isf else 'per try'}, first-try tries {_fn}")
             _ww, _wt = (_fw, _fn) if _isf else (o.get("win", 0), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")))
             _gr = grown(_ww) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check

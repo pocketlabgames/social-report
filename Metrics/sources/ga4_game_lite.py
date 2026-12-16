@@ -709,7 +709,11 @@ def fetch(keys_dir, today):
             grp[(k, "new")] = [ex(x) if x <= ls[t0] else 0 for x in GB]
         def _ft(t, sk):   # Guy, Dec 5: [won first try (first_try 1, help 0), tries that say first_try, skips left out]
             w = sum(n for x, n in t.items() if x == "1|0")
-            return [w, max(w, sum(n for x, n in t.items() if x.split("|")[0] in ("0", "1")) - sum(n for x, n in sk.items() if x in ("0", "1")))]
+            # Guy, Dec 16 ("% won should be regardless of attempts"): + [levels won on any try, levels started]. lv_left = one per try of a frontier
+            # level; first_try 1 = its first try, so those (skips left out) = levels started; help is only sent on wins, so help 0/1 = a win.
+            won = sum(n for x, n in t.items() if x.split("|")[0] in ("0", "1") and x.split("|")[1:] and x.split("|")[1] in ("0", "1"))
+            st = sum(n for x, n in t.items() if x.split("|")[0] == "1") - sk.get("1", 0)
+            return [w, max(w, sum(n for x, n in t.items() if x.split("|")[0] in ("0", "1")) - sum(n for x, n in sk.items() if x in ("0", "1"))), won, max(won, st)]
         S = {}
         for k, a, b in PER:
             for who in ("all", "new"):
