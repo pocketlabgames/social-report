@@ -137,6 +137,11 @@ def fetch():
     # Guy, Dec 15 ("Do both, skip 12-4 and hourly game stats"): Google's daily limit (200,000 tokens) ran out at 9:40 PM with a full pull every
     # 30 min. The :40 run (GAME_FROM_CACHE=1) skips both Google Analytics pulls and shows the :10 run's saved game stats.
     HOURLY = os.environ.get("GAME_FROM_CACHE") == "1" and os.path.exists(GAMEC)
+    try:   # Dec 16: saved game stats from an earlier day would show that day under "Today" (1:20 AM run showed Dec 15's ad income as today's): pull fresh instead
+        if HOURLY and ((json.load(open(GAMEC))["game"].get("periods") or {}).get("today") or [""])[0] != dt.date.today().isoformat():
+            HOURLY = False; print("GAME FROM CACHE: saved game stats are from an earlier day; pulling fresh", flush=True)
+    except Exception:
+        HOURLY = False
     if ga4_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")) and not HOURLY:
         srcs.append(ga4_lite)
     if ga4_game_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")) and not HOURLY:
@@ -3173,7 +3178,8 @@ def main():
     bad = [x for x in errors if str(x).startswith(("ga4", "GA4"))]
     # Guy, Dec 15 ("Yes, add fallback"): when Google's DAILY limit is used up (no answer for hours), publish anyway with the last saved
     # game stats (game-cache.json, red "last numbers from ..." note on the page) so App Store, money and views stay fresh.
-    if bad and GAME.get("_stale") and all("tokens per day" in str(x) for x in bad):
+    _gday = ((GAME.get("periods") or {}).get("today") or [""])[0]   # Dec 16: only when the saved stats are today's (else "Today" would show an earlier day)
+    if bad and GAME.get("_stale") and _gday == dt.date.today().isoformat() and all("tokens per day" in str(x) for x in bad):
         print("PUBLISHED WITH SAVED GAME STATS from", GAME["_stale"], "(Google Analytics daily limit used up)")
         bad = []
     if bad:
