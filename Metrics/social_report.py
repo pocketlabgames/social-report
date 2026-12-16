@@ -3166,6 +3166,11 @@ def main():
     # publishing fallback numbers (Active players jumped on the 4:43 PM run after a GA4 429). The workflow skips publishing when this flag exists.
     flag = os.path.join(HERE, "ga4-failed.flag")
     bad = [x for x in errors if str(x).startswith(("ga4", "GA4"))]
+    # Guy, Dec 15 ("Yes, add fallback"): when Google's DAILY limit is used up (no answer for hours), publish anyway with the last saved
+    # game stats (game-cache.json, red "last numbers from ..." note on the page) so App Store, money and views stay fresh.
+    if bad and GAME.get("_stale") and all("tokens per day" in str(x) for x in bad):
+        print("PUBLISHED WITH SAVED GAME STATS from", GAME["_stale"], "(Google Analytics daily limit used up)")
+        bad = []
     if bad:
         open(flag, "w").write("\n".join(map(str, bad)))
         print("NOT PUBLISHED: Google Analytics pull failed, the site keeps the last good report:", "; ".join(map(str, bad))[:300])
