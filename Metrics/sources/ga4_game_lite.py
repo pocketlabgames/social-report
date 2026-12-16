@@ -626,7 +626,7 @@ def fetch(keys_dir, today):
             grp[sr] = [reach(x).get(sr, {}).get("n", 0) if x > v[0] else top for x in GB]   # Guy, Nov 28: players by furthest level, groups GB (count = reached this group or higher)
         # first days: level 10 on day one, next day, day 7 (Dec 7: on day 7 itself)
         first = min(a for _, a, _ in PER); whole = {"startDate": first.isoformat(), "endDate": today.isoformat()}
-        first14 = max(START, min(first, today - dt.timedelta(days=35)))   # Guy, Dec 16: back 35 days (was 14) so the Day-28 tiles have their start days; fw = {"startDate": first14.isoformat(), "endDate": today.isoformat()}
+        first14 = max(START, min(first, today - dt.timedelta(days=35))); fw = {"startDate": first14.isoformat(), "endDate": today.isoformat()}   # Guy, Dec 16: back 35 days (was 14) so the Day-28 tiles have their start days
         two = lambda *f: {(d, d2): int(n) for (d, d2), (n,) in _run(s, {"dateRanges": [fw], "dimensions": [{"name": "firstSessionDate"}, {"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, INN("firstSessionDate", [key(d) for d in span(first14, today)]), *f), "limit": 100000})}
         # Nov 27: new players = first day on these versions AND a level-1 event that day (L1); level 10 = the same players (max level is per player)
         pair = two(L1); base = {d: n for (d, d2), n in pair.items() if d == d2}
