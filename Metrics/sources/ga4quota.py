@@ -81,16 +81,33 @@ def post(s, url, json=None, _raw=True, **k):
             with _LOCK:
                 USED["asked"] += 1
             if "reports" in j:
-                for rep in j.get("reports", []):
-                    _note(rep.get("propertyQuota"))
+                for b, rep in zip((json or {}).get("requests") or [], j.get("reports", [])):
+                    _note(rep.get("propertyQuota")); _lag(b, rep.get("propertyQuota"))
             else:
-                _note(j.get("propertyQuota"))
+                _note(j.get("propertyQuota")); _lag(json, j.get("propertyQuota"))
     except Exception:
         pass
     return r
 
 
+# Guy, Dec 15 ("can you generate the report in a more efficient manner?"): daily tokens by how many days before today each GA4 question ends
+# (0 = includes today). Build log only: shows how much moving finished days to the saved raw events would save.
+LAG = {}
+def _lag(b, q):
+    try:
+        import datetime as _dt
+        ends = [d.get("endDate", "") for d in (b or {}).get("dateRanges") or []]
+        e = max(ends) if ends else ""
+        n = 0 if e in ("today", "") else 1 if e == "yesterday" else int(e[:-7]) if e.endswith("daysAgo") else (_dt.date.today() - _dt.date.fromisoformat(e)).days
+        k = str(n) if n < 4 else "4+"
+        t = ((q or {}).get("tokensPerDay") or {}).get("consumed", 0) or 0
+        with _LOCK:
+            x = LAG.setdefault(k, [0, 0]); x[0] += 1; x[1] += t
+    except Exception:
+        pass
+
+
 def line(step):
     u = USED
     return (f"GA4 TOKENS {step}: used {u['tokens']} in {u['asked']} calls ({u.get('retried', 0)} asked again after a busy answer); left this hour: project {u['proj_hour_left']} of 14,000, "
-            f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000")
+            f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000; by end day [questions, day tokens]: {dict(sorted(LAG.items()))}")
