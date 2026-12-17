@@ -1,6 +1,7 @@
 """RevenueCat new customers per day (first opens), for a same-day download estimate on the social report.
 Key: Private Keys/revenuecat-key.txt (read-only v2 secret key; same as sources/revenuecat.py)."""
 import datetime as dt
+import json
 import os
 import time
 
@@ -33,6 +34,39 @@ def _ver(v):
         return ()
 
 
+RELTIMES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "released-times.json")
+
+
+def _release_times(keys_dir):
+    """{version: App Store release time in ms}. Opens of a version before it went live are review/test devices.
+    Apple's lookup gives the live version's exact release time; it is saved while live (released-times.json), so older
+    versions keep theirs. Versions from before Dec 17 fall back to their release day (released-days.json), midnight ET."""
+    try:
+        out = {k: int(v) for k, v in json.load(open(RELTIMES)).items()}
+    except Exception:
+        out = {}
+    try:
+        for k, d in json.load(open(os.path.join(os.path.dirname(RELTIMES), "released-days.json"))).items():
+            out.setdefault(k, int(pd.Timestamp(d, tz=ET).timestamp() * 1000))
+    except Exception:
+        pass
+    try:
+        r = requests.get("https://itunes.apple.com/lookup", params={"id": "6816478290", "country": "us", "t": int(time.time())}, timeout=20).json()["results"][0]
+        v, t = r["version"], int(pd.Timestamp(r["currentVersionReleaseDate"]).timestamp() * 1000)
+        saved = {}
+        try:
+            saved = json.load(open(RELTIMES))
+        except Exception:
+            pass
+        if saved.get(v) != t:
+            saved[v] = t
+            json.dump(saved, open(RELTIMES, "w"), indent=1, sort_keys=True)
+        out[v] = t
+    except Exception:
+        pass
+    return out
+
+
 def _customers(key, keys_dir, start):
     """({Eastern date: new customers}, {Eastern date: first opens on a build newer than the live App Store version})
     since start, from RevenueCat's customer list. Guy, Nov 22: the chart counts UTC days, so "today" began at 7 PM ET
@@ -42,6 +76,7 @@ def _customers(key, keys_dir, start):
     except ImportError:
         import ga4_game_lite as g
     live = g._live(keys_dir)[0]
+    rel = _release_times(keys_dir)   # Guy, Dec 17: an Apple reviewer opened 1.7.9 at 1:47 AM, 6 min before it went live, and counted as an install
     t0 = pd.Timestamp(start, tz=ET).timestamp() * 1000
     url, new, tests = f"{API}/v2/projects/{PROJECT}/customers?limit=1000", {}, {}
     for _ in range(50):
@@ -56,7 +91,8 @@ def _customers(key, keys_dir, start):
             if c.get("first_seen_at", 0) >= t0:
                 d = pd.Timestamp(c["first_seen_at"], unit="ms", tz="UTC").tz_convert(ET).strftime("%Y-%m-%d")
                 new[d] = new.get(d, 0) + 1
-                if _ver(c.get("last_seen_app_version")) > live:
+                v = c.get("last_seen_app_version")
+                if _ver(v) > live or (v in rel and c["first_seen_at"] < rel[v]):
                     tests[d] = tests.get(d, 0) + 1
         nxt = j.get("next_page")
         if not nxt:
