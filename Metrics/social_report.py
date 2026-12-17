@@ -939,8 +939,8 @@ def posts_section(posts, phist, now):
     head = ("<tr><th class='rl' data-s='t'>Video</th><th data-s='n'>Views</th><th data-s='n'>" + gain_label + "</th><th data-s='n' title='Views compared with a typical video of yours at the same age (1.0× = typical)'>vs typical</th>"
             + "".join(f"<th data-s='n'>{NAME[p]}</th>" for p in PLAT) + "<th data-s='n'>Avg watch</th><th data-s='n'>Likes / 1K</th></tr>")
     more = f"<button id='more' class='b gray' type='button'>Show {hidden} older video(s)</button>" if hidden else ""
-    return (f"<h2 class='sh' id='sec-videos'>Videos</h2><p class='sub'>Dot = views vs a typical video at the same age: <span style='color:#1E9E55'>●</span> 1.5× or more, <span style='color:#F5B400'>●</span> 0.5–1.5×, <span style='color:#E5484D'>●</span> under 0.5×, <span style='color:#B8B8B8'>●</span> first 6 hours. Click a column name to sort.</p>"
-            f"<div class='vtw'><table class='vtab' id='vtab'><thead>{head}</thead><tbody>{''.join(trs)}</tbody></table></div>{more}")
+    return (f"<h2 class='sh' id='sec-videos'>Videos <button type='button' id='vtog' class='b gray' aria-expanded='false'>Show</button></h2><div id='vbody' hidden><p class='sub'>Dot = views vs a typical video at the same age: <span style='color:#1E9E55'>●</span> 1.5× or more, <span style='color:#F5B400'>●</span> 0.5–1.5×, <span style='color:#E5484D'>●</span> under 0.5×, <span style='color:#B8B8B8'>●</span> first 6 hours. Click a column name to sort.</p>"
+            f"<div class='vtw'><table class='vtab' id='vtab'><thead>{head}</thead><tbody>{''.join(trs)}</tbody></table></div>{more}</div>")
 
 
 def level_at(hist, snap, when, now):
@@ -2929,6 +2929,7 @@ document.addEventListener('click', e => {{ const j = e.target.closest('a.jump');
   const pin = document.querySelector('.day'), off = (pin ? pin.offsetHeight + 8 : 0) + 14;
   scrollTo({{top: t.getBoundingClientRect().top + scrollY - off, behavior: 'smooth'}}); }});
 const vtab = $('vtab'); if (vtab) vtab.querySelectorAll('thead th').forEach((th, ci) => th.onclick = () => {{ const tb = vtab.tBodies[0], dir = th.classList.contains('desc') ? 1 : -1; vtab.querySelectorAll('thead th').forEach(h => h.classList.remove('asc', 'desc')); th.classList.add(dir > 0 ? 'asc' : 'desc'); const key = r => {{ const c = r.children[ci], v = c.dataset.v; return th.dataset.s === 't' ? v : (v === '' ? null : +v); }}; [...tb.rows].sort((a, b) => {{ const x = key(a), y = key(b); if (x === null) return 1; if (y === null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; }}).forEach(r => tb.appendChild(r)); }});   // Guy, Dec 2: sortable Videos table
+const vtog = $('vtog'), vbody = $('vbody'); if (vtog && vbody) {{ const vset = on => {{ vbody.hidden = !on; vtog.textContent = on ? 'Hide' : 'Show'; vtog.setAttribute('aria-expanded', on ? 'true' : 'false'); }}; vtog.onclick = () => vset(vbody.hidden); document.querySelectorAll('a[href="#sec-videos"]').forEach(a => a.addEventListener('click', () => vset(true))); }}   // Guy, Dec 16: Videos show/hide, hidden by default
 const moreBtn = $('more'); if (moreBtn) moreBtn.onclick = () => {{ document.body.classList.toggle('showold'); moreBtn.textContent = document.body.classList.contains('showold') ? 'Hide older videos' : moreBtn.dataset.t; }}; if (moreBtn) moreBtn.dataset.t = moreBtn.textContent;
 if (SITE) $('edit').hidden = true;
 if (served && !SITE) fetch('/layout').then(r => r.json()).then(l => {{ if (!editing && JSON.stringify(l) !== JSON.stringify(SAVED)) {{ L = load(l); render(); renderPrev(); renderM(); renderG(); }} }}).catch(() => {{}});
