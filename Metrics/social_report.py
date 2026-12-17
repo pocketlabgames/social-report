@@ -1093,8 +1093,10 @@ SLOTS = [("Morning", 5, 11), ("Midday", 11, 14), ("Afternoon", 14, 17), ("Evenin
 
 
 HELPERS_JS = """<script>   // Guy, Nov 16: shared chart helpers
+window.TODAY_MD = "@@TODAY_MD@@";
 document.addEventListener('selectstart', e => { const t = e.target && (e.target.closest ? e.target : e.target.parentElement); if (t && t.closest && t.closest('.rng, .rng-l')) e.preventDefault(); });   // Guy, Nov 16: no text selection while dragging a day bar
-window.DDD = s => { const m = /^(\\d+)\\/(\\d+)/.exec(s || ''); if (!m) return s; const t = new Date(), y = t.getFullYear() - (+m[1] > t.getMonth() + 1 ? 1 : 0); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y, m[1] - 1, m[2]).getDay()] + '. ' + s; };   // Guy, Nov 19: every pop-up header starts with the day, "Sun. 11/15"
+window.SOFAR = s => { const m = /(\\d+\\/\\d+)\\s*$/.exec(s || ''); return m && m[1] === window.TODAY_MD ? s + ' (so far)' : s; };   // Guy, Dec 16 ("sweep the page"): today's bar is a partial day; every daily pop-up says so
+window.DDD = s => { const m = /^(\\d+)\\/(\\d+)/.exec(s || ''); if (!m) return s; const t = new Date(), y = t.getFullYear() - (+m[1] > t.getMonth() + 1 ? 1 : 0); return SOFAR(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y, m[1] - 1, m[2]).getDay()] + '. ' + s); };   // Guy, Nov 19: every pop-up header starts with the day, "Sun. 11/15"
 window.TWO = s => { if (typeof s !== 'string' || !/^\\d+\\/\\d+$/.test(s)) return s; const [m, d] = s.split('/').map(Number), t = new Date(), y = t.getFullYear() - (m > t.getMonth() + 1 ? 1 : 0);
  return [s, '(' + new Date(y, m - 1, d).toLocaleDateString('en-US', {weekday: 'short'}) + ')']; };   // 11/16 with (Mon) below
 window.RANGE = (ch, labels, tot, box, lab, onSet, start, wn) => {   // drag bar like the views chart: 14 days on a computer, 8 on a phone (wn = fixed window, Guy Dec 8: retention charts 7)
@@ -1115,6 +1117,7 @@ window.RANGE = (ch, labels, tot, box, lab, onSet, start, wn) => {   // drag bar 
  box.addEventListener('pointermove', e => { if (x0 == null) return; const ns = Math.round(s0 + (e.clientX - x0) / (box.clientWidth / N)); if (ns !== s) set(ns); });
  const up = () => { x0 = null; box.classList.remove('drag'); }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); };
 </script>"""
+HELPERS_JS = HELPERS_JS.replace("@@TODAY_MD@@", __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("America/New_York")).strftime("%-m/%-d"))   # the report's "today" (Eastern)
 RNG = lambda i: f"<div class='rng' id='{i}' hidden><canvas class='rng-c'></canvas><div class='rng-w'><i></i><i></i></div></div><div class='rng-l' id='{i}l' hidden><span></span><span></span></div>"
 
 
@@ -1222,7 +1225,7 @@ def sources_section(est=None):
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781', n = v => (v || 0).toLocaleString(), usd = v => '$' + (v || 0).toFixed(2);   // Guy, Dec 15: two decimals everywhere (only today's top-card Earned keeps three)
  const html = i => { const dall = X.src.reduce((a, s) => a + X['dl_' + s.k][i], 0), t = X.ads[i] + X.iap[i];
   const rows = X.src.filter(s => X['dl_' + s.k][i]).sort((a, b) => X['dl_' + b.k][i] - X['dl_' + a.k][i]);   // Guy, Nov 6: most to least, no 0-download sources
-  let h = `<div class="ctt-h">${X.full[i]}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : X.est[i] != null ? (X.estx[i] ? n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (Apple hasn’t posted where they came from yet)' : '~' + n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (estimate, Apple hasn’t posted the day)') : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
+  let h = `<div class="ctt-h">${SOFAR(X.full[i])}</div><div class="ctt-y">${X.hasdl[i] ? n(dall) + ' download' + (dall === 1 ? '' : 's') : X.est[i] != null ? (X.estx[i] ? n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (Apple hasn’t posted where they came from yet)' : '~' + n(X.est[i]) + ' download' + (X.est[i] === 1 ? '' : 's') + ' (estimate, Apple hasn’t posted the day)') : 'Downloads not posted by Apple yet'} · ${usd(t)} earned</div>`;
   if (dall) h += '<div class="rtt-bar">' + rows.map(s => `<i style="width:${X['dl_' + s.k][i] / dall * 100}%;background:${s.c}"></i>`).join('') + '</div>';
   rows.forEach(s => { const d = X['dl_' + s.k][i]; h += `<div class="ctt-r"><i style="background:${s.c}"></i>${s.l}: ${n(d)} download${d === 1 ? '' : 's'} (${Math.round(d / dall * 100)}%)</div>`; });
   h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#1E9E55"></i>Ads (AdMob): ${usd(X.ads[i])}</div>`;
@@ -1373,7 +1376,7 @@ def search_section(est=None, today=None):
   L({label: 'Times shown (estimated)', data: X.ximp, yAxisID: 'y', borderColor: '#b4b2a9', borderWidth: 2, pointRadius: c => X.ximp[c.dataIndex] != null && c.dataIndex >= X.n0 ? 3 : 0, pointBackgroundColor: '#b4b2a9', fill: false}),
   L({label: 'Downloads (estimated)', data: X.xdl, yAxisID: 'y2', borderColor: '#7aaae6', borderWidth: 2, pointRadius: c => X.xdl[c.dataIndex] != null && c.dataIndex >= X.n0 ? 3 : 0, pointBackgroundColor: '#7aaae6', fill: false})];
  const n = v => v == null ? '-' : Math.round(v).toLocaleString();   // Guy, Nov 20: pop-up = table, Actual vs Expected
- const html = i => `<div class="ctt-h">${X.full[i]}</div><div class="stt"><span></span><small>Actual</small><small>Expected</small>`
+ const html = i => `<div class="ctt-h">${SOFAR(X.full[i])}</div><div class="stt"><span></span><small>Actual</small><small>Expected</small>`
   + `<span><i style="background:#c9c8c2"></i>Times shown</span><b>${X.imp[i] != null ? n(X.imp[i]) : (i >= X.n0 && X.ximp[i] != null ? '~' + n(X.ximp[i]) : '-')}</b><b>${n(X.eimp[i])}</b>`
   + `<span><i style="background:#2a78d6"></i>Downloads</span><b>${i < X.n0 || X.dl[i] != null ? n(X.dl[i]) : (X.xdl[i] != null ? '~' + n(X.xdl[i]) : '-')}</b><b>${n(X.edl[i])}</b></div>`
   + (i >= X.n0 && (X.ximp[i] != null || X.xdl[i] != null) ? `<div class="ctt-n" style="font-size:12px;opacity:.75;margin-top:4px">~ = estimate${i === X.tdi ? ', today so far' : ''}; Apple's number replaces it</div>` : '');
@@ -1422,7 +1425,7 @@ def views_section():
    {type: 'line', label: '7-day average', data: X.avg, borderColor: '#2a78d6', borderWidth: 2, pointRadius: 0, tension: .2, spanGaps: false},
    {label: 'Views', data: X.v, backgroundColor: dark ? 'rgba(42,120,214,.35)' : 'rgba(42,120,214,.25)', borderRadius: 3}]},
   options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-   plugins: {legend: {display: false}, tooltip: {callbacks: {title: t => X.full[t[0].dataIndex], label: c => ' ' + c.dataset.label + ': ' + (c.raw == null ? '-' : Math.round(c.raw).toLocaleString())}}},
+   plugins: {legend: {display: false}, tooltip: {callbacks: {title: t => SOFAR(X.full[t[0].dataIndex]), label: c => ' ' + c.dataset.label + ': ' + (c.raw == null ? '-' : Math.round(c.raw).toLocaleString())}}},
    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 12}}},
     y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0, callback: v => Math.round(v).toLocaleString()}}}}}); }; </script>""".replace("__DATA__", json.dumps(data))
     sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
@@ -1887,7 +1890,7 @@ def game_section():
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs td.hi{background:rgba(18,164,164,.16);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
                 f"<div class='qs' id='quiet'><h3 class='sh3'>First levels by version</h3><div class='qsp'><span>New players since Nov 24, 10:13 AM</span><b>{done:,} of {GOAL}</b></div><div class='qsb'><i style='width:{min(done / GOAL * 100, 100):.1f}%'></i></div>"
-                "<div class='qsw'><table><tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day</th></tr>"
+                "<div class='qsw'><table><tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day<br><small style='font-weight:400'>finished days only</small></th></tr>"
                 f"{body}</table></div><p class='dvk'>No verdict before {GOAL}. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
     quiet_html = quiet_card()
     # Guy, Dec 5: A/B groups start folded; clicking the version (1.6.0+) opens or closes them (Day-1 by version and First levels)
@@ -1902,7 +1905,14 @@ def game_section():
 
     # Guy, Dec 5: "remove D-1 chart ... since it's in the D1 pop up at the top card": Day-1 return chart (d1t) dropped from Game Analytics
     psel_html = " <select id='psel' class='psel' aria-label='Players'><option value='all'>All players</option><option value='new'>New players</option></select>"
-    tsel_html = " <select id='tsel' class='psel' aria-label='Time'>" + "".join(f"<option value='{k}'{' selected' if k == 'd7' else ''}>{v}</option>" for k, v in PERS) + "</select>"   # Guy, Nov 25
+    tsel_html = " <select id='tsel' class='psel' aria-label='Time'>" + "".join(f"<option value='{k}'{' selected' if k == 'd7' else ''}>{v}</option>" for k, v in PERS) + "</select>"
+    # Guy, Dec 16 ("sweep the page" for partial periods): say which days the chosen period covers, and that today is only so far
+    _t0 = dt.datetime.now(__import__("zoneinfo").ZoneInfo("America/New_York")).date(); _m0 = _t0.replace(day=1); _l1 = _m0 - dt.timedelta(days=1)
+    _rng = lambda a, b: (a.strftime("%b %-d") if a == b else f"{a:%b %-d}–{b:%-d}" if a.month == b.month else f"{a:%b %-d}–{b:%b %-d}")
+    _PD = {"today": f"{_rng(_t0, _t0)}, so far", "yest": _rng(_t0 - dt.timedelta(days=1), _t0 - dt.timedelta(days=1)), "d7": f"{_rng(_t0 - dt.timedelta(days=6), _t0)}, today so far",
+           "month": f"{_rng(_m0, _t0)}, today so far", "last": _rng(_l1.replace(day=1), _l1)}
+    tsel_html += (f" <small id='tdates' class='nf' style='color:var(--muted)'>{_PD['d7']}</small><script>(() => {{ const P = {json.dumps(_PD)}, s = document.getElementById('tsel'), o = document.getElementById('tdates');"
+                  " const u = () => { if (s && o) o.textContent = P[s.value] || ''; }; if (s) s.addEventListener('change', u); setTimeout(u, 0); setTimeout(u, 400); })();</script>")   # Guy, Nov 25
     gsel = lambda i: (f" <select id='{i}' class='gsel' aria-label='App versions'><option value='all'>All versions</option>" + (f"<option value='pre'>{e(PB['label'])}</option>" if PB else "") + f"<option value='vf'>{e(VB['label'])}</option>" + "".join(f"<option value='{k}'>{e(BX['label'])}</option>" for k, BX in XB.items()) + "".join(f"<option disabled>{e(lab)} · not on the App Store yet</option>" for lab in G.get("vxnext") or []) + "</select>")   # Guy, Dec 3: "add 1.6.0+ to the version filter too" (greyed out until it is live) if VB else ""   # Guy, Nov 16: one filter, shown on the tiles and the win rate chart
     gsel_html = gsel("gsel") + psel_html + tsel_html + (" <button id='gdef' type='button' class='gdef'>Set as default</button>" if VB else "")
     top = lv[-1] if lv else 0
@@ -2032,7 +2042,7 @@ def game_section():
  window.FUNDRAW = set => { if (!gf) return; const o = Chart.getChart(gf); if (o) o.destroy(); FUN1(set === 'vf' && X.vfun ? X.vfun : set === 'pre' && X.pfun ? X.pfun : (X.xfun || {})[set] || X); };   // Guy, Nov 16: All / 1.3.11+
  if (gf && !Chart.getChart(gf)) FUNDRAW((document.getElementById('gsel') || {}).value || 'all');
  const gr = document.getElementById('grw');
- if (gr && !Chart.getChart(gr)) { const f = i => `<div class="ctt-h">${X.full[i]} · ${pl(X.rwd[i] || 0, 'video')}</div><div class="ctt-r">Week before (${X.pfull[i]}): ${pl(X.rwp[i] || 0, 'video')}</div>`;
+ if (gr && !Chart.getChart(gr)) { const f = i => `<div class="ctt-h">${SOFAR(X.full[i])} · ${pl(X.rwd[i] || 0, 'video')}</div><div class="ctt-r">Week before (${X.pfull[i]}): ${pl(X.rwp[i] || 0, 'video')}</div>`;
   const line = (label, data, color, dash) => ({label, data, borderColor: color, backgroundColor: color, borderDash: dash, borderWidth: 2, pointRadius: 3, tension: 0.2, spanGaps: true});
   new Chart(gr, {type: 'line', data: {labels: X.labels, datasets: [line('Rewarded videos', X.rwd, '#12A4A4', []), line('Same day, week before', X.rwp, muted, [5, 4])]},
    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: true, labels: {color: muted, boxWidth: 18, boxHeight: 2}}, tooltip: {enabled: false, external: tip(f)}},
@@ -2041,7 +2051,7 @@ def game_section():
  const gv = document.getElementById('grwv');   // Guy, Dec 2: reward videos by version (finished bars, offered line)
  if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = R.c;   // Guy, Dec 4: one fixed color per version; Dec 8: per version group
   const off = X.labels.map((_, i) => R.names.reduce((a, k) => a + R.g[k].o[i], 0));
-  const f = i => `<div class="ctt-h">${X.full[i]}</div>` + R.names.map(k => `<div class="ctt-r">${k}: ${n(R.g[k].w[i])} finished of ${n(R.g[k].o[i])} offered</div>`).join('');
+  const f = i => `<div class="ctt-h">${SOFAR(X.full[i])}</div>` + R.names.map(k => `<div class="ctt-r">${k}: ${n(R.g[k].w[i])} finished of ${n(R.g[k].o[i])} offered</div>`).join('');
   const chv = new Chart(gv, {data: {labels: X.labels, datasets: [...R.names.map((k, j) => ({type: 'bar', label: k, data: R.g[k].w, backgroundColor: C[j], stack: 'w', yAxisID: 'y', maxBarThickness: 34})),
    {type: 'line', label: 'Offered (right)', data: off, borderColor: muted, backgroundColor: muted, borderDash: [4, 3], borderWidth: 1.5, pointRadius: 0, tension: 0.2, yAxisID: 'y2'}]},
    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: true, labels: {color: muted, boxWidth: 12}}, tooltip: {enabled: false, external: tip(f)}},
@@ -2072,7 +2082,7 @@ def game_section():
   const a = v.reduce((t, x) => t + (x || 0), 0) / v.length, y = ch.scales.y.getPixelForValue(a), {left, right} = ch.chartArea, c = ch.ctx, k = dark ? '#e8e6df' : '#3d3d3a';
   c.save(); c.strokeStyle = k; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(left, y); c.lineTo(right, y); c.stroke(); c.setLineDash([]);
   c.fillStyle = k; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(`Avg ${Math.round(a)}/day, days shown`, right - 2, y - 3); c.restore(); }};
- const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => `<div class="ctt-h">${X.full[i]} · ${pl(X.players[i], 'player')}</div>` + ((X.late || [])[i] ? `<div class="ctt-r">${n(X.late[i])} not in Firebase yet</div>` : '')
+ const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => `<div class="ctt-h">${SOFAR(X.full[i])} · ${pl(X.players[i], 'player')}</div>` + ((X.late || [])[i] ? `<div class="ctt-r">${n(X.late[i])} not in Firebase yet</div>` : '')
   + `<div class="ctt-r">${pl(X.level_up[i], 'new level')} beaten · ${n(X.tries[i])} ${X.tries[i] === 1 ? 'try' : 'tries'}</div><div class="ctt-r">${pl(X.ads[i], 'ad view')}` + (X.players[i] ? ` (${(X.ads[i] / X.players[i]).toFixed(1)} per player)` : '') + '</div>'
   + `<div class="ctt-r">${n(X.stir_nt[i])} Super Stir · ${n(X.solve_nt[i])} Super Solve · ${pl(X.purchase_ok[i], 'purchase')}</div>`, [avgLn]);
  if (gdc && window.RANGE) RANGE(gdc, X.labels, X.players, document.getElementById('rngg'), document.getElementById('rnggl')); }; </script>""".replace("__DATA__", json.dumps(data))
@@ -2544,7 +2554,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             month = dt.date.today().strftime("%B")
             tot = sum(installs[d] for d in days)
             _w0, _w1 = (dt.date.fromisoformat(days[-7:][0]), dt.date.fromisoformat(days[-1])) if days else (None, None)   # Guy, Dec 16 review: the Earned line's "last 7 days" includes today; this one is Apple's last 7 posted days, so say which
-            tail = f" · <b>{w:,}</b> last 7 days <span class='nf'>({_w0:%b %-d}–{_w1:%-d} Apple posted)</span> · <b>{m:,}</b> in {month} · <b>{tot:,}</b> total since launch</div>"
+            tail = f" · <b>{w:,}</b> last 7 days <span class='nf'>({_w0:%b %-d}–{_w1:%-d} Apple posted)</span> · <b>{m:,}</b> in {month} so far · <b>{tot:,}</b> total since launch</div>"
             today_est = f"<b>~{est[td_s]:,}</b> today · " if td_s in est else ""
             if installs.get(y) is not None:
                 inst = f"<div class='dayp dayi'>App Store installs: {today_est}<b>{installs[y]:,}</b> yesterday" + tail
@@ -2586,7 +2596,7 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
             right += f"<div class='dayt d1click' title='{tip}. Click for retention charts.'>{RET['d1']:.1f}% {lab('day-1 retention', 'D-1')}</div>"   # Guy, Dec 5: click = Day-1 / Day-7 charts
         if money:
             right += f"<div class='dayt eclick' title='Click for earnings by day, week, month or year'>${money['m']:,.2f} {lab('earned in ' + money['month'], 'Earned ' + money['month'][:3])}</div>"   # Guy, Nov 2: this month only; click = earnings chart"
-            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.2f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days (today + 6 days before) · <b>${money['m']:,.2f}</b> in {money['month']}"   # Guy, Dec 7: 3 decimals only for today and yesterday
+            inst += (f"<div class='dayp daym'>Earned: <b>${money['t']:,.3f}</b> today · <b>${money['y']:,.2f}</b> yesterday · <b>${money['w']:,.2f}</b> last 7 days (today + 6 days before) · <b>${money['m']:,.2f}</b> in {money['month']} so far"   # Guy, Dec 7: 3 decimals only for today and yesterday
                      f" (ads ${money['mads']:,.2f} + App Store ${money['miap']:,.2f})</div>")
         v3now = {p: (snap.get(p) or {}).get("views_3s") for p in PLAT}
         v3b = {p: (day_base.get(p) or {}).get("views_3s") for p in PLAT} if day_base else {}
