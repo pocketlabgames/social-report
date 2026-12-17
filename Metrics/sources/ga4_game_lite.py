@@ -74,7 +74,7 @@ def _post(s, *a, **k):
         CALLS[0] += 1
         if os.environ.get("GA4_TALLY"):
             import traceback, collections
-            fr = [f for f in traceback.extract_stack()[:-1] if f.name not in ("_post", "_run", "_fun1")][-1]
+            fr = [f for f in traceback.extract_stack()[:-1] if f.name not in ("_post", "_run", "_fun1", "_runs", "plays")][-1]
             TALLY[f"{fr.name}:{fr.lineno}"] = TALLY.get(f"{fr.name}:{fr.lineno}", 0) + 1
         r = ga4quota.post(s, *a, **k)
         if getattr(r, "_j", None) is not None and (r._j.get("metadata") or {}).get("dataSource") == "raw-eastern":
@@ -537,20 +537,29 @@ def fetch(keys_dir, today):
                 for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
                     x = o.setdefault((d[-1], who), {}); k = pick(d); x[k] = x.get(k, 0) + int(v[i])
             return o
-        players = add(q([], ["activeUsers"]))
-        # Dec 14 (data check: Active players 284 vs 281): a player GA4 lists under two first-session days was summed twice;
-        # "all" players = one question with no firstSessionDate split, so each player counts once
-        try:
-            _chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]
-            _ans = _runs(s, [{"dateRanges": ch, "metrics": [{"name": "activeUsers"}], "dimensionFilter": fil, "limit": 1000} for ch in _chs])
-            for ch, rows in zip(_chs, _ans):
+        def plays(*f):   # Guy, Dec 17 ("cut them": 1,785 questions, limit 1,500): players by first day AND the once-only "all" count in ONE batch call
+            # (was two calls; same questions, same answers). Dec 14: "all" = no firstSessionDate split, so a player GA4 lists under two first days counts once
+            chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]
+            b1 = [{"dateRanges": ch, "dimensions": [{"name": "firstSessionDate"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, *f), "limit": 100000} for ch in chs]
+            b2 = [{"dateRanges": ch, "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, *f), "limit": 1000} for ch in chs]
+            if len(b1) + len(b2) > 5:   # GA4 takes at most 5 questions per batch
+                o = add(q([], ["activeUsers"], *f)); a2 = _runs(s, b2) if o else []
+            else:
+                try:
+                    ans = _runs(s, b1 + b2)
+                except RuntimeError as x:
+                    if not extra or "limited to 9" not in str(x):
+                        raise
+                    print("GROUP TILE SKIPPED players: over GA4's 9 fields", flush=True)
+                    return {}
+                o = add([(r[0], r[1]) if len(ch) > 1 else (r[0] + [ch[0]["name"]], r[1]) for ch, rows in zip(chs, ans[:len(b1)]) for r in rows]); a2 = ans[len(b1):]
+            for ch, rows in zip(chs, a2):
                 for r in rows:
                     k = r[0][-1] if len(ch) > 1 else ch[0]["name"]
-                    if (k, "all") in players:
-                        players[(k, "all")]["n"] = int(r[1][0])
-        except RuntimeError as x:
-            if not extra or "limited to 9" not in str(x):
-                raise
+                    if (k, "all") in o:
+                        o[(k, "all")]["n"] = int(r[1][0])
+            return o
+        players = plays()
         # Guy, Dec 8: "Can some of these empty cards fallback on firebase": sessions + foreground time for the Apple cards on days Apple hasn't posted (Today/Yesterday)
         ses = {}
         for d, v in q([], ["sessions", "userEngagementDuration", "activeUsers"]):
@@ -603,20 +612,7 @@ def fetch(keys_dir, today):
 
         def reach(lv):   # plain counts; for "new" an upper bound (reinstalls included), see half_new
             if lv not in cache:
-                cache[lv] = add(q([], ["activeUsers"], GE(lv))) if any(x >= lv for x in every) else {}
-                # Dec 14 (data check: furthest-level players 292 vs 289): "all" = one question with no first-session-day split, so each player counts once
-                if cache[lv]:
-                    try:
-                        _chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]
-                        _ans = _runs(s, [{"dateRanges": ch, "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, GE(lv)), "limit": 1000} for ch in _chs])
-                        for ch, rows in zip(_chs, _ans):
-                            for r in rows:
-                                k = r[0][-1] if len(ch) > 1 else ch[0]["name"]
-                                if (k, "all") in cache[lv]:
-                                    cache[lv][(k, "all")]["n"] = int(r[1][0])
-                    except RuntimeError as x:
-                        if not extra or "limited to 9" not in str(x):
-                            raise
+                cache[lv] = plays(GE(lv)) if any(x >= lv for x in every) else {}   # Dec 14: "all" counted once (292 vs 289); Dec 17: both in one batch call
             return cache[lv]
         half, grp = {}, {}
         for sr, ls in lvl.items():
