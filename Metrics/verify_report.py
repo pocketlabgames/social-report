@@ -1191,6 +1191,27 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
             C.true("Ratings list: only countries with ratings, US row = US count", all(int(x.replace(",", "")) > 0 for _, x in rows) and dict(rows).get("US", "0").replace(",", "") == str(want_n), f"{rows}")
     except Exception as e:
         C.fails.append(f"Ratings check could not run: {type(e).__name__}"[:240])
+    try:   # Guy, Dec 16 ("Do we really have 93 active players today?"): GA4 counted each new player twice (blended identity + the
+        # 1.7.6 player ID) and every check passed, because they all asked GA4. Second source: Google's raw export (one row per device).
+        # A finished day (4 days ago) must have about the same players and new players in both.
+        from google.oauth2.credentials import Credentials as _Cr
+        from google.auth.transport.requests import AuthorizedSession as _AS, Request as _Rq
+        def _ses(f):
+            c = _Cr.from_authorized_user_file(os.path.join(keys, f))
+            if not c.valid:
+                c.refresh(_Rq())
+            return _AS(c)
+        d4 = today - dt.timedelta(days=4)
+        g = _ses("ga4-token.json").post("https://analyticsdata.googleapis.com/v1beta/properties/558070583:runReport", json={"dateRanges": [{"startDate": d4.isoformat(), "endDate": d4.isoformat()}],
+              "metrics": [{"name": "activeUsers"}, {"name": "newUsers"}]}, timeout=60).json()
+        ga, gn = (int(x["value"]) for x in g["rows"][0]["metricValues"])
+        q = (f"SELECT COUNT(DISTINCT user_pseudo_id), COUNT(DISTINCT IF(event_name='first_open', user_pseudo_id, NULL)) FROM `beaker-lab.analytics_558070583.events_{d4:%Y%m%d}`")
+        b = _ses("data-token.json").post("https://bigquery.googleapis.com/bigquery/v2/projects/beaker-lab/queries", json={"query": q, "useLegacySql": False, "timeoutMs": 60000}, timeout=90).json()
+        ra, rn = (int(v["v"]) for v in b["rows"][0]["f"])
+        C.same(f"Players on {d4:%m/%d}: GA4 = Google's raw export (device count)", ga, ra, max(6, round(ra * 0.12)))
+        C.same(f"New players on {d4:%m/%d}: GA4 = Google's raw export", gn, rn, max(4, round(rn * 0.12)))
+    except Exception as e:
+        C.fails.append(f"GA4 vs raw export check could not run: {type(e).__name__}: {e}"[:240])
     # Guy, Nov 19: every date pop-up header starts with the day ("Sun. 11/15")
     fulls = [x for arr in re.findall(r'"p?full": \[([^\]]*)\]', page) for x in re.findall(r'"([^"]*)"', arr)]
     C.true("Pop-up dates read 'Sun. 11/15'", bool(fulls) and all(re.fullmatch(r"(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\. \d{1,2}/\d{1,2}", x) for x in fulls), f"{len(fulls)} dates, e.g. {[x for x in fulls if not re.fullmatch(r'(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\. \d{1,2}/\d{1,2}', x)][:2]}")
