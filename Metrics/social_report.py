@@ -1196,11 +1196,6 @@ def sources_section(est=None):
     md = lambda d: dt.date.fromisoformat(d).strftime("%b %-d")
     summ = (f"Last 7 days ({md(wk[0])} – {md(wk[-1])}): <b>Ads in other apps</b> (Google + Meta; Apple's &ldquo;App referrer&rdquo;): <b>{ad_dl:,}</b> downloads, ${spend:,.2f} Google Ads spent{per} · "
             f"<b>Search:</b> <b>{tot('search'):,}</b> · <b>Browse:</b> <b>{tot('browse'):,}</b> · <b>Other:</b> <b>{tot('other'):,}</b>")
-    gw = [GADSCONV.get(d) or {} for d in wk]
-    gfo, gl5 = round(sum(x.get("fo", 0) for x in gw)), round(sum(x.get("l5", 0) for x in gw))
-    if GADSCONV:   # Guy, Dec 17 ("Yes, switch it"): ad players from Google Ads' own count (GA4 can't tag iOS Google Ads installs)
-        summ += (f"<br><b>Google Ads players</b> (Google's count): <b>{gfo:,}</b> installs, <b>{gl5:,}</b> won level 5"
-                 f"{f' ({100 * gl5 / gfo:.0f}%)' if gfo else ''}{f', ${spend / gfo:.2f} per install' if gfo and spend else ''}")
     if METAADS:   # Guy, Nov 1: Meta ads line (spend, link clicks, Meta's install count)
         mw = [METAADS.get(d) or {} for d in wk]
         ms, mc, mi = sum(x.get("spend", 0) for x in mw), sum(x.get("clicks", 0) for x in mw), sum(x.get("installs", 0) for x in mw)
@@ -1218,7 +1213,7 @@ def sources_section(est=None):
     alld = sorted(set(days) | {d for d in MONEY if (today - dt.timedelta(days=29)).isoformat() <= d <= today.isoformat()})[-30:]
     m = lambda d, k: round(((MONEY.get(d) or {}).get(k) or 0), 2)
     data = {"labels": [sd(d) for d in alld], "full": [dt.date.fromisoformat(d).strftime("%a. %-m/%-d") for d in alld],
-            "spend": [GADS.get(d) for d in alld], "meta": [METAADS.get(d) for d in alld], "src": [{"k": k, "l": l, "c": c} for k, l, c in src],
+            "spend": [GADS.get(d) for d in alld], "gfo": [round((GADSCONV.get(d) or {}).get("fo", 0)) for d in alld], "gl5": [round((GADSCONV.get(d) or {}).get("l5", 0)) for d in alld], "meta": [METAADS.get(d) for d in alld], "src": [{"k": k, "l": l, "c": c} for k, l, c in src],
             "hasdl": [d in dlx for d in alld], "base": base, "imp": [(SS.get(d) or {}).get("imp") for d in alld],
             **{"dl_" + k: [(dlx.get(d) or {}).get(k, 0) for d in alld] for k, _, _ in src},
             "ads": [m(d, "ads") for d in alld], "iap": [m(d, "iap") for d in alld], "n": [purch(d) or 0 for d in alld],
@@ -1240,7 +1235,7 @@ def sources_section(est=None):
   rows.forEach(s => { const d = X['dl_' + s.k][i]; h += `<div class="ctt-r"><i style="background:${s.c}"></i>${s.l}: ${n(d)} download${d === 1 ? '' : 's'} (${Math.round(d / dall * 100)}%)</div>`; });
   h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#1E9E55"></i>Ads (AdMob): ${usd(X.ads[i])}</div>`;
   h += `<div class="ctt-r"><i style="background:#2A78D6"></i>Purchases (App Store): ` + (X.posted[i] ? usd(X.iap[i]) + (X.n[i] ? ` · ${X.n[i]} purchase${X.n[i] === 1 ? '' : 's'}` : '') : 'not posted by Apple yet' + (X.n[i] ? ` · ${X.n[i]} purchase${X.n[i] === 1 ? '' : 's'} (RevenueCat)` : '')) + '</div>';
-  if (X.spend[i] != null) h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#E8A23A"></i>Google Ads spend: $${X.spend[i].toFixed(2)}</div>` + (X.dl_ads[i] ? `<div class="ctt-r"><i style="background:#E8A23A"></i>Cost per install: $${(X.spend[i] / X.dl_ads[i]).toFixed(2)} (${X.dl_ads[i]} from ads)</div>` : '');   // Guy, Nov 29: cost per install on its own line at the bottom
+  if (X.spend[i] != null) h += `<div class="ctt-sep"></div><div class="ctt-r"><i style="background:#E8A23A"></i>Google Ads spend: $${X.spend[i].toFixed(2)}</div>` + (X.dl_ads[i] ? `<div class="ctt-r"><i style="background:#E8A23A"></i>Cost per install: $${(X.spend[i] / X.dl_ads[i]).toFixed(2)} (${X.dl_ads[i]} from ads)</div>` : '') + (X.gfo && X.gfo[i] ? `<div class="ctt-r"><i style="background:#E8A23A"></i>Google Ads players (Google's count): ${X.gfo[i]} installs, ${X.gl5[i]} won level 5</div>` : '');   // Guy, Nov 29: cost per install on its own line at the bottom; Dec 17 ("Yes, switch it"): Google's own ad-player count (GA4 can't tag iOS Google Ads installs)
   const M = X.meta[i]; if (M && (M.spend || M.clicks || M.installs)) h += `<div class="ctt-r"><i style="background:#1877F2"></i>Meta ads: $${M.spend.toFixed(2)} · ${n(M.clicks)} click${M.clicks === 1 ? '' : 's'} · ${n(M.installs)} install${M.installs === 1 ? '' : 's'} (Meta's count)</div>`;   // Guy, Nov 1
   return h; };
  const tt = ({chart: ch, tooltip: t}) => { let el = ch.canvas.parentNode.querySelector('.ctt');
@@ -1846,7 +1841,7 @@ def game_section():
             for k in ("all", "ads", "other"):
                 kn = (d1[0], d1[1]) if k == "all" and d1 else tuple(src.get(k) or (0, 0))
                 if not kn[1]:
-                    msg = "no complete day yet" if not d1 else ("Google Analytics can't tag them; Google's own count is in Downloads by source" if k == "ads" and (src.get("other") or (0, 0))[1] else "no players")   # Guy, Dec 17: "no players" was wrong; Google Ads still counted 17-27 first opens a day, GA4/BigQuery have no Google Ads tag on any player since Dec 11
+                    msg = "no complete day yet" if not d1 else ("Google Analytics can't tag them; tap a day in Downloads and earnings for Google's count" if k == "ads" and (src.get("other") or (0, 0))[1] else "no players")   # Guy, Dec 17: "no players" was wrong; Google Ads still counted 17-27 first opens a day, GA4/BigQuery have no Google Ads tag on any player since Dec 11
                     out += f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>{msg}</span></div><span class='dvv'>—</span></div>"
                     continue
                 if kn[1] < 5:   # Dec 1: 1 of 1 = 100% filled the whole chart; too few to draw
