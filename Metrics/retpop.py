@@ -137,12 +137,21 @@ def ret_html(RET, GAME):
     m7 = {d: (n, b) for d, n, b in d7}
     for d, n, b in d1:
         w = (dt.date.fromisoformat(d) - dt.timedelta(days=dt.date.fromisoformat(d).weekday())).isoformat()
-        x = wk.setdefault(w, [0, 0, 0, 0])
-        x[0] += n; x[1] += b
+        x = wk.setdefault(w, [0, 0, 0, 0, 0, 0])
+        x[0] += n; x[1] += b; x[4] += 1
         if d in m7:
-            x[2] += m7[d][0]; x[3] += m7[d][1]
+            x[2] += m7[d][0]; x[3] += m7[d][1]; x[5] += 1
     P = lambda a, b: f"{a / b * 100:.1f}%" if b else "—"   # Guy, Dec 6: one decimal
-    wrows = "".join(f"<tr><td>Week of {dt.date.fromisoformat(w).strftime('%b %-d')}</td><td class='tmn'>{v[0]:,}</td><td class='tmn'><b>{P(v[1], v[0])}</b></td><td class='tmn'><b>{P(v[3], v[2]) if v[2] else 'not yet'}</b></td></tr>"
+    # Guy, Dec 16 ("18 new players? No way that's correct"): a start day only counts once its Day-1 is finished, so the newest week
+    # held 1 start day (Dec 14) and the next week's Day-7 only 2. Partial weeks now say which start days they cover.
+    first = min(wk) if wk else None
+    def _days(w, k):
+        a = dt.date.fromisoformat(w); have = sorted(d for d, *_ in (d1 if k == 4 else d7) if a <= dt.date.fromisoformat(d) < a + dt.timedelta(days=7))
+        if w == first or not have or len(have) >= 7:
+            return ""
+        f = lambda x: dt.date.fromisoformat(x).strftime('%b %-d')
+        return f"<small style='display:block;font-weight:400;color:var(--muted)'>{f(have[0])}{'–' + dt.date.fromisoformat(have[-1]).strftime('%-d') if len(have) > 1 else ''} only</small>"
+    wrows = "".join(f"<tr><td>Week of {dt.date.fromisoformat(w).strftime('%b %-d')}</td><td class='tmn'>{v[0]:,}{_days(w, 4)}</td><td class='tmn'><b>{P(v[1], v[0])}</b></td><td class='tmn'><b>{P(v[3], v[2]) if v[2] else 'not yet'}</b>{_days(w, 5) if v[2] else ''}</td></tr>"
                     for w, v in sorted(wk.items(), reverse=True))
     d7v = f"{RET['d7']:.1f}%" if RET.get("d7") is not None else "—"
     head = (f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
