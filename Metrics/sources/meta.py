@@ -37,6 +37,58 @@ IG_DEMOGRAPHICS = [("engaged_audience_demographics", "this_month"), ("reached_au
 LITE = __import__("os").environ.get("REPORT_SITE") == "1"
 WORKERS = 8   # Guy, Oct 30: per-post requests in parallel (one at a time took ~100 s for ~130 posts)
 
+# Guy, Dec 16 ("full review"): every refresh asked Meta about each of ~800 posts (reel + post insights, IG insights + comments),
+# ~1,600 calls every 15 minutes, and from Dec 16 4:55 PM Meta refused the Page ("#80001 too many calls"), so Instagram and Facebook
+# stayed on old numbers. Now a post from the last 3 days is asked every refresh; an older one only when its saved answer is
+# 2-4 hours old (3-30 days old) or 6-12 hours old (older), spread by post so they don't all come due at once. If Meta still says "too many calls", the remaining posts
+# keep their saved answers for this refresh instead of failing all of Instagram and Facebook.
+import hashlib as _hl, json as _js, threading as _thr, time as _tm
+_ICF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cache", "meta-item-cache.json")
+try:
+    _IC = _js.load(open(_ICF))
+except Exception:
+    _IC = {}
+_ICL, _LIMITED = _thr.Lock(), [False]
+
+
+def _is_limit(e):
+    return "#80001" in str(e) or "#4)" in str(e) or "#17)" in str(e) or "#32)" in str(e) or "too many calls" in str(e).lower()
+
+
+def _fresh(key, created, fn):
+    """fn() for recent posts or when the saved answer is due; otherwise (or once Meta limits us) the saved answer."""
+    now, old = _tm.time(), _IC.get(key)
+    try:
+        age_days = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(str(created).replace("+0000", "+00:00"))).days
+    except Exception:
+        age_days = 0
+    h = int(_hl.md5(key.encode()).hexdigest(), 16)
+    due = (2 * 3600 + h % (2 * 3600)) if age_days < 30 else (6 * 3600 + h % (6 * 3600))   # 3-30 days old: every 2-4 h; older: 6-12 h
+    if old and (_LIMITED[0] or (age_days >= 3 and now - old[0] < due)):
+        return old[1]
+    if _LIMITED[0]:
+        raise RuntimeError("too many calls (#80001): no saved answer for " + key)
+    try:
+        v = fn()
+    except RuntimeError as e:
+        if not _is_limit(e):
+            raise
+        _LIMITED[0] = True
+        print(f"WARN meta: too many calls; posts not yet asked keep their saved answers this refresh ({str(e)[:60]})", flush=True)
+        if not old:
+            raise
+        return old[1]
+    with _ICL:
+        _IC[key] = [now, v]
+    return v
+
+
+def _save_ic():
+    try:
+        os.makedirs(os.path.dirname(_ICF), exist_ok=True); _js.dump(_IC, open(_ICF, "w"))
+    except Exception:
+        pass
+
 
 def _et(ts):
     return pd.Timestamp(ts).tz_convert("America/New_York").strftime("%Y-%m-%d %H:%M")
@@ -72,7 +124,10 @@ def _post_insights(post_id, token):
             data = _get(f"{post_id}/insights", token, metric=met)["data"]
             life = [d for d in data if d.get("period") == "lifetime"] or data
             out[met] = life[0]["values"][0]["value"]
-        except (RuntimeError, IndexError, KeyError):
+        except RuntimeError as e:
+            if _is_limit(e):
+                raise
+        except (IndexError, KeyError):
             pass
     return out
 
@@ -82,7 +137,11 @@ def _post_insights_lite(post_id, token):   # website: only the 3-second view cou
         data = _get(f"{post_id}/insights", token, metric="post_video_views")["data"]
         life = [d for d in data if d.get("period") == "lifetime"] or data
         return {"post_video_views": life[0]["values"][0]["value"]}
-    except (RuntimeError, IndexError, KeyError):
+    except RuntimeError as e:
+        if _is_limit(e):
+            raise
+        return {}
+    except (IndexError, KeyError):
         return {}
 
 
@@ -92,16 +151,22 @@ def _media_insights(mid, token):
         j = _get(f"{mid}/insights", token, metric=",".join(mets))
         for m in j["data"]:
             row[m["name"]] = m["values"][0]["value"]
-    except RuntimeError:  # one unsupported metric fails the batch; fall back one by one
+    except RuntimeError as e0:  # one unsupported metric fails the batch; fall back one by one
+        if _is_limit(e0):
+            raise
         for met in mets:
             try:
                 row[met] = _get(f"{mid}/insights", token, metric=met)["data"][0]["values"][0]["value"]
-            except (RuntimeError, IndexError, KeyError):
+            except RuntimeError as e:
+                if _is_limit(e):
+                    raise
+                row[met] = None
+            except (IndexError, KeyError):
                 row[met] = None
     return row
 
 
-def fetch(keys_dir, today):
+def _fetch(keys_dir, today):
     """Tables whose permission is missing come back empty; the reason is printed."""
     token = open(os.path.join(keys_dir, "meta-token.txt")).read().strip()
     page = _get("me/accounts", token, fields="id,name,access_token,followers_count,instagram_business_account")["data"][0]
@@ -137,7 +202,9 @@ def fetch(keys_dir, today):
         # then only that reel keeps its last good insights (Metrics/cache/meta-reel-insights.json).
         try:
             try:
-                _r = _get(f"{v['id']}/video_insights", pt)
+                _r = _fresh("fbvi:" + v["id"], v.get("created_time"), lambda: _get(f"{v['id']}/video_insights", pt))
+                if _r is None:
+                    raise RuntimeError("no saved answer while Meta limits calls")
             except RuntimeError as e0:
                 if "#80001" in str(e0) or "too many calls" in str(e0):
                     raise
@@ -150,7 +217,7 @@ def fetch(keys_dir, today):
                 raise   # rate limit: the whole pull waits and retries as before
             ins = _keep.get(v["id"]) or {}
             print(f"WARN meta reel {v['id']} insights not answered ({str(e)[:80]}); using its last good numbers" if ins else f"WARN meta reel {v['id']} insights not answered ({str(e)[:80]}); left blank", flush=True)
-        post = (_post_insights(f"{pid}_{v['post_id']}", pt) if not LITE else _post_insights_lite(f"{pid}_{v['post_id']}", pt)) if v.get("post_id") else {}
+        post = (_fresh("fbpi:" + v["post_id"], v.get("created_time"), lambda: _post_insights(f"{pid}_{v['post_id']}", pt) if not LITE else _post_insights_lite(f"{pid}_{v['post_id']}", pt)) or {}) if v.get("post_id") else {}
         return ins, post
 
     with ThreadPoolExecutor(WORKERS) as ex:
@@ -253,11 +320,11 @@ def fetch(keys_dir, today):
 
     def ig_extra(m):
         try:
-            cs, err = _all(f"{m['id']}/comments", token, fields="id,text,timestamp,username,like_count,"
-                                                                "replies{id,text,timestamp,username,like_count}", limit=50), None
+            cs, err = (_fresh("igc:" + m["id"], m.get("timestamp"), lambda: _all(f"{m['id']}/comments", token, fields="id,text,timestamp,username,like_count,"
+                                                                "replies{id,text,timestamp,username,like_count}", limit=50)) if m.get("comments_count") else []) or [], None
         except RuntimeError as e:
             cs, err = [], e
-        return _media_insights(m["id"], token), cs, err
+        return _fresh("igi:" + m["id"], m.get("timestamp"), lambda: _media_insights(m["id"], token)) or {}, cs, err
 
     with ThreadPoolExecutor(WORKERS) as ex:
         igx = list(ex.map(ig_extra, media))
@@ -387,3 +454,12 @@ def fetch(keys_dir, today):
         "IG Daily": (ig_daily, ["date"]),
         "Meta Accounts": (accounts, ["snapshot_date"]),
     }
+
+
+def fetch(keys_dir, today):
+    """_fetch, keeping every answer Meta gave this refresh even when the pull stops partway (so the next one asks less)."""
+    _LIMITED[0] = False
+    try:
+        return _fetch(keys_dir, today)
+    finally:
+        _save_ic()
