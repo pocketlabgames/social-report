@@ -1612,7 +1612,7 @@
 "steps": "[2 items #d7335bfb]"
 }
 },
-"fD56c7157daceaf3ed3236fb0d": {
+"fD06c7c3cf81ba962f88dfc314": {
 "dateRanges": [
 {
 "endDate": "2026-12-14",
@@ -1620,10 +1620,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #b358b366]"
+"steps": "[2 items #5ddfff3e]"
 }
 },
-"fD5761028cf3c4cdb5ec9decad": {
+"fD0be2bb11bcd4ff60f9e194fe": {
 "dateRanges": [
 {
 "endDate": "2026-12-14",
@@ -1631,10 +1631,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #6d2abb8a]"
+"steps": "[2 items #0d231375]"
 }
 },
-"fD9e9d80eeb81065b25d94aa86": {
+"fD1a7e4242ac55fd967a99bb43": {
 "dateRanges": [
 {
 "endDate": "2026-12-14",
@@ -1642,10 +1642,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #759aa05b]"
+"steps": "[2 items #7978f24c]"
 }
 },
-"fDa482648471e841045c36efcf": {
+"fD5808b419c19f17da5f1b0a3e": {
 "dateRanges": [
 {
 "endDate": "2026-12-14",
@@ -1653,10 +1653,10 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #2209f0c2]"
+"steps": "[2 items #b045c920]"
 }
 },
-"fDb46abd083f9b9ea2ebbef7c5": {
+"fD8567005017b5346d62416857": {
 "dateRanges": [
 {
 "endDate": "2026-12-14",
@@ -1664,7 +1664,51 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #7d27afe9]"
+"steps": "[2 items #d0e67b6c]"
+}
+},
+"fD9f130c60f7fe318e57dac6a5": {
+"dateRanges": [
+{
+"endDate": "2026-12-14",
+"startDate": "2026-12-14"
+}
+],
+"funnel": {
+"steps": "[2 items #b0a83a2c]"
+}
+},
+"fDaeacc53efc3e4a6402dc0cb4": {
+"dateRanges": [
+{
+"endDate": "2026-12-14",
+"startDate": "2026-12-14"
+}
+],
+"funnel": {
+"steps": "[2 items #7ed8e046]"
+}
+},
+"fDc845d5d3a83b83607c991fb3": {
+"dateRanges": [
+{
+"endDate": "2026-12-14",
+"startDate": "2026-12-14"
+}
+],
+"funnel": {
+"steps": "[2 items #d7405ce1]"
+}
+},
+"fDcef47c631852954f4931e8ba": {
+"dateRanges": [
+{
+"endDate": "2026-12-14",
+"startDate": "2026-12-14"
+}
+],
+"funnel": {
+"steps": "[2 items #5b273eca]"
 }
 },
 "fDd8df1e547a917a08c6f72d35": {
@@ -1689,7 +1733,7 @@
 "steps": "[2 items #57c26f8c]"
 }
 },
-"fDfe484d57b0db434d484aa767": {
+"fDfe70d09c5bb8252319199d06": {
 "dateRanges": [
 {
 "endDate": "2026-12-14",
@@ -1697,7 +1741,7 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #bba66a04]"
+"steps": "[2 items #97fb44ab]"
 }
 },
 "fE00437fded6d74b5c2eebccbd": {
@@ -2613,6 +2657,17 @@
 "steps": "[2 items #e2b76a1a]"
 }
 },
+"fE1efe45be4bb0758910c44eb2": {
+"dateRanges": [
+{
+"endDate": "2026-12-11",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #f71d9101]"
+}
+},
 "fE1f38b282f219f04f0b26938d": {
 "dateRanges": [
 {
@@ -2910,17 +2965,6 @@
 "steps": "[2 items #cf378a83]"
 }
 },
-"fE2f5947cc1546e6a19caf11c1": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #1aa80ab5]"
-}
-},
 "fE2fa6784ed1096025ee20e18e": {
 "dateRanges": [
 {
@@ -3073,17 +3117,6 @@
 ],
 "funnel": {
 "steps": "[2 items #1213f442]"
-}
-},
-"fE392881435dd94488bea40e8f": {
-"dateRanges": [
-{
-"endDate": "2026-12-11",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #88b83e79]"
 }
 },
 "fE392c6057e1b62871730e20b5": {
@@ -3271,17 +3304,6 @@
 ],
 "funnel": {
 "steps": "[2 items #b6f59211]"
-}
-},
-"fE41a49b024dc4858752ef3cdc": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #04f00bc5]"
 }
 },
 "fE41c7b6305044f4d2ea97ab36": {
@@ -3702,6 +3724,28 @@
 "steps": "[2 items #0ea19ea6]"
 }
 },
+"fE525eab5631884062e0125852": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #eebf05b5]"
+}
+},
+"fE538600706a1ea46c0fb82b24": {
+"dateRanges": [
+{
+"endDate": "2026-12-11",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #0c25be13]"
+}
+},
 "fE53d02c7cb9e037442e3b70ef": {
 "dateRanges": [
 {
@@ -3799,17 +3843,6 @@
 ],
 "funnel": {
 "steps": "[2 items #30affa6d]"
-}
-},
-"fE5bff491b0ce1b9a1b44559f6": {
-"dateRanges": [
-{
-"endDate": "2026-12-11",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #f0d78c1b]"
 }
 },
 "fE5c310387c8b8644c22d9d80d": {
@@ -3931,6 +3964,17 @@
 ],
 "funnel": {
 "steps": "[2 items #62ac1260]"
+}
+},
+"fE5ffa9b25c50d69d5e08541ac": {
+"dateRanges": [
+{
+"endDate": "2026-12-11",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #5664746c]"
 }
 },
 "fE606ff7fd8bdcec91400e3819": {
@@ -4087,6 +4131,17 @@
 "steps": "[2 items #ce22c7e6]"
 }
 },
+"fE65ce580a5b5068771ff30619": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #53057e2f]"
+}
+},
 "fE65eb9edf707a6f67f39d580e": {
 "dateRanges": [
 {
@@ -4162,6 +4217,17 @@
 ],
 "funnel": {
 "steps": "[2 items #c35be8fb]"
+}
+},
+"fE694b86d0c2fb12cef2d1a291": {
+"dateRanges": [
+{
+"endDate": "2026-12-11",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #ae211ed8]"
 }
 },
 "fE69bf3e7a2adac02b8567c330": {
@@ -4250,17 +4316,6 @@
 ],
 "funnel": {
 "steps": "[2 items #779c24bd]"
-}
-},
-"fE6c4f68cebcb8ab4504341a10": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #de1eb50f]"
 }
 },
 "fE6c960407b939cd6124277ce1": {
@@ -4505,17 +4560,6 @@
 "steps": "[2 items #4fe587d7]"
 }
 },
-"fE774f7e84628bc9904e742806": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #dabe7e92]"
-}
-},
 "fE779525fbadcc51927fa1bfd8": {
 "dateRanges": [
 {
@@ -4525,6 +4569,17 @@
 ],
 "funnel": {
 "steps": "[2 items #32659cbd]"
+}
+},
+"fE77ab63ec00140ded7cdeea33": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #fb6a19b0]"
 }
 },
 "fE77e18f859257a6891b300f4c": {
@@ -4791,17 +4846,6 @@
 "steps": "[2 items #0c788fe6]"
 }
 },
-"fE80aa9b222b4d402a315f148e": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #c42ff2bf]"
-}
-},
 "fE80f2f41ecd46d74160429e86": {
 "dateRanges": [
 {
@@ -4846,6 +4890,17 @@
 "steps": "[2 items #ae2deeec]"
 }
 },
+"fE843461ae7e284fba8697dcca": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #f7c83ef8]"
+}
+},
 "fE845ba19b6c4b7d592ae11106": {
 "dateRanges": [
 {
@@ -4888,17 +4943,6 @@
 ],
 "funnel": {
 "steps": "[2 items #8cad6f3d]"
-}
-},
-"fE85b08f39513add57de04d5b5": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #aec7c290]"
 }
 },
 "fE86010c76c174d261e3b86f23": {
@@ -5207,17 +5251,6 @@
 ],
 "funnel": {
 "steps": "[2 items #07323d47]"
-}
-},
-"fE9077ff5399154dfcda61db8b": {
-"dateRanges": [
-{
-"endDate": "2026-12-11",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #05a31e00]"
 }
 },
 "fE90bdcf00d7a011deefeb7f4f": {
@@ -5572,6 +5605,17 @@
 "steps": "[2 items #e3a1b1db]"
 }
 },
+"fE9dae1147857e39f7270967b6": {
+"dateRanges": [
+{
+"endDate": "2026-12-11",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #c04f76b5]"
+}
+},
 "fE9f0672061de70dc4db2f0dd9": {
 "dateRanges": [
 {
@@ -5581,17 +5625,6 @@
 ],
 "funnel": {
 "steps": "[2 items #8ab1a356]"
-}
-},
-"fE9f5a36a41f27418883df91d8": {
-"dateRanges": [
-{
-"endDate": "2026-12-11",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #9a3cab86]"
 }
 },
 "fED0d33a3f8d865b41b5265c8ae": {
@@ -5636,17 +5669,6 @@
 ],
 "funnel": {
 "steps": "[2 items #d228980b]"
-}
-},
-"fED22ceda95da962fd801176142": {
-"dateRanges": [
-{
-"endDate": "2026-12-13",
-"startDate": "2026-12-13"
-}
-],
-"funnel": {
-"steps": "[2 items #e7d9e7d6]"
 }
 },
 "fED24c180fea7f52078e3e84821": {
@@ -5704,7 +5726,7 @@
 "steps": "[2 items #533efb70]"
 }
 },
-"fED415a24ffa7d7a8b4742e253b": {
+"fED4992b1f7b49990f992a8636a": {
 "dateRanges": [
 {
 "endDate": "2026-12-13",
@@ -5712,18 +5734,7 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #9ef2751b]"
-}
-},
-"fED4627bdd20d72d1561981658b": {
-"dateRanges": [
-{
-"endDate": "2026-12-13",
-"startDate": "2026-12-13"
-}
-],
-"funnel": {
-"steps": "[2 items #fc2392fd]"
+"steps": "[2 items #0242e051]"
 }
 },
 "fED4b99e629c29b9541d8af4947": {
@@ -5737,7 +5748,7 @@
 "steps": "[2 items #434995f8]"
 }
 },
-"fED4c2449d3f9b31635d97e7083": {
+"fED52c8b9afe8c4d8f89da4feea": {
 "dateRanges": [
 {
 "endDate": "2026-12-13",
@@ -5745,29 +5756,7 @@
 }
 ],
 "funnel": {
-"steps": "[2 items #049f84d0]"
-}
-},
-"fED579e694f3068be8e87682005": {
-"dateRanges": [
-{
-"endDate": "2026-12-13",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #12923ebf]"
-}
-},
-"fED5b766111f79311651e508db6": {
-"dateRanges": [
-{
-"endDate": "2026-12-13",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #0a56b432]"
+"steps": "[2 items #156ad8ae]"
 }
 },
 "fED5d17d33f8e46798533a16864": {
@@ -5779,6 +5768,17 @@
 ],
 "funnel": {
 "steps": "[2 items #86687377]"
+}
+},
+"fED7622ffa4c1b5659431c9fd6f": {
+"dateRanges": [
+{
+"endDate": "2026-12-13",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #367b4173]"
 }
 },
 "fED7e7b03a1a8f47e3a9d4d3710": {
@@ -5847,6 +5847,17 @@
 "steps": "[2 items #843cc464]"
 }
 },
+"fED97afc3c0c6dc9658f8581444": {
+"dateRanges": [
+{
+"endDate": "2026-12-13",
+"startDate": "2026-12-13"
+}
+],
+"funnel": {
+"steps": "[2 items #002e970f]"
+}
+},
 "fED9bbd7da8d575a12b71e08f76": {
 "dateRanges": [
 {
@@ -5856,6 +5867,28 @@
 ],
 "funnel": {
 "steps": "[2 items #1963ec64]"
+}
+},
+"fEDa2cf87b9522a98bd139379aa": {
+"dateRanges": [
+{
+"endDate": "2026-12-13",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #d987b130]"
+}
+},
+"fEDa5b5a6f07756f1406531652c": {
+"dateRanges": [
+{
+"endDate": "2026-12-14",
+"startDate": "2026-12-13"
+}
+],
+"funnel": {
+"steps": "[2 items #eda0f062]"
 }
 },
 "fEDa7e3174dad573b5056e21818": {
@@ -5891,39 +5924,6 @@
 "steps": "[2 items #8d008fa6]"
 }
 },
-"fEDaa5db7089823127bc10e7574": {
-"dateRanges": [
-{
-"endDate": "2026-12-13",
-"startDate": "2026-12-13"
-}
-],
-"funnel": {
-"steps": "[2 items #abb05c68]"
-}
-},
-"fEDaf040979952fc272959dbf26": {
-"dateRanges": [
-{
-"endDate": "2026-12-13",
-"startDate": "2026-12-13"
-}
-],
-"funnel": {
-"steps": "[2 items #e0f4455b]"
-}
-},
-"fEDb5c05ff6a632d7847fe38270": {
-"dateRanges": [
-{
-"endDate": "2026-12-14",
-"startDate": "2026-12-13"
-}
-],
-"funnel": {
-"steps": "[2 items #361cfcb4]"
-}
-},
 "fEDb7c0ceec273f14544c9af887": {
 "dateRanges": [
 {
@@ -5933,6 +5933,28 @@
 ],
 "funnel": {
 "steps": "[2 items #fe1000d0]"
+}
+},
+"fEDb886414fd168bb6815f10b2c": {
+"dateRanges": [
+{
+"endDate": "2026-12-13",
+"startDate": "2026-12-13"
+}
+],
+"funnel": {
+"steps": "[2 items #314fe96c]"
+}
+},
+"fEDb8ab1c03393fcebfecea1cdf": {
+"dateRanges": [
+{
+"endDate": "2026-12-13",
+"startDate": "2026-12-13"
+}
+],
+"funnel": {
+"steps": "[2 items #7e2ef1c2]"
 }
 },
 "fEDbf5d75881ffa2a0e91d24430": {
@@ -5946,17 +5968,6 @@
 "steps": "[2 items #1fb82376]"
 }
 },
-"fEDc0022463380b84c6f127ff8d": {
-"dateRanges": [
-{
-"endDate": "2026-12-14",
-"startDate": "2026-12-13"
-}
-],
-"funnel": {
-"steps": "[2 items #766bdaaa]"
-}
-},
 "fEDd0f6753104a9412e0b761dcc": {
 "dateRanges": [
 {
@@ -5966,6 +5977,17 @@
 ],
 "funnel": {
 "steps": "[2 items #60a4f976]"
+}
+},
+"fEDdb8e712c02afc276773dca49": {
+"dateRanges": [
+{
+"endDate": "2026-12-14",
+"startDate": "2026-12-13"
+}
+],
+"funnel": {
+"steps": "[2 items #6f6e059f]"
 }
 },
 "fEDe65861b9c4b322ed5939ff0d": {
@@ -5999,6 +6021,17 @@
 ],
 "funnel": {
 "steps": "[2 items #18ab89d5]"
+}
+},
+"fEDfd18f0872f813c4525160f4c": {
+"dateRanges": [
+{
+"endDate": "2026-12-13",
+"startDate": "2026-12-13"
+}
+],
+"funnel": {
+"steps": "[2 items #955b03ee]"
 }
 },
 "fEa029ff0558aa9dd2e5882a39": {
@@ -6243,15 +6276,15 @@
 "steps": "[2 items #89920cb9]"
 }
 },
-"fEabd1cd65311676d83f43f4a1": {
+"fEabf59a2934261934cca6b81c": {
 "dateRanges": [
 {
-"endDate": "2026-12-12",
+"endDate": "2026-12-11",
 "startDate": "2026-12-11"
 }
 ],
 "funnel": {
-"steps": "[2 items #0d90fd3c]"
+"steps": "[2 items #684cd09e]"
 }
 },
 "fEac03341e1f3c7f24797c9b3a": {
@@ -7090,17 +7123,6 @@
 "steps": "[2 items #429d3482]"
 }
 },
-"fEca34ee044ebfc13f8ef18876": {
-"dateRanges": [
-{
-"endDate": "2026-12-12",
-"startDate": "2026-12-12"
-}
-],
-"funnel": {
-"steps": "[2 items #e2e2543e]"
-}
-},
 "fEcaf20fb457fedc6f4f8ad2dc": {
 "dateRanges": [
 {
@@ -7253,6 +7275,17 @@
 ],
 "funnel": {
 "steps": "[2 items #44f27373]"
+}
+},
+"fEcdc2916526c97e4b85bdae7a": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-11"
+}
+],
+"funnel": {
+"steps": "[2 items #38beb8fa]"
 }
 },
 "fEcec5e107558d10f53075b211": {
@@ -7673,6 +7706,17 @@
 "steps": "[2 items #f1b0f1a4]"
 }
 },
+"fEdccbb0fd0ec51af121f4bf17": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #04b9da9d]"
+}
+},
 "fEdd4b962745a941496e7f0369": {
 "dateRanges": [
 {
@@ -7893,17 +7937,6 @@
 "steps": "[2 items #752c85de]"
 }
 },
-"fEe39e8c536cfa3b1b5d6f0848": {
-"dateRanges": [
-{
-"endDate": "2026-12-11",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #f57212f3]"
-}
-},
 "fEe40aff2922037a1d20974794": {
 "dateRanges": [
 {
@@ -8067,6 +8100,17 @@
 ],
 "funnel": {
 "steps": "[2 items #8c209dac]"
+}
+},
+"fEebaca13419e0df51e87c7bae": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #6b82e751]"
 }
 },
 "fEebc817c09e75b8a557c0ba47": {
@@ -8399,17 +8443,6 @@
 "steps": "[2 items #4161dcf9]"
 }
 },
-"fEf890238c888cc12aa4be7e3c": {
-"dateRanges": [
-{
-"endDate": "2026-12-11",
-"startDate": "2026-12-11"
-}
-],
-"funnel": {
-"steps": "[2 items #3b63b599]"
-}
-},
 "fEf943d933ddcae45264a900e8": {
 "dateRanges": [
 {
@@ -8452,6 +8485,17 @@
 ],
 "funnel": {
 "steps": "[2 items #0f76a6fe]"
+}
+},
+"fEf9e5846d86c7579db153dd9a": {
+"dateRanges": [
+{
+"endDate": "2026-12-12",
+"startDate": "2026-12-12"
+}
+],
+"funnel": {
+"steps": "[2 items #d6d7f39e]"
 }
 },
 "fEfa2c5b84bb17c34bbd9663d0": {
@@ -9653,6 +9697,33 @@
 }
 ]
 },
+"p095414134724f13c36129576": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #b37830c1]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p0a32cb5708e8b0817bb150b7": {
 "dateRanges": [
 {
@@ -9800,36 +9871,6 @@
 }
 ]
 },
-"p0e44e7399108ff23817b0a7b": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #f05792e9]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:kind"
-},
-{
-"name": "customEvent:outcome"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "p0ee53880afc869d1889cc3fa": {
 "dateRanges": [
 {
@@ -9920,7 +9961,7 @@
 }
 ]
 },
-"p107f0a3982e69f708e4b3d52": {
+"p107dd2f462f4b02f01e59af9": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
@@ -9929,12 +9970,15 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #eb3ea958]"
+"expressions": "[2 items #4e7fc456]"
 }
 },
 "dimensions": [
 {
 "name": "firstSessionDate"
+},
+{
+"name": "eventName"
 },
 {
 "name": "customEvent:kind"
@@ -9974,16 +10018,16 @@
 }
 ]
 },
-"p1466fa0ea6d4d6e4b184aa93": {
+"p1470266578d38d4daeb92766": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
-"startDate": "2026-11-15"
+"startDate": "2026-11-01"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #6b22de48]"
+"expressions": "[2 items #4af448ba]"
 }
 },
 "dimensions": [
@@ -9991,16 +10035,16 @@
 "name": "firstSessionDate"
 },
 {
-"name": "date"
+"name": "customEvent:first_try"
 },
 {
-"name": "eventName"
+"name": "customEvent:help"
 }
 ],
 "limit": 100000,
 "metrics": [
 {
-"name": "totalUsers"
+"name": "eventCount"
 }
 ]
 },
@@ -10055,33 +10099,6 @@
 "metrics": [
 {
 "name": "eventCount"
-}
-]
-},
-"p1c5ccf28938b69c059457526": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #4563805b]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
 }
 ]
 },
@@ -10142,6 +10159,90 @@
 }
 ]
 },
+"p1dc42ad6a2c458b05dd076e2": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #d4f0b885]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:a"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p1e1338e2f2061fc861dc6083": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #31fb2b8a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:first_try"
+},
+{
+"name": "customEvent:help"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p1f4d2d50f02b75b57eb3168f": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #2c09a87a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:a"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p206efdc532e4ce11e3e0a466": {
 "dateRanges": [
 {
@@ -10163,33 +10264,6 @@
 },
 {
 "name": "customEvent:placement"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"p20a804700859e61e916f2172": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #76729ee1]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -10283,66 +10357,6 @@
 }
 ]
 },
-"p23f24496619e393d8c5a8e8c": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #0aebb00b]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:tp"
-},
-{
-"name": "customEvent:outcome"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"p24563e9e315a42c6a60928fc": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #f05792e9]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:first_try"
-},
-{
-"name": "customEvent:help"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "p24ced357a865f8d7829f6c8f": {
 "dateRanges": [
 {
@@ -10397,6 +10411,60 @@
 }
 ]
 },
+"p26893263ecd728b0af73974a": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #2eb691c3]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "eventName"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p26d368ee43ba5b8a42646c15": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #d06738a9]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:first_try"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p281a24c1f251781c1e1f790e": {
 "dateRanges": [
 {
@@ -10415,6 +10483,36 @@
 },
 {
 "name": "customEvent:first_try"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p290104e92bdb3c6a9ead732c": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4eafa10a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "eventName"
+},
+{
+"name": "customEvent:placement"
 }
 ],
 "limit": 100000,
@@ -10616,6 +10714,36 @@
 },
 {
 "name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p342f440ea9ffaf1a0c4a788d": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #0d3db723]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "eventName"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
@@ -10988,7 +11116,7 @@
 }
 ]
 },
-"p3eda5af9f47f70567bd5ccba": {
+"p3f4c157ccc6e2b709d0833fb": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
@@ -10997,7 +11125,7 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #68d3add1]"
+"expressions": "[2 items #e9403b47]"
 }
 },
 "dimensions": [
@@ -11005,10 +11133,7 @@
 "name": "firstSessionDate"
 },
 {
-"name": "eventName"
-},
-{
-"name": "customEvent:outcome"
+"name": "customEvent:placement"
 }
 ],
 "limit": 100000,
@@ -11297,33 +11422,6 @@
 }
 ]
 },
-"p4687b54b27069f714f2f36be": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #72e024b7]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "p472852bfa9de4c3ee8a2ec77": {
 "dateRanges": [
 {
@@ -11402,36 +11500,6 @@
 },
 {
 "name": "customEvent:outcome"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"p4aab65f725a784ee6adaed17": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #72e024b7]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "eventName"
-},
-{
-"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -11525,6 +11593,33 @@
 }
 ]
 },
+"p4fa70a2cb45ef36afb2c2b93": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #16e7d84a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p51d36018fbbb69e7d9962972": {
 "dateRanges": [
 {
@@ -11570,6 +11665,36 @@
 },
 {
 "name": "customEvent:first_try"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p555c6ff514bf4781315a24b2": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #665b21e1]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:tp"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
@@ -11690,33 +11815,6 @@
 }
 ]
 },
-"p5d9a887578be5be09fb673b0": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #da69e13d]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:a"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "p5e0be636f0ef3dcea12a0ef8": {
 "dateRanges": [
 {
@@ -11747,6 +11845,33 @@
 }
 ]
 },
+"p5f86016b9f72aa7b9663f8ad": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #a5e8a9ea]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p5fbec02900f72127196b118e": {
 "dateRanges": [
 {
@@ -11765,6 +11890,36 @@
 },
 {
 "name": "eventName"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p61bbb19a4d9a2208bc906b54": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4d959477]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:tp"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
@@ -11939,7 +12094,7 @@
 }
 ]
 },
-"p6993c07ff34c55fade0ecb0d": {
+"p68635c4084342a051a5acec4": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
@@ -11948,7 +12103,7 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #3811d563]"
+"expressions": "[2 items #0bef6487]"
 }
 },
 "dimensions": [
@@ -11959,7 +12114,34 @@
 "name": "eventName"
 },
 {
-"name": "customEvent:placement"
+"name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p68a8dbcfe10ac7f83b2a4612": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #a15513f8]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -12026,7 +12208,7 @@
 }
 ]
 },
-"p6fb4e96dda89faaec8dcb848": {
+"p6de4e5e8ef505106efd64de7": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
@@ -12035,7 +12217,7 @@
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #f05792e9]"
+"expressions": "[2 items #4af448ba]"
 }
 },
 "dimensions": [
@@ -12043,7 +12225,7 @@
 "name": "firstSessionDate"
 },
 {
-"name": "customEvent:type"
+"name": "customEvent:kind"
 },
 {
 "name": "customEvent:outcome"
@@ -12422,36 +12604,6 @@
 }
 ]
 },
-"p7dfc1a9ab7ee9784bf1a73c0": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #f05792e9]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:key"
-},
-{
-"name": "customEvent:outcome"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "p7e92fec6320ca753b169f2ce": {
 "dateRanges": [
 {
@@ -12500,6 +12652,33 @@
 },
 {
 "name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p7f67c6de9f096fecfe002ba5": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4736414b]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -12593,6 +12772,60 @@
 }
 ]
 },
+"p822aad125f1d5212241ae8a6": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4af448ba]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p824e88de5ff410ca2ab458fe": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #d44c1cc1]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p827e4843d92635129ea59ee9": {
 "dateRanges": [
 {
@@ -12650,90 +12883,6 @@
 }
 ]
 },
-"p82df51eddb90b14ebe166b5e": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #b5cf5278]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "totalUsers"
-}
-]
-},
-"p83389b559e79c40072b4d070": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #f05792e9]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:outcome"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"p83b2fa68b77e49a379edf023": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #37507e99]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:first_try"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "p83bc5d68330b0de48f9f26f8": {
 "dateRanges": [
 {
@@ -12782,6 +12931,36 @@
 },
 {
 "name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p87eb0f965a4063bf5d537ce2": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #31fb2b8a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:key"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
@@ -13139,6 +13318,36 @@
 }
 ]
 },
+"p96b72d99c6b536885c0c3794": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #2eb691c3]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "eventName"
+},
+{
+"name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "p99c87820f8317a1f471dd6bd": {
 "dateRanges": [
 {
@@ -13373,6 +13582,36 @@
 }
 ]
 },
+"pa429f7370219c60a11925275": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #31fb2b8a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:type"
+},
+{
+"name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "pa4b9d9446e6e26b6896d984b": {
 "dateRanges": [
 {
@@ -13403,6 +13642,33 @@
 }
 ]
 },
+"pa8d0931ff86d9229abcd09ce": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #80b76bc2]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "pa9c7cefebbbeae9f45093bd4": {
 "dateRanges": [
 {
@@ -13421,6 +13687,36 @@
 },
 {
 "name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"paa1ba62eb31de00dedf8664f": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4af448ba]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:type"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
@@ -13574,33 +13870,6 @@
 }
 ]
 },
-"paf3970ce1ebb32a64b77ae0f": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #a1929b40]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:kind"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
 "paf7d299ff7938c069f219414": {
 "dateRanges": [
 {
@@ -13628,16 +13897,16 @@
 }
 ]
 },
-"pb5380e59ea9ae0392a8a7e56": {
+"pb29d0ae8b0cd7cdaf4e5d940": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
-"startDate": "2026-11-15"
+"startDate": "2026-11-01"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #709a390f]"
+"expressions": "[2 items #4af448ba]"
 }
 },
 "dimensions": [
@@ -13645,13 +13914,16 @@
 "name": "firstSessionDate"
 },
 {
-"name": "date"
+"name": "customEvent:key"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
 "metrics": [
 {
-"name": "activeUsers"
+"name": "eventCount"
 }
 ]
 },
@@ -13676,6 +13948,33 @@
 },
 {
 "name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"pb7bda1719078df910eef33d1": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #bb20cb93]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -13799,6 +14098,33 @@
 }
 ]
 },
+"pb9cfe8147dfd41e9357d42d9": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #ca1c333c]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:first_try"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "pb9dade883ffcc27808246d4c": {
 "dateRanges": [
 {
@@ -13847,33 +14173,6 @@
 },
 {
 "name": "customEvent:outcome"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"pbe56ac476745bdb2ffa637f0": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #6e8037db]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:placement"
 }
 ],
 "limit": 100000,
@@ -14108,16 +14407,16 @@
 }
 ]
 },
-"pceb17e074ccba235537fb8ec": {
+"pca047154aefd9bace156ba76": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
-"startDate": "2026-11-21"
+"startDate": "2026-11-01"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #71a60a3f]"
+"expressions": "[2 items #31fb2b8a]"
 }
 },
 "dimensions": [
@@ -14125,13 +14424,16 @@
 "name": "firstSessionDate"
 },
 {
-"name": "date"
+"name": "customEvent:kind"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
 "metrics": [
 {
-"name": "activeUsers"
+"name": "eventCount"
 }
 ]
 },
@@ -14156,6 +14458,36 @@
 },
 {
 "name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"pd274b22d93fd9b0f038d78e7": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #589b7d63]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "eventName"
+},
+{
+"name": "customEvent:placement"
 }
 ],
 "limit": 100000,
@@ -14309,33 +14641,6 @@
 }
 ]
 },
-"pdd57dc6350243793561e41b5": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-15"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #f68e34f2]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
 "pdf2c4c62fcec53a50d1f928a": {
 "dateRanges": [
 {
@@ -14420,6 +14725,33 @@
 }
 ]
 },
+"pe24135236ebc6c6d25e59077": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4e7fc456]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "eventName"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "pe2a2f85e00bb465ec41b803d": {
 "dateRanges": [
 {
@@ -14438,6 +14770,33 @@
 },
 {
 "name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"pe2bdfc7298c6d5ba13afe404": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4e0f7cc0]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:placement"
 }
 ],
 "limit": 100000,
@@ -14843,6 +15202,33 @@
 }
 ]
 },
+"pf68bd83ad34e156cf78d7039": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #31fb2b8a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "pfaa0dfd3a7f61fca919cf659": {
 "dateRanges": [
 {
@@ -15062,33 +15448,6 @@
 },
 {
 "name": "customEvent:placement"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"pff7c08c1680f60905f189c9b": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #16cfb00f]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
