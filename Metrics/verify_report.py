@@ -910,13 +910,17 @@ def _check_game(C, page, keys, today, G, on_sale):
             _lA, _lN = (n1(g(X_, l_)[1], r"([\d,]+) not in Firebase yet") or 0 for X_, l_ in ((A, "Active players"), (N, "New players")))   # Guy, Dec 12: Today adds RevenueCat first opens Firebase doesn't have yet
             C.true(f"{nm}: RevenueCat first opens only on Today, all versions", (v == "all" and t == "today") or not (_lA or _lN), f"{_lA} / {_lN}")
             C.true(f"{nm}: both cards add the same first opens", _lA == _lN, f"{_lA} / {_lN}")
-            C.same(f"{nm}: active players", (n1(g(A, "Active players")[0], r"([\d,]+)") or 0) - _lA, na, mvn(na)); C.same(f"{nm}: new players", (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN, nn, mvn(nn))
+            _tdy = (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat()
+            if _tdy and not na and any(x for k, x in o.items() if not k.startswith("_")):   # Guy, Dec 17 ("Fix it"): at 7 AM GA4 had today's 67 level events but 0 players (its player count lags its events); 12 players an hour later
+                C.true(f"{nm}: active players (Google Analytics hasn't counted today's players yet, so not compared)", True, "")
+            else:
+                C.same(f"{nm}: active players", (n1(g(A, "Active players")[0], r"([\d,]+)") or 0) - _lA, na, mvn(na)); C.same(f"{nm}: new players", (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN, nn, mvn(nn))
             _fw, _fn = o.pop("_ft", (0, 0)); _isf = "levels won" in (g(A, "Win rate")[1] or "")
             C.true(f"{nm}: win rate is first try once 1.6.5+ sends it", _isf == (_fn > 0) or (not _isf and _fn <= 5) or _fn == 0, f"card {'first try' if _isf else 'per try'}, first-try tries {_fn}")
             _ww, _wt = (_fw, _fn) if _isf else (o.get("win", 0), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")))
             _gr = grown(_ww) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
-            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), _gr)
+            C.same(f"{nm}: attempts", n0(g(A, "Win rate")[1], r"of ([\d,]+) (?:tries|levels)"), _wt, max(3, wobble(_ww)), max(_gr, _wt * 0.35) if _gr else 0)   # Guy, Dec 17: the check runs ~20 min after the build, not 5; today's tries grew 50 -> 67 in that time
             C.same(f"{nm}: rewarded ads = the Reward videos card", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), n1(g(A, "Reward videos watched")[0], r"([\d,]+)"), 0)   # Guy, Dec 12: same number on both cards
             _lt = LATE if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 13 (run 49133932399: 1.6.8 today rewarded 4 vs 14): one phone's late batch lands between build and check
             if v != "all": C.same(f"{nm}: rewarded ads", n0(g(A, "Ad views per player")[1], r"([\d,]+) rewarded"), kd.get("rewarded", 0), max(2, wobble(kd.get("rewarded", 0))), _lt); C.same(f"{nm}: ads between levels", n0(g(A, "Ad views per player")[1], r"([\d,]+) between"), kd.get("interstitial", 0) + kd.get("rwi", 0), max(2, wobble(kd.get("interstitial", 0) + kd.get("rwi", 0))), _lt)
@@ -936,7 +940,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                     if q and "%" in x:
                         i, k = (int(z.replace(",", "")) for z in q.groups()); C.true(f"{nm}: {l} % = its own counts", k > 0 and (abs(i / k * 100 - float(re.sub(r"[^\d.]", "", x) or 0)) <= 1) and i <= k, f"{x}, {y}")
                 tp = n1(g(T, "Typical furthest level")[1], r"top player ([\d,]+)")
-                if tp and t != "month" and v == "all":   # Guy, Nov 25: "top player 557" was the month's, not the 7 days'
+                if tp and t != "month" and v == "all" and not (t == "today" and not na):   # Dec 17: skipped while GA4 hasn't counted today's players yet (it read top 0)   # Guy, Nov 25: "top player 557" was the month's, not the 7 days'
                     C.true(f"{nm}: top player is from these days", tp <= max((int(r[0][0]) for r in run(tuple(dt.date.fromisoformat(z) for z in G["periods"][t]), ["customUser:max_level"], flt=released_only(*(dt.date.fromisoformat(z) for z in G["periods"][t]))) if r[0][0].isdigit()), default=0), f"top {tp}")
                 P0 = n1(g(T, "Active players")[0] or g(T, "New players")[0], r"([\d,]+)"); av = g(T, "Ad views per player"); sm = sum(int(z.replace(",", "")) for z in re.findall(r"([\d,]+) (?:between levels|rewarded)", av[1]))
                 C.true(f"{nm}: ad views per player = its ads / its players", (not P0 and av[0] == "—") or (P0 and abs(_num(r"([\d.]+)", av[0]) - sm / P0) <= 0.051), f"{av} {P0}")

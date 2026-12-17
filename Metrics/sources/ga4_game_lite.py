@@ -803,7 +803,7 @@ def fetch(keys_dir, today):
         m10 = GE(10)
         D0 = lambda d: dt.datetime.strptime(d, "%Y%m%d").date()
         on = lambda f, v: {"filter": {"fieldName": f, "stringFilter": {"value": v}}}
-        h10 = [d for (d, d2), (n,) in ask(["firstSessionDate", "date"], "activeUsers", m10) if d == d2 and n and base.get(d)]   # plain count first, funnel only where it is above 0
+        h10 = [d for d in base if base[d]]   # Guy, Dec 17 ("Fix it"): the plain max-level count skipped days the funnel finds (1.4.0 to 1.5.0 showed 8, funnel 10; 1.7.5+ 7 vs 9). Every day with new players gets the funnel; days 3+ back are saved answers
         L10 = lambda: sum(_fun(s, h10, fil, lambda d: ({"andGroup": {"expressions": [m10, on("date", d)]}}, D0(d))).values())
         nx = [d for d in base if d <= (today - dt.timedelta(days=2)).strftime("%Y%m%d")]
         bk = _back(s, nx, fil)

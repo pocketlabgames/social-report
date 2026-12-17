@@ -58,6 +58,7 @@ jobs:
         env:
           REPORT_SITE: "1"
           TZ: America/New_York
+          GA4_TALLY: "1"   # Guy, Dec 17: questions per refresh 1,799 > 1,500; print which lines ask
           GAME_FROM_CACHE: ${{ inputs.game == 'cache' && '1' || env.GAME_FROM_CACHE }}
           CHECK_LATER: "1"   # Guy, Dec 1: the data check runs after the page is live (last step), same check
         run: python social_report.py --no-open

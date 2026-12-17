@@ -1837,7 +1837,7 @@ def game_section():
             for k in ("all", "ads", "other"):
                 kn = (d1[0], d1[1]) if k == "all" and d1 else tuple(src.get(k) or (0, 0))
                 if not kn[1]:
-                    msg = "no complete day yet" if not d1 else "no players"
+                    msg = "no complete day yet" if not d1 else ("not tagged: Google Analytics stopped marking Google Ads players on Dec 11" if k == "ads" and (src.get("other") or (0, 0))[1] else "no players")   # Guy, Dec 17: "no players" was wrong; Google Ads still counted 17-27 first opens a day, GA4/BigQuery have no Google Ads tag on any player since Dec 11
                     out += f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>{msg}</span></div><span class='dvv'>—</span></div>"
                     continue
                 if kn[1] < 5:   # Dec 1: 1 of 1 = 100% filled the whole chart; too few to draw
