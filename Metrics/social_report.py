@@ -51,6 +51,7 @@ FBC = {}        # Guy, Dec 12 2026: countries with no App Store, from Firebase f
 GAME = {}       # Firebase / GA4 game stats, builds 1.3.1+ (ga4_game_lite; Guy, Nov 2)
 RET = {}        # {"d1": %, "d1_n": players, "d7": %, "d7_n": players} from Firebase / GA4 (ga4_lite)
 GADS = {}       # {date: Google Ads spend in USD} (gads_lite; empty if keys are missing)
+GADSCONV = {}   # Guy, Dec 17: {date: {"fo": Google Ads First opens, "l5": level-5 wins}} (gads_lite CONV cache)
 METAADS = {}    # {date: {spend, clicks, installs}} Meta ads, FB + IG (metaads_lite; empty until the token has ads_read; Guy, Nov 1)
 ASCSRC = {}     # {date: {pv_ads, pv_search, pv_browse, pv_other, dl_...}} App Store page views + first downloads by source (asc_ret_lite; Guy, Oct 29)
 RCNEW = {}      # {date: RevenueCat new customers (first opens)} for the same-day download estimate
@@ -144,7 +145,7 @@ def fetch():
                     return {}, f"{m.__name__.split('.')[-1]} ({attempt} {'try' if attempt == 1 else 'tries'}): {msg}"[:200]
                 time.sleep(10 * attempt)
 
-    INSTALLS.clear(); APPLE7.clear(); COUNTRIES.clear(); CFIRST.clear(); REVIEWS.clear(); MONEY.clear(); RCNEW.clear(); RCTX.clear(); GADS.clear(); METAADS.clear(); RET.clear(); ASCR.clear(); GAME.clear()
+    INSTALLS.clear(); APPLE7.clear(); COUNTRIES.clear(); CFIRST.clear(); REVIEWS.clear(); MONEY.clear(); RCNEW.clear(); RCTX.clear(); GADS.clear(); GADSCONV.clear(); METAADS.clear(); RET.clear(); ASCR.clear(); GAME.clear()
     srcs = [youtube, meta, tiktok] + ([asc_lite] if asc_lite and os.path.exists(os.path.join(KEYS, "asc-metrics.json")) else [])
     if money_lite and os.path.exists(os.path.join(KEYS, "asc-metrics.json")) and os.path.exists(os.path.join(KEYS, "admob-token.json")):
         srcs.append(money_lite)
@@ -1187,11 +1188,19 @@ def sources_section(est=None):
     wk = days[-7:]
     tot = lambda k: sum(dlx[d][k] for d in wk)
     spend = sum(GADS.get(d) or 0 for d in wk)
+    _cv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gads-conv-cache.json")   # written by gads_lite.fetch
+    if os.path.exists(_cv):
+        GADSCONV.update(json.load(open(_cv)))
     ad_dl = tot("ads")
     per = f", ${spend / ad_dl:.2f} per download" if ad_dl and spend else ""
     md = lambda d: dt.date.fromisoformat(d).strftime("%b %-d")
     summ = (f"Last 7 days ({md(wk[0])} – {md(wk[-1])}): <b>Ads in other apps</b> (Google + Meta; Apple's &ldquo;App referrer&rdquo;): <b>{ad_dl:,}</b> downloads, ${spend:,.2f} Google Ads spent{per} · "
             f"<b>Search:</b> <b>{tot('search'):,}</b> · <b>Browse:</b> <b>{tot('browse'):,}</b> · <b>Other:</b> <b>{tot('other'):,}</b>")
+    gw = [GADSCONV.get(d) or {} for d in wk]
+    gfo, gl5 = round(sum(x.get("fo", 0) for x in gw)), round(sum(x.get("l5", 0) for x in gw))
+    if GADSCONV:   # Guy, Dec 17 ("Yes, switch it"): ad players from Google Ads' own count (GA4 can't tag iOS Google Ads installs)
+        summ += (f"<br><b>Google Ads players</b> (Google's count): <b>{gfo:,}</b> installs, <b>{gl5:,}</b> won level 5"
+                 f"{f' ({100 * gl5 / gfo:.0f}%)' if gfo else ''}{f', ${spend / gfo:.2f} per install' if gfo and spend else ''}")
     if METAADS:   # Guy, Nov 1: Meta ads line (spend, link clicks, Meta's install count)
         mw = [METAADS.get(d) or {} for d in wk]
         ms, mc, mi = sum(x.get("spend", 0) for x in mw), sum(x.get("clicks", 0) for x in mw), sum(x.get("installs", 0) for x in mw)
@@ -1837,7 +1846,7 @@ def game_section():
             for k in ("all", "ads", "other"):
                 kn = (d1[0], d1[1]) if k == "all" and d1 else tuple(src.get(k) or (0, 0))
                 if not kn[1]:
-                    msg = "no complete day yet" if not d1 else ("not tagged: Google Analytics stopped marking Google Ads players on Dec 11" if k == "ads" and (src.get("other") or (0, 0))[1] else "no players")   # Guy, Dec 17: "no players" was wrong; Google Ads still counted 17-27 first opens a day, GA4/BigQuery have no Google Ads tag on any player since Dec 11
+                    msg = "no complete day yet" if not d1 else ("Google Analytics can't tag them; Google's own count is in Downloads by source" if k == "ads" and (src.get("other") or (0, 0))[1] else "no players")   # Guy, Dec 17: "no players" was wrong; Google Ads still counted 17-27 first opens a day, GA4/BigQuery have no Google Ads tag on any player since Dec 11
                     out += f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>{msg}</span></div><span class='dvv'>—</span></div>"
                     continue
                 if kn[1] < 5:   # Dec 1: 1 of 1 = 100% filled the whole chart; too few to draw

@@ -13,6 +13,7 @@ VERSIONS = ["v24", "v23", "v22", "v21"]
 CUSTOMER = "8121668766"   # Beaker Lab
 START = dt.date(2026, 9, 26)
 CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gads-cache.json")
+CONV = os.path.join(os.path.dirname(CACHE), "gads-conv-cache.json")   # {date: {"fo": First opens, "l5": level-5 wins}} (Google Ads conversions)
 
 
 def fetch(keys_dir, today):
@@ -43,4 +44,24 @@ def fetch(keys_dir, today):
         cache[d.isoformat()] = round(got.get(d.isoformat(), 0.0), 2)
         d += dt.timedelta(days=1)
     json.dump(cache, open(CACHE, "w"), indent=0, sort_keys=True)
+    # Guy, Dec 17 ("Yes, switch it"): GA4 can't tag iOS Google Ads installs (no Google Ads tag on any new player since Dec 11),
+    # so ad players are counted from Google Ads' own conversions: First open (installs) and lv_win_5 (won level 5), per day
+    conv = json.load(open(CONV)) if os.path.exists(CONV) else {}
+    cs = START if not conv else min(dt.date.fromisoformat(max(conv)) - dt.timedelta(days=3), today)
+    q2 = f"SELECT segments.date, segments.conversion_action_name, metrics.all_conversions FROM campaign WHERE segments.date BETWEEN '{cs}' AND '{today}'"
+    r2 = s.post(f"https://googleads.googleapis.com/{v}/customers/{CUSTOMER}/googleAds:searchStream", json={"query": q2}, timeout=120)
+    if r2.ok:
+        got2 = {}
+        for batch in r2.json():
+            for x in batch.get("results", []):
+                d, nm = x["segments"]["date"], x["segments"].get("conversionActionName") or ""
+                k = "fo" if nm.endswith("First open") else "l5" if nm.endswith("lv_win_5") else None
+                if k:
+                    got2.setdefault(d, {"fo": 0, "l5": 0})[k] += float(x.get("metrics", {}).get("allConversions", 0))
+        d = cs
+        while d <= today:
+            g = got2.get(d.isoformat()) or {"fo": 0, "l5": 0}
+            conv[d.isoformat()] = {k: round(n, 1) for k, n in g.items()}
+            d += dt.timedelta(days=1)
+        json.dump(conv, open(CONV, "w"), indent=0, sort_keys=True)
     return {"GAds Spend Lite": (pd.DataFrame({"date": sorted(cache), "spend": [cache[k] for k in sorted(cache)]}), ["date"])}
