@@ -1,6 +1,6 @@
 {
-"at": "Dec 17, 4:15 PM ET",
-"prev_at": "Dec 17, 3:15 PM",
+"at": "Dec 17, 5:15 PM ET",
+"prev_at": "Dec 17, 4:15 PM",
 "rows": [
 [
 "beaker lab",
@@ -134,7 +134,7 @@ null
 ],
 [
 "color mix puzzle",
-236,
+222,
 236
 ],
 [
@@ -144,7 +144,7 @@ null
 ],
 [
 "mixing puzzle",
-23,
+24,
 23
 ],
 [
@@ -244,13 +244,13 @@ null
 ],
 [
 "sort mixing",
-17,
+21,
 17
 ],
 [
 "water mixing",
-21,
-19
+20,
+21
 ],
 [
 "pouring mix",
@@ -259,27 +259,27 @@ null
 ],
 [
 "lab mix",
-30,
+31,
 30
 ],
 [
 "science mix",
-27,
-28
+26,
+27
 ],
 [
 "test mix",
-27,
-28
+30,
+27
 ],
 [
 "bottle lab",
-25,
-24
+27,
+25
 ],
 [
 "liquid mixing",
-33,
+31,
 33
 ],
 [
@@ -289,23 +289,23 @@ null
 ],
 [
 "mixing sort",
-45,
-46
+44,
+45
 ],
 [
 "potion lab",
-61,
+62,
 61
 ],
 [
 "puzzle mixing",
-58,
-57
+59,
+58
 ],
 [
 "tube lab",
 60,
-62
+60
 ],
 [
 "blend lab",
@@ -315,42 +315,42 @@ null
 [
 "sort mix",
 70,
-65
+70
 ],
 [
 "colour lab",
 76,
-71
+76
 ],
 [
 "blend mix",
 106,
-102
+106
 ],
 [
 "pouring liquid puzzles with matching colors",
-126,
-122
+123,
+126
 ],
 [
 "lab sort",
-91,
-93
+90,
+91
 ],
 [
 "science sort",
-70,
-64
+64,
+70
 ],
 [
 "potion mix",
-151,
-145
+149,
+151
 ],
 [
 "relaxing lab",
-110,
-109
+111,
+110
 ],
 [
 "chemistry sort",
@@ -359,7 +359,7 @@ null
 ],
 [
 "blend sort",
-100,
+97,
 100
 ],
 [
@@ -405,12 +405,12 @@ null
 [
 "test lab",
 174,
-166
+174
 ],
 [
 "potion mixing",
 168,
-165
+168
 ],
 [
 "color sort lab",
@@ -420,7 +420,7 @@ null
 [
 "bottle mix",
 237,
-228
+237
 ],
 [
 "blend",
