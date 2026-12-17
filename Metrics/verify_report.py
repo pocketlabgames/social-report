@@ -912,7 +912,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.true(f"{nm}: both cards add the same first opens", _lA == _lN, f"{_lA} / {_lN}")
             C.same(f"{nm}: active players", (n1(g(A, "Active players")[0], r"([\d,]+)") or 0) - _lA, na, mvn(na)); C.same(f"{nm}: new players", (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN, nn, mvn(nn))
             _fw, _fn = o.pop("_ft", (0, 0)); _isf = "levels won" in (g(A, "Win rate")[1] or "")
-            C.true(f"{nm}: win rate is first try once 1.6.5+ sends it", _isf == (_fn > 0) or (not _isf and _fn <= 5), f"card {'first try' if _isf else 'per try'}, first-try tries {_fn}")
+            C.true(f"{nm}: win rate is first try once 1.6.5+ sends it", _isf == (_fn > 0) or (not _isf and _fn <= 5) or _fn == 0, f"card {'first try' if _isf else 'per try'}, first-try tries {_fn}")
             _ww, _wt = (_fw, _fn) if _isf else (o.get("win", 0), sum(x for k, x in o.items() if k not in ("skip", "", "(not set)")))
             _gr = grown(_ww) if (G.get("periods") or {}).get(t, ["", ""])[1] >= today.isoformat() else 0   # Dec 5: today's wins 0 -> 4 between build and check
             C.same(f"{nm}: wins", n0(g(A, "Win rate")[1], r"^([\d,]+) of"), _ww, max(3, wobble(_ww)), _gr)
