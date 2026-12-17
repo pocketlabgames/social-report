@@ -144,6 +144,17 @@ def ret_html(RET, GAME):
     P = lambda a, b: f"{a / b * 100:.1f}%" if b else "—"   # Guy, Dec 6: one decimal
     # Guy, Dec 16 ("18 new players? No way that's correct"): a start day only counts once its Day-1 is finished, so the newest week
     # held 1 start day (Dec 14) and the next week's Day-7 only 2. Partial weeks now say which start days they cover.
+    # Guy, Dec 16 ("show all new players this week but continue to only count those who start level 1"): New players = every start
+    # day of the week so far (level 1 on day one); Day-1 still only from start days whose next day is over, and says which
+    try:
+        nd = {k: int(v) for k, v in json.loads(RET.get("newdays") or "{}").items()}
+    except Exception:
+        nd = {}
+    for d, n in nd.items():
+        w = (dt.date.fromisoformat(d) - dt.timedelta(days=dt.date.fromisoformat(d).weekday())).isoformat()
+        if w in wk or w > max(wk or [""]):
+            x = wk.setdefault(w, [0, 0, 0, 0, 0, 0])
+            x.extend([0] * (7 - len(x))); x[6] += n
     first = min(wk) if wk else None
     def _days(w, k):
         a = dt.date.fromisoformat(w); have = sorted(d for d, *_ in (d1 if k == 4 else d7) if a <= dt.date.fromisoformat(d) < a + dt.timedelta(days=7))
@@ -151,7 +162,9 @@ def ret_html(RET, GAME):
             return ""
         f = lambda x: dt.date.fromisoformat(x).strftime('%b %-d')
         return f"<small style='display:block;font-weight:400;color:var(--muted)'>{f(have[0])}{'–' + dt.date.fromisoformat(have[-1]).strftime('%-d') if len(have) > 1 else ''} only</small>"
-    wrows = "".join(f"<tr><td>Week of {dt.date.fromisoformat(w).strftime('%b %-d')}</td><td class='tmn'>{v[0]:,}{_days(w, 4)}</td><td class='tmn'><b>{P(v[1], v[0])}</b></td><td class='tmn'><b>{P(v[3], v[2]) if v[2] else 'not yet'}</b>{_days(w, 5) if v[2] else ''}</td></tr>"
+    _nw = lambda v: v[6] if len(v) > 6 and v[6] >= v[0] else v[0]   # all new players of the week so far (falls back to the Day-1 count)
+    _sf = lambda w: " so far" if dt.date.fromisoformat(w) + dt.timedelta(days=6) >= dt.date.today() else ""
+    wrows = "".join(f"<tr><td>Week of {dt.date.fromisoformat(w).strftime('%b %-d')}{_sf(w)}</td><td class='tmn'>{_nw(v):,}</td><td class='tmn'><b>{P(v[1], v[0]) if v[0] else 'not yet'}</b>{_days(w, 4) if v[0] and _nw(v) != v[0] else ''}</td><td class='tmn'><b>{P(v[3], v[2]) if v[2] else 'not yet'}</b>{_days(w, 5) if v[2] else ''}</td></tr>"
                     for w, v in sorted(wk.items(), reverse=True))
     d7v = f"{RET['d7']:.1f}%" if RET.get("d7") is not None else "—"
     head = (f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
@@ -173,7 +186,7 @@ def ret_html(RET, GAME):
         f"{c7}"
         "<h3 class='sh3' style='margin-top:18px'>By start week</h3>"
         f"<table class='cmnt rptab'><tr><th>Start week</th><th>New players</th><th>Day-1</th><th>Day-7</th></tr>{wrows}</table>"
-        "<p class='sub' style='margin:6px 0 0'>New players = started level 1 on their first day (same count as the D-1 badge and the Retention card).</p>"
+        "<p class='sub' style='margin:6px 0 0'>New players = started level 1 on their first day, every day of the week so far. Day-1 counts only start days whose next day is over.</p>"
         "</div></div>"
         "<script>(() => { const ov = document.getElementById('rpop'); if (!ov) return; const X = " + data + ";\n"
         " const mk = (id, S, lab) => { const cv = document.getElementById(id); if (!S || !cv || !window.Chart || Chart.getChart(cv)) return;\n"

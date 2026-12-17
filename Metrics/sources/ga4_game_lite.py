@@ -731,6 +731,7 @@ def fetch(keys_dir, today):
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], min(roff[k], NEWN[k] - min(NEWN[k], ron[k]))], "rfull": rfull[k],
                                     "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh), "pack": {"taps": g(pkt), "users": g(pku), "tp": g(tpe)},
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
+                                    "nd": [[f"{d[:4]}-{d[4:6]}-{d[6:]}", base.get(d, 0)] for d in sorted(FD[k])],   # Guy, Dec 16: new players (level 1 on day one) for every start day, today so far included, for the start-week table
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
                                     "d28d": [[d.isoformat(), base.get(key(d), 0), min(b28.get(key(d), 0), base.get(key(d), 0))] for d in W28[k]],
                                     "l10d": [[x, base.get(x, 0), hi10.get((x, x), 0)] for x in sorted(FD[k])]}

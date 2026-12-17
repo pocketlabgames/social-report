@@ -271,6 +271,7 @@ def fetch():
         _rows = lambda k: sorted({r[0]: r for p in ("last|all", "month|all", "d7|all") for r in ((_TA.get(p) or {}).get(k) or []) if r[1]}.values())
         RET["d1days"] = json.dumps({r[0]: [r[1], r[2]] for r in _rows("d1d")}); RET["d7rows"] = _rows("d7d")
         RET["d28rows"] = _rows("d28d")
+        RET["newdays"] = json.dumps({r[0]: r[1] for r in _rows("nd")})   # Guy, Dec 16: every start day's new players (level 1 on day one), today so far included
         for k in ("d1", "d7", "d28"):
             v = (_TA["d7|all"].get(k) or [0, 0])
             RET[k], RET[k + "_n"] = (round(v[0] / v[1] * 100, 1) if v[1] else None), v[1]
