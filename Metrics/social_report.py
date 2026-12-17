@@ -724,10 +724,10 @@ def history_html(hist):
                    f"<td class='gl'>{f(cum)}</td><td class='hs'>{f(lik)}{d(lik, prev and prev['lik'])}</td><td>{f(fol)}{d(fol, prev and prev['fol'])}</td></tr>")
         prev = {"v": v, "fol": fol, "lik": lik, "day": t.date()}
     head = "".join(f"<th class='hs{' gl' if i == 0 else ''}'>{NAME[p]}</th>" for i, p in enumerate(PLAT))
-    return (f"<style>.hist .gl{{border-left:1px solid var(--line)}} @media (max-width:700px){{.hist th.rl small{{display:block}} .hist th.rl br{{display:none}} .hist th,.hist td{{font-size:13px;padding:8px 4px}}}}</style><h2 class='ph' id='sec-history'>History</h2><p class='sub'>One row per day since {html.escape(rows[0]['checked_at'][:10])}, newest first (each day's last check; time beside the date). "
+    return (f"<style>.hist .gl{{border-left:1px solid var(--line)}} @media (max-width:700px){{.hist th.rl small{{display:block}} .hist th.rl br{{display:none}} .hist th,.hist td{{font-size:13px;padding:8px 4px}}}}</style><h2 class='ph' id='sec-history'>History <button type='button' id='htog' class='b gray' aria-expanded='false'>Show</button></h2><div id='hbody' hidden><p class='sub'>One row per day since {html.escape(rows[0]['checked_at'][:10])}, newest first (each day's last check; time beside the date). "
             f"Day's views and the site columns are views gained that day; Total views, Likes and Followers (right) are running totals.</p>"
             f"<div class='wrap hist'><table><thead><tr><th class='rl'>Day</th><th>Day's views</th>{head}<th class='gl'>Total views</th><th class='hs'>Likes</th><th>Followers</th></tr></thead>"
-            f"<tbody>{''.join(reversed(out))}</tbody></table></div>")
+            f"<tbody>{''.join(reversed(out))}</tbody></table></div></div>")   # Guy, Dec 16: History hidden by default (closes #hbody)
 
 
 VIDEO_MAP = os.path.join(HERE, "video-map.csv")
@@ -2929,7 +2929,7 @@ document.addEventListener('click', e => {{ const j = e.target.closest('a.jump');
   const pin = document.querySelector('.day'), off = (pin ? pin.offsetHeight + 8 : 0) + 14;
   scrollTo({{top: t.getBoundingClientRect().top + scrollY - off, behavior: 'smooth'}}); }});
 const vtab = $('vtab'); if (vtab) vtab.querySelectorAll('thead th').forEach((th, ci) => th.onclick = () => {{ const tb = vtab.tBodies[0], dir = th.classList.contains('desc') ? 1 : -1; vtab.querySelectorAll('thead th').forEach(h => h.classList.remove('asc', 'desc')); th.classList.add(dir > 0 ? 'asc' : 'desc'); const key = r => {{ const c = r.children[ci], v = c.dataset.v; return th.dataset.s === 't' ? v : (v === '' ? null : +v); }}; [...tb.rows].sort((a, b) => {{ const x = key(a), y = key(b); if (x === null) return 1; if (y === null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; }}).forEach(r => tb.appendChild(r)); }});   // Guy, Dec 2: sortable Videos table
-const vtog = $('vtog'), vbody = $('vbody'); if (vtog && vbody) {{ const vset = on => {{ vbody.hidden = !on; vtog.textContent = on ? 'Hide' : 'Show'; vtog.setAttribute('aria-expanded', on ? 'true' : 'false'); }}; vtog.onclick = () => vset(vbody.hidden); document.querySelectorAll('a[href="#sec-videos"]').forEach(a => a.addEventListener('click', () => vset(true))); }}   // Guy, Dec 16: Videos show/hide, hidden by default
+[['vtog', 'vbody', 'sec-videos'], ['htog', 'hbody', 'sec-history']].forEach(([t, b, sec]) => {{ const tg = $(t), bd = $(b); if (!tg || !bd) return; const set = on => {{ bd.hidden = !on; tg.textContent = on ? 'Hide' : 'Show'; tg.setAttribute('aria-expanded', on ? 'true' : 'false'); }}; tg.onclick = () => set(bd.hidden); document.querySelectorAll('a[href="#' + sec + '"]').forEach(a => a.addEventListener('click', () => set(true))); }});   // Guy, Dec 16: Videos and History show/hide, hidden by default
 const moreBtn = $('more'); if (moreBtn) moreBtn.onclick = () => {{ document.body.classList.toggle('showold'); moreBtn.textContent = document.body.classList.contains('showold') ? 'Hide older videos' : moreBtn.dataset.t; }}; if (moreBtn) moreBtn.dataset.t = moreBtn.textContent;
 if (SITE) $('edit').hidden = true;
 if (served && !SITE) fetch('/layout').then(r => r.json()).then(l => {{ if (!editing && JSON.stringify(l) !== JSON.stringify(SAVED)) {{ L = load(l); render(); renderPrev(); renderM(); renderG(); }} }}).catch(() => {{}});
