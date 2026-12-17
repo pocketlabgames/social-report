@@ -129,6 +129,11 @@ def _short(x):   # Dec 5 diagnostic: a question's shape with long lists cut to a
 def _hk(kind, body):
     from . import raw_eastern   # Dec 12: answers from the Eastern raw events get their own keys (old saved GA4 answers were on the UTC-4 clock)
     kind = kind + ("E" if raw_eastern.handles(body) else "")
+    # Guy, Dec 16: GA4 switched from blended to device-based player counts (the player ID from 1.7.6 made GA4 count each new
+    # player twice). Saved answers for questions reaching Dec 13 or later were blended counts, so those get new keys and are asked again
+    ends = [r.get("endDate", "") for b in [body] + list(body.get("requests") or []) for r in b.get("dateRanges") or []]
+    if any(not (len(e) == 10 and e[4] == "-") or e >= "2026-12-13" for e in ends):
+        kind += "D"
     c = _canon(body); key = kind + hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:24]
     _DESC[key] = _short(c)
     return key
