@@ -135,8 +135,8 @@ def fetch():
             except Exception as e:
                 # Guy, Dec 16 ("fix the retry rule"): a bug in our code (NameError etc.) or a used-up Google limit ("Exhausted") fails the same way every
                 # try, and each try re-asked Google (Dec 16 9:18 AM run: 21,285 tokens, the hour's 14,000 project limit gone). Those stop at once.
-                fatal = isinstance(e, (NameError, AttributeError, TypeError, ImportError, SyntaxError)) or "Exhausted" in str(e)
-                print(f"RETRY {m.__name__.split('.')[-1]} try {attempt}: {type(e).__name__} after {time.time() - t0:.0f}s" + (" (not retried: code error or Google limit used up)" if fatal else ""), flush=True)   # build log only
+                fatal = isinstance(e, (NameError, AttributeError, TypeError, ImportError, SyntaxError)) or "Exhausted" in str(e) or "#80001" in str(e)   # Dec 16: Meta's page call limit; retrying only kept it tripped
+                print(f"RETRY {m.__name__.split('.')[-1]} try {attempt}: {type(e).__name__} after {time.time() - t0:.0f}s" + (" (not retried: code error or a Google/Meta limit used up)" if fatal else ""), flush=True)   # build log only
                 if fatal:
                     import traceback; traceback.print_exc()   # build log: where the code error is
                 if attempt == 3 or fatal:
