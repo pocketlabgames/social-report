@@ -1,6 +1,6 @@
 {
 "source": "App Store Connect > Analytics > Metrics > App Store: Impressions (Unique Devices), by date, UTC days, read from the page in Guy's Chrome",
-"read_at": "2026-12-17",
+"read_at": "2026-12-18",
 "days": {
 "2026-11-14": 3494,
 "2026-11-15": 5870,
@@ -33,7 +33,8 @@
 "2026-12-12": 4965,
 "2026-12-13": 5338,
 "2026-12-14": 5944,
-"2026-12-15": 5636,
-"2026-12-16": 3984
+"2026-12-15": 5730,
+"2026-12-16": 4133,
+"2026-12-17": 2468
 }
 }
