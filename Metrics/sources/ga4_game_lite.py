@@ -804,13 +804,12 @@ def fetch(keys_dir, today):
         nx = [d for d in base if d <= (today - dt.timedelta(days=2)).strftime("%Y%m%d")]
         bk = _back(s, nx, fil)
         hit = lambda e: sorted({d for (d, d2, x), (n,) in r if d == d2 and x == e and n and base.get(d)})   # days where the plain count is above 0
-        WPD = lambda: {e[7:]: _fun(s, hit(e), fil, lambda d, e=e: ({"andGroup": {"expressions": [on("eventName", e), on("date", d)]}}, D0(d))) for e in E[1:]}
+        WPD = lambda: {e[7:]: _fun(s, hit(e), fil, lambda d, e=e: ({"andGroup": {"expressions": [on("eventName", e), on("date", d)]}}, D0(d))) for e in E}   # Guy, Dec 18 ("over a hundred percent win rate on level one. That's impossible": 88 of 78): level 1 goes through the same funnel as 2/3/7
         WPD(); L10()   # first pass sets the most step-1 players seen per day; the second re-asks any funnel that came back short (answers kept this run)
         wpd, l10 = WPD(), L10()
         won = {k: sum(v.values()) for k, v in wpd.items()}
         if b >= today:   # Dec 5: per-day detail in the log (data check said 1.6.0+ won level 2 was 18, the report 25-27)
             print(f"QUIET REPORT {min(vs, key=_ver)}+{' (group)' if extra else ''}: new players by day {base}; won by day {wpd}", flush=True)
-        won["1"] = sum(int(n) for (d, d2, x), (n,) in r if d == d2 and x == E[0])   # winning level 1 = played level 1
         return {"n": sum(base.values()), "l10": l10, "w": won,
                 "back": [sum(min(bk[d], base[d]) for d in nx), sum(base[d] for d in nx)], "a": a.isoformat(), "b": b.isoformat()}
 

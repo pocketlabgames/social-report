@@ -440,11 +440,8 @@ def _check_game(C, page, keys, today, G, on_sale):
                 continue
             _nn += _n24
             _ev = dict(_w24)
-            for r in run((_a, _c), ["firstSessionDate", "date", "eventName"], ["totalUsers"], AND(_fl, has("eventName", "lv_win_1"))):
-                if r[0][0] == r[0][1]:
-                    _ev["1"] = _ev.get("1", 0) + int(r[1][0])
             _pd = {}
-            for _l in ("2", "3", "7"):   # Nov 27: won level 2 / 3 / 7 the same day by players who played level 1 that day (own funnel per first day)
+            for _l in ("1", "2", "3", "7"):   # Guy, Dec 18: level 1 too (its plain count of everyone who won level 1 showed 88 of 78 new players)   # Nov 27: won level 2 / 3 / 7 the same day by players who played level 1 that day (own funnel per first day)
                 for _dk in _days:
                     _dd0 = dt.datetime.strptime(_dk, "%Y%m%d").date()
                     _pd.setdefault(_l, {})[_dk] = funnel(_dd0, _dd0, [AND(_fl, has("firstSessionDate", _dk), has("date", _dk), L1V), AND(has("eventName", "lv_win_" + _l), has("date", _dk))])
@@ -467,6 +464,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.true(f"Quiet start {_lab}: row with 7 numbers", len(_cl) == 7, f"{len(_cl)} cells")
             if len(_cl) == 7:
                 C.same(f"Quiet start {_lab}: new players", n1(_cl[0], r"([\d,]+)"), _nn, 1, grown(_nn))
+                C.true(f"Quiet start {_lab}: no column above 100% (of new players)", all((n1(x, r"<small>([\d,]+) of") or 0) <= (n1(x, r"of ([\d,]+)<") or 0) for x in _cl[1:] if "%" in x), str(_cl[1:]))   # Guy, Dec 18: "113% ... That's impossible"
                 _td = today.strftime("%Y%m%d")
                 _uns = {_l for _l in _pd if _td in _pd[_l] and _pd[_l][_td][0] < _days.get(_td, 0)}   # Dec 5: GA4 gave today's 1.6.0+ funnels 16, 29 and 36 for the same players; still settling
                 for _i, _l in ((1, "1"), (2, "2"), (3, "3"), (4, "7")):   # Dec 2: rows that include today move between the build and the check (13 then 15 players on Dec 2): same allowance as other live counts
