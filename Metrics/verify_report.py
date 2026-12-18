@@ -1011,8 +1011,11 @@ def _check_game(C, page, keys, today, G, on_sale):
     for i, lab in enumerate(X["labels"]):
         d = dt.datetime.strptime(f"{lab} {today.year}", "%m/%d %Y" if "/" in lab else "%b %d %Y").date()
         k, gap, recent_day = d.strftime("%Y%m%d"), (1 if d >= today - dt.timedelta(days=3) else 0), d >= today - dt.timedelta(days=1)   # Dec 13 (run 49133932399: 12/11 58 vs 59): Firebase takes events up to 72 h late, so the last 3 days can gain a player between build and check
-        C.same(f"Players on {lab}", X["players"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
-        C.same(f"Players on released versions, {lab}", X["newer"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
+        if d == today and not newer.get(k, 0) and day_ev.get((k, "tries"), 0):   # Guy, Dec 18 ("fix them"): at 10 AM GA4 had today's level events but 0 players (its player count lags its events), same as the cards (Dec 17)
+            C.true(f"Players on {lab} (Google Analytics hasn't counted today's players yet, so not compared)", True, "")
+        else:
+          C.same(f"Players on {lab}", X["players"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["players"][i]) if d == today else 0)   # Guy, Dec 2: the chart counts the same players as the cards
+          C.same(f"Players on released versions, {lab}", X["newer"][i] - (X.get("late") or [0] * len(X["labels"]))[i], newer.get(k, 0), gap, grown(X["newer"][i]) if d == today else 0)
         if d.isoformat() in C.iapn:   # Dec 12: days Apple has posted; other days use RevenueCat, checked against the Purchases card below
             C.same(f"App Store purchases on {lab}", X["purchase_ok"][i], C.iapn.get(d.isoformat(), 0))
         for e in ("level_up", "tries"):
