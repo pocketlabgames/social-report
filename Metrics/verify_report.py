@@ -48,6 +48,9 @@ def _ftw(rows):   # Guy, Dec 16 ("regardless of attempts"): (levels won on any t
 LATE = 15   # Dec 13: events one phone sends late in one batch (Firebase sends when the app goes to the background); only allowed when the source is HIGHER and the period includes today
 
 
+ADG = 0   # AdMob today growth room, set in run()
+
+
 def wobble(n):
     """Allowed gap on event counts Firebase is still processing: 15%, at least 3 (Dec 3: just after midnight yesterday's counts still jump 3-4 between build and check)."""
     return max(3, n * 0.15)
@@ -186,12 +189,13 @@ def _check_store(C, page, keys, today):
         C.iapn[d] = int(sum(float(x["Units"] or 0) for x in rows if x["Product Type Identifier"] in money_lite.IAP_TYPES and float(x["Developer Proceeds"] or 0) and float(x["Units"] or 0) > 0))
     both = lambda ds: sum(ads.get(d, 0) + iap.get(d, 0) for d in ds)
     td = today.isoformat()
+    global ADG; ADG = 0.5 * ads.get(td, 0)   # Dec 18: AdMob's today can grow by half between build and check (only upward)
     month = [d for d in set(ads) | set(iap) if d[:7] == today.strftime("%Y-%m")]
     week = [(today - dt.timedelta(days=i)).isoformat() for i in range(7)]
     for name, pat, val in (("Earned today", r"Earned: <b>\$([\d,.]+)</b> today", both([td])), ("Earned yesterday", r"today · <b>\$([\d,.]+)</b> yesterday · <b>\$", both([y])),
                            ("Earned last 7 days", r"yesterday · <b>\$([\d,.]+)</b> last 7 days[^<]* · <b>\$", both(week)), ("Earned this month", r"last 7 days[^<]* · <b>\$([\d,.]+)</b> in ", both(month)),
                            ("Earned from ads this month", r"\(ads \$([\d,.]+) \+ App Store", sum(ads.get(d, 0) for d in month)), ("Earned from App Store this month", r"App Store \$([\d,.]+)\)", sum(iap.get(d, 0) for d in month))):
-        C.same(name, _num(pat, page), round(val, 2), 0.10)
+        C.same(name, _num(pat, page), round(val, 2), 0.10, 0 if name in ("Earned yesterday", "Earned from App Store this month") else ADG)   # Dec 18 (run 50353740301: today $0.79 vs $1.02): AdMob added 29% to today in the ~20 min between build and check; room only when AdMob is higher
     # Guy, Dec 15: "dollar amounts all should have two decimals across the report except for the first value after 'earned' (today) in the top card"
     _d3 = re.findall(r"\$[\d,]+\.\d{3}\b", re.sub(r"Earned: <b>\$[\d,.]+</b> today", "", page)) + re.findall(r"toFixed\(3\)", page)
     C.true("Dollar amounts have two decimals (only today's top-card Earned has three)", not _d3, f"three-decimal amounts: {_d3[:5]}")
@@ -207,15 +211,15 @@ def _check_store(C, page, keys, today):
         m2 = re.search(r"data-t='Ads by type'><table.*?class='rwtot'>(?:<td[^>]*>.*?</td>){3}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
         for nm, m, val in ((f"Reward videos by type income ({per})", m1, rw), (f"Ads by type income ({per})", m2, al)):
             if m:
-                C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), max(0.03, 0.2 * sum(v[0] for v in (af.get(td) or {}).values()) if td in ds else 0))   # Dec 3: AdMob keeps adding to today between build and check ($0.44 -> $0.51 in 7 min)
+                C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), 0.03, ADG if td in ds else 0)   # Dec 3: AdMob keeps adding to today between build and check ($0.44 -> $0.51 in 7 min)
             else:   # Dec 13: at 3 AM no ad had been shown yet today, so the table has no rows and no total row (not a fault)
                 C.true(nm + ": total row found", round(val, 2) == 0 and per == "today", f"AdMob ${val:.2f}")
     # Earned pop-up (since launch): dollars only (Guy, Nov 9: it showed $390.99 because video and sale counts were added as dollars)
     m = re.search(r"const EM = (\{.*?\});", page)
     if m:
         em = json.loads(m.group(1)).values()   # Nov 18: [ads $, App Store $] per day
-        C.same("Earned since launch (pop-up)", round(sum(a + p for a, p in em), 2), round(both(set(ads) | set(iap)), 2), 0.10)
-        C.same("Earned from ads since launch (pop-up)", round(sum(a for a, p in em), 2), round(sum(ads.values()), 2), 0.10)
+        C.same("Earned since launch (pop-up)", round(sum(a + p for a, p in em), 2), round(both(set(ads) | set(iap)), 2), 0.10, ADG)
+        C.same("Earned from ads since launch (pop-up)", round(sum(a for a, p in em), 2), round(sum(ads.values()), 2), 0.10, ADG)
         C.same("Earned from App Store since launch (pop-up)", round(sum(p for a, p in em), 2), round(sum(iap.values()), 2), 0.10)
     return on_sale
 
@@ -628,7 +632,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _amv = n1(tile("Reward videos watched")[0], r"([\d,]+)")
         C.true("Reward pop-up: Shown rows add up to the Shown total", bool(_tot) and sum(_shw.values()) - _shw.get("Total", 0) + _nsn == int(_tot[4].replace(",", "")), f"rows {sum(_shw.values())} + not sent {_nsn} vs {_tot[4] if _tot else '-'}")
         C.true("Reward pop-up: income rows add up to the total (to the cent)", bool(_tot) and abs(sum(_cents(r[2]) for r in _rows.values()) + (_cents(_ns[1]) if _ns else 0) - _cents(_tot[3])) <= 0.01 * max(1, len(_rows) + 1), f"total {_tot[3] if _tot else '-'}")
-        C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), max(0.03, 0.2 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0]))   # Dec 3: today still filling in AdMob
+        C.same("Reward pop-up: income total = AdMob reward videos, every network (last 7 days)", _cents(_tot[3]) if _tot else -1, round(_rwi[0], 2), 0.03, 0.5 * (_af.get(today.isoformat()) or {}).get("rewarded", [0])[0])   # Dec 3: today still filling in AdMob
         for t_, v_ in _rwt.items():
             r_ = _rows.get(_nm(t_))
             C.same(f"Reward pop-up {_nm(t_)}: watched", r_[0] if r_ else 0, v_[0], wobble(v_[0]), LATE)   # last 7 days includes today: late batches only add (Dec 13: Out of moves 25 vs 35)
@@ -681,7 +685,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _rt = tile("Full reminders")
         C.same("Full reminders: new players (7 days)", n1(_rt[1], r"of ([\d,]+) new players"), _rn, max(1, wobble(_rn)))
         C.same("Full reminders: players with full reminders (7 days)", n1(_rt[1], r"^([\d,]+) of"), _rfu, max(1, wobble(_rfu)))
-        C.same("Full reminders: quiet only (7 days)", n1(_rt[1], r"([\d,]+) quiet only"), _ro - _rfu, max(1, wobble(_ro)))
+        C.same("Full reminders: quiet only (7 days)", n1(_rt[1], r"([\d,]+) quiet only"), _ro - _rfu, max(1, wobble(_ro)), wobble(_ro))   # Dec 18 (run 50353740301: 92 vs 116): today's reminder answers keep arriving between build and check; extra room only upward
         C.same("Full reminders %", n1(_rt[0], r"(\d+)%"), round(_rfu / _rn * 100) if _rn else 0, max(2, round(100 * max(5, 0.05 * _rn) / _rn)) if _rn else 2)   # Dec 5: Google adds a batch of today's new players between build and check; allow 5% of the players (at least 5) either way
         for _id in re.findall(r"id='(gst-[\w-]+)'", page):   # every Game stats view has the tile, and its % matches its own counts
             _t = parse(seg(_id)).get("Full reminders")
@@ -930,7 +934,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             if v == "all":   # Guy, Dec 5: video card = AdMob's videos shown (every network); Dec 12: every period, not just Today/Yesterday. AdMob still adds to today, so it may only have grown since the build
                 _d = "-".join(G["periods"][t]); _am = _amr(t)
                 _cv = n1(g(A, "Reward videos watched")[0], r"([\d,]+)")
-                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", ("AdMob count" in (g(A, "Reward videos watched")[1] or "") or _am == 0) and _cv is not None and -max(1, _am // 50) <= _am - _cv <= (max(3, _am // 5) if G["periods"][t][1] >= today.isoformat() else max(2, _am // 10) if G["periods"][t][1] >= (today - dt.timedelta(days=1)).isoformat() else max(1, _am // 50)), f"card {_cv}, AdMob {_am}")
+                C.true(f"{nm}: reward videos = AdMob's videos shown ({_d})", ("AdMob count" in (g(A, "Reward videos watched")[1] or "") or _am == 0) and _cv is not None and -max(1, _am // 50) <= _am - _cv <= (max(3, _am // 2) if G["periods"][t][1] >= today.isoformat() else max(2, _am // 10) if G["periods"][t][1] >= (today - dt.timedelta(days=1)).isoformat() else max(1, _am // 50)), f"card {_cv}, AdMob {_am}")
                 C.true(f"{nm}: new-player card keeps the game's count", "AdMob count" not in (g(N, "Reward videos watched")[1] or ""), "new-player card says AdMob")
             nw = (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN
             _nset = {x for x in ((n1(g(A, "Active players")[1], r"([\d,]+) new") or 0) - _lA, n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Full reminders")[1], r"of ([\d,]+) new"), n1(g(N, "Full reminders")[1], r"of ([\d,]+) new")) if x is not None}
@@ -1052,7 +1056,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         for i, lab in enumerate(X["labels"]):
             d = dt.datetime.strptime(f"{lab} {today.year}", "%m/%d %Y" if "/" in lab else "%b %d %Y").date()
             gap = 3 if d >= today - dt.timedelta(days=1) else 0
-            C.same(f"Rewarded videos on {lab}", X["rwd"][i] or 0, rw.get(d.isoformat(), 0), gap)
+            C.same(f"Rewarded videos on {lab}", X["rwd"][i] or 0, rw.get(d.isoformat(), 0), gap, rw.get(d.isoformat(), 0) // 2 if d == today else 0)   # Dec 18 (run 50353740301: 30 vs 40): AdMob still adding to today
             C.same(f"Rewarded videos week before {lab}", X["rwp"][i] or 0, rw.get((d - dt.timedelta(days=7)).isoformat(), 0), gap if d - dt.timedelta(days=7) >= today - dt.timedelta(days=1) else 0)
     # new-version comparison
     if X.get("cver") and (G.get("compare") or {}).get("since"):
