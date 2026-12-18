@@ -1,6 +1,6 @@
 {
-"at": "Dec 18, 10:15 AM ET",
-"prev_at": "Dec 18, 9:15 AM",
+"at": "Dec 18, 11:15 AM ET",
+"prev_at": "Dec 18, 10:15 AM",
 "rows": [
 [
 "beaker lab",
@@ -275,7 +275,7 @@ null
 [
 "bottle lab",
 53,
-54
+53
 ],
 [
 "liquid mixing",
@@ -294,7 +294,7 @@ null
 ],
 [
 "potion lab",
-75,
+74,
 75
 ],
 [
@@ -364,12 +364,12 @@ null
 ],
 [
 "science puzzle",
-162,
+161,
 162
 ],
 [
 "paint lab",
-226,
+227,
 226
 ],
 [
@@ -385,7 +385,7 @@ null
 [
 "pouring sort",
 247,
-246
+247
 ],
 [
 "mix lab",
