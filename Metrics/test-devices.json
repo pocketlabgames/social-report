@@ -1,6 +1,6 @@
 {
  "day": "2026-12-18",
- "rule": "v4 Dec 11: CT = New Haven area only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
+ "rule": "v5 Dec 18: CT = Guy's devices in New Haven only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
    "(not set)",
@@ -641,11 +641,6 @@
  ],
  "ct": [
   [
-   "Milford",
-   "iPhone18,2",
-   "27.2.1"
-  ],
-  [
    "New Haven",
    "arm64",
    "27.0"
@@ -677,11 +672,6 @@
   ],
   [
    "New Haven",
-   "iPad8,6",
-   "26.6"
-  ],
-  [
-   "New Haven",
    "iPhone18,2",
    "26.5.2"
   ],
@@ -709,26 +699,6 @@
    "New Haven",
    "iPhone18,2",
    "27.2.1"
-  ],
-  [
-   "North Haven",
-   "iPad15,7",
-   "26.6.1"
-  ],
-  [
-   "Wallingford",
-   "iPhone18,2",
-   "26.5.2"
-  ],
-  [
-   "West Haven",
-   "iPhone18,2",
-   "27.2.1"
-  ],
-  [
-   "Woodbridge",
-   "iPhone18,2",
-   "26.7.1"
   ]
  ]
 }
