@@ -152,18 +152,7 @@
 "f10558648779a034932994d88": {
 "dateRanges": [
 {
-"endDate": "2026-11-19",
-"startDate": "2026-11-12"
-}
-],
-"funnel": {
-"steps": "[2 items #e81aac42]"
-}
-},
-"f0b8f1eff7494d83d5e99d168": {
-"dateRanges": [
-{
-"endDate": "2026-11-16",
+"endDate": "2026-11-15",
 "startDate": "2026-11-15"
 }
 ],
@@ -383,8 +372,8 @@
 "f2f3ea896386fc821a2e81a4e": {
 "dateRanges": [
 {
-"endDate": "2026-11-04",
-"startDate": "2026-11-04"
+"endDate": "2026-11-18",
+"startDate": "2026-11-18"
 }
 ],
 "funnel": {
@@ -482,8 +471,8 @@
 "f3931167779ccc4aacdff3f17": {
 "dateRanges": [
 {
-"endDate": "2026-11-14",
-"startDate": "2026-11-13"
+"endDate": "2026-11-15",
+"startDate": "2026-11-15"
 }
 ],
 "funnel": {
@@ -669,8 +658,8 @@
 "f469c5a893c1207b06af8f208": {
 "dateRanges": [
 {
-"endDate": "2026-11-10",
-"startDate": "2026-11-09"
+"endDate": "2026-11-08",
+"startDate": "2026-11-07"
 }
 ],
 "funnel": {
@@ -779,8 +768,8 @@
 "f4d1cbbfecbfe13a51db07886": {
 "dateRanges": [
 {
-"endDate": "2026-11-15",
-"startDate": "2026-11-14"
+"endDate": "2026-11-05",
+"startDate": "2026-11-04"
 }
 ],
 "funnel": {
@@ -967,7 +956,7 @@
 "dateRanges": [
 {
 "endDate": "2026-11-19",
-"startDate": "2026-11-18"
+"startDate": "2026-11-19"
 }
 ],
 "funnel": {
@@ -1744,17 +1733,6 @@
 "steps": "[2 items #2eb0bb10]"
 }
 },
-"fE035afb87c27c8c62e3c556cb": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #a2c09719]"
-}
-},
 "fE0360c47a4cab0abc48f509ea": {
 "dateRanges": [
 {
@@ -2402,6 +2380,17 @@
 ],
 "funnel": {
 "steps": "[2 items #88c7e5e6]"
+}
+},
+"fE175aacf3297c771087713f32": {
+"dateRanges": [
+{
+"endDate": "2026-11-30",
+"startDate": "2026-11-30"
+}
+],
+"funnel": {
+"steps": "[2 items #1a8cb311]"
 }
 },
 "fE1784ba6a13a5e19962a41571": {
@@ -3328,6 +3317,17 @@
 "steps": "[2 items #a877e860]"
 }
 },
+"fE3d567de5dabb764ba88d64bc": {
+"dateRanges": [
+{
+"endDate": "2026-11-25",
+"startDate": "2026-11-25"
+}
+],
+"funnel": {
+"steps": "[2 items #b6d515d0]"
+}
+},
 "fE3d6b534570f62e0747716209": {
 "dateRanges": [
 {
@@ -3735,17 +3735,6 @@
 "steps": "[3 items #84e1fd1d]"
 }
 },
-"fE4b118f32cabfe22322d27a62": {
-"dateRanges": [
-{
-"endDate": "2026-12-08",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #fb7eca83]"
-}
-},
 "fE4ba2742d8ddcf9778d428ee9": {
 "dateRanges": [
 {
@@ -3920,17 +3909,6 @@
 ],
 "funnel": {
 "steps": "[2 items #16d60649]"
-}
-},
-"fE523823eb283f0ac361f09314": {
-"dateRanges": [
-{
-"endDate": "2026-12-02",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #f623a804]"
 }
 },
 "fE52804691a96a89b32a7f373a": {
@@ -4503,17 +4481,6 @@
 ],
 "funnel": {
 "steps": "[2 items #813f5367]"
-}
-},
-"fE689de9aa0610ebca71199d5b": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #506a1bb5]"
 }
 },
 "fE6917384c3dbaea3e50751fd8": {
@@ -8542,6 +8509,17 @@
 "steps": "[2 items #477a569c]"
 }
 },
+"fEe7bbdde34ac62a8d35095a1c": {
+"dateRanges": [
+{
+"endDate": "2026-12-04",
+"startDate": "2026-12-04"
+}
+],
+"funnel": {
+"steps": "[2 items #f56134c5]"
+}
+},
 "fEe7fdeac849c603211691cca0": {
 "dateRanges": [
 {
@@ -8815,17 +8793,6 @@
 ],
 "funnel": {
 "steps": "[2 items #5467b52f]"
-}
-},
-"fEf059f7fe22733eac7f03c703": {
-"dateRanges": [
-{
-"endDate": "2026-12-01",
-"startDate": "2026-12-01"
-}
-],
-"funnel": {
-"steps": "[2 items #dc400525]"
 }
 },
 "fEf0734ed9469628abc3037b75": {
@@ -9679,7 +9646,7 @@
 "dateRanges": [
 {
 "endDate": "2026-11-21",
-"startDate": "2026-11-01"
+"startDate": "2026-11-21"
 }
 ],
 "funnel": {
@@ -10153,6 +10120,33 @@
 }
 ]
 },
+"p011361d2ed7a5c39c2f2e2e5": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #17f89f7f]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p024c53896adcd1ae96b42620": {
 "dateRanges": [
 {
@@ -10183,22 +10177,19 @@
 }
 ]
 },
-"p03ff7270999b2520cc7f4713": {
+"p044f8d04caa28d74a06be482": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
-"startDate": "2026-11-15"
+"startDate": "2026-11-01"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #1d0ffd9e]"
+"expressions": "[7 items #6dd99d58]"
 }
 },
 "dimensions": [
-{
-"name": "firstSessionDate"
-},
 {
 "name": "date"
 }
@@ -10804,6 +10795,30 @@
 }
 ]
 },
+"p1768006a0006a225a8785440": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #28071d8a]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p19051a02e711781fd11e8b30": {
 "dateRanges": [
 {
@@ -11035,6 +11050,33 @@
 }
 ]
 },
+"p2064cc78b3aa60df23001964": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #9bbd6a1d]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p206d092ddfd1364b70cf859f": {
 "dateRanges": [
 {
@@ -11143,6 +11185,30 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p24e8bfeda6f41d74ad3059c4": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #7f6ed619]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -11284,6 +11350,30 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p2e5eb0e64f8a0c746ab33050": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #0a9bfec7]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -11629,6 +11719,33 @@
 }
 ]
 },
+"p3d7fe394c0772f35785456b8": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #7e58da86]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p3e42524f3264f62f4366b028": {
 "dateRanges": [
 {
@@ -11710,6 +11827,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p43048bc2a3588a03cd36e0fb": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #6a7687ba]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -11917,6 +12061,33 @@
 }
 ]
 },
+"p4acb946ca2ed7565f06a8b0f": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #b5f77b77]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p4b2be3b7b2bca77fe74926bc": {
 "dateRanges": [
 {
@@ -11941,6 +12112,30 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p4c0db09908ad41ace7a75b8a": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #1f91a4f9]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -12055,6 +12250,30 @@
 }
 ]
 },
+"p533cfc0127ba855c7c9f4cad": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #bb879fb3]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p54e51049dfc255d58e78780f": {
 "dateRanges": [
 {
@@ -12129,7 +12348,7 @@
 "name": "firstSessionDate"
 },
 {
-"name": "customEvent:first_try"
+"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -12360,7 +12579,10 @@
 "name": "firstSessionDate"
 },
 {
-"name": "eventName"
+"name": "customEvent:first_try"
+},
+{
+"name": "customEvent:help"
 }
 ],
 "limit": 100000,
@@ -12424,6 +12646,33 @@
 }
 ]
 },
+"p605d04dfb49a5f3f0f5ffe17": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #8c182659]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p6150b25d46968598814b26c5": {
 "dateRanges": [
 {
@@ -12442,33 +12691,6 @@
 },
 {
 "name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "eventCount"
-}
-]
-},
-"p82a6029c21642efe9352b2df": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #3ea5bdfa]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:kind"
 },
 {
 "name": "customEvent:outcome"
@@ -12491,6 +12713,33 @@
 "dimensionFilter": {
 "andGroup": {
 "expressions": "[2 items #165ac176]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"p65234803220767b3c67e70cf": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #c1265ea6]"
 }
 },
 "dimensions": [
@@ -12568,33 +12817,6 @@
 }
 ]
 },
-"p658a3d5240baff4225f4f7c1": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #7cfc3b12]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
 "p65b7f9e6fb79e9b6d8bd4cee": {
 "dateRanges": [
 {
@@ -12622,6 +12844,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p673026d9f9e43f0aeb56a4e9": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #d532ec00]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -12802,6 +13051,33 @@
 }
 ]
 },
+"p71f821292e1644dde39bfde4": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #1f91a4f9]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+},
+{
+"name": "firstSessionDate"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p7359ad930d5673d17fca8a2a": {
 "dateRanges": [
 {
@@ -12940,6 +13216,57 @@
 }
 ]
 },
+"p76109b807c60766978377610": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #8010a3d7]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"p77193f4d32208431d15ca202": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #3a40e768]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p773aadf516bc6f8fe60eae7e": {
 "dateRanges": [
 {
@@ -13021,33 +13348,27 @@
 }
 ]
 },
-"p7897f7315e0ad4350c065ad2": {
+"p79b18cc0497a768524a7627f": {
 "dateRanges": [
 {
 "endDate": "2026-11-21",
-"startDate": "2026-11-15"
+"startDate": "2026-11-01"
 }
 ],
 "dimensionFilter": {
 "andGroup": {
-"expressions": "[2 items #d7f6534d]"
+"expressions": "[2 items #b52271bd]"
 }
 },
 "dimensions": [
 {
-"name": "firstSessionDate"
-},
-{
 "name": "date"
-},
-{
-"name": "eventName"
 }
 ],
 "limit": 100000,
 "metrics": [
 {
-"name": "totalUsers"
+"name": "eventCount"
 }
 ]
 },
@@ -13075,6 +13396,30 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p7a2787d14022dda60b7139c5": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #08184611]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -13135,6 +13480,33 @@
 }
 ]
 },
+"p7c4fbef023ca823fb1507dce": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #e9c8f94c]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p7c8d968756f7c83b160cb65e": {
 "dateRanges": [
 {
@@ -13159,6 +13531,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p802d3467657efe2aec9c1ea1": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #51438c73]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -13189,6 +13588,30 @@
 }
 ]
 },
+"p86c308fe141e5096780c99f1": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #36bb8713]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p86f4920858b4e2eb3cd0ed03": {
 "dateRanges": [
 {
@@ -13216,6 +13639,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"p87d6f1cf48cc7a15f5f12979": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #179b472e]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -13303,6 +13753,60 @@
 }
 ]
 },
+"p8a74d25838366365b4cb6c94": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #b5c8c08f]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"p8b74ee153bac310aa214a3ce": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #1bec4630]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p8dc88f5d0405833c1b3865e4": {
 "dateRanges": [
 {
@@ -13351,6 +13855,33 @@
 },
 {
 "name": "customEvent:help"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"p8f00916892b18f801a6f538a": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #449f1919]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+},
+{
+"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
@@ -13582,6 +14113,30 @@
 }
 ]
 },
+"p976d9773a0ac422c7db44018": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #6945b824]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p983684b9d8f0e375277628de": {
 "dateRanges": [
 {
@@ -13696,6 +14251,33 @@
 }
 ]
 },
+"p9de531a0a7517a590d1e00bf": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #612bbf5a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "p9e5b7c6a58ccec4f47b91f8a": {
 "dateRanges": [
 {
@@ -13726,6 +14308,33 @@
 }
 ]
 },
+"p9ed5f33c0cff7544b588eb0e": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #0ea91a2e]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pa0c4b2638f01a0c21b3459b8": {
 "dateRanges": [
 {
@@ -13744,15 +14353,39 @@
 },
 {
 "name": "customEvent:kind"
-},
-{
-"name": "customEvent:outcome"
 }
 ],
 "limit": 100000,
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"pa0cbddf544314f2b66b87c08": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #6c7f7bf3]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -13783,6 +14416,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"pa6e8ee791a6a2c557cc6054c": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #5cf7d29a]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -14068,6 +14728,30 @@
 }
 ]
 },
+"pb12f54f38ff4afa54d38a8e0": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #be6909be]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pb1585c628c4437194cf5f226": {
 "dateRanges": [
 {
@@ -14145,7 +14829,7 @@
 "name": "firstSessionDate"
 },
 {
-"name": "customEvent:outcome"
+"name": "eventName"
 }
 ],
 "limit": 100000,
@@ -14323,6 +15007,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"pb7a761b7c0e66189a3532ca8": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #e7a3c13b]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -14527,6 +15238,33 @@
 }
 ]
 },
+"pbfd59b454493886da189e61e": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #27ce8f61]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pc0c1cf2efc757c66f34593ec": {
 "dateRanges": [
 {
@@ -14638,6 +15376,33 @@
 }
 ]
 },
+"pc4e854b63ffba02a5b27eb7f": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #ac5c53ab]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pc4fc51610acbde16a8e75dc4": {
 "dateRanges": [
 {
@@ -14648,6 +15413,33 @@
 "dimensionFilter": {
 "andGroup": {
 "expressions": "[2 items #49e72c40]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"pc5a5d3acfc88f765c0fd5c7a": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #dfcf1264]"
 }
 },
 "dimensions": [
@@ -14803,6 +15595,63 @@
 }
 ]
 },
+"pca9720b0ba147bf569b9ca33": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #3222ace5]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+},
+{
+"name": "appVersion"
+},
+{
+"name": "eventName"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"pcb00f9c781100e49d0040835": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #53c12e52]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pcbb0d95dbeb9431b7108f112": {
 "dateRanges": [
 {
@@ -14824,6 +15673,33 @@
 },
 {
 "name": "customEvent:outcome"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"pcc005614b731f52f7c37b024": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #6721c6c4]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+},
+{
+"name": "customEvent:kind"
 }
 ],
 "limit": 100000,
@@ -14944,6 +15820,54 @@
 }
 ]
 },
+"pce819866177fa937467c9d8b": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #7b59de45]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"pcf99ee7cf0bd995a0ac12c77": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #2d5744cc]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pcff2933de1702b287c2823f8": {
 "dateRanges": [
 {
@@ -15028,6 +15952,60 @@
 }
 ]
 },
+"pd2314f5b05317744e2df8279": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #ca0b2e1c]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"pd237b7a9426d3cb065741521": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4b156edf]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pd2de307f898fd915c70549ca": {
 "dateRanges": [
 {
@@ -15082,6 +16060,33 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"pd39e4c4f764f1b00d10b6584": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #cd057987]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -15196,6 +16201,33 @@
 }
 ]
 },
+"pd8413f503ee5fd99c7e5ae23": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #4ed857ce]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+},
+{
+"name": "eventName"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
 "pd8766a986930aa564e55b4ec": {
 "dateRanges": [
 {
@@ -15220,6 +16252,87 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"pda128ba4bec038d154213287": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #7f368fdb]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"pda1a01be7b37cbe54450d633": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #ed9121a8]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
+"pda551c41c2eb6784e0aef34c": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #04789588]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -15283,6 +16396,33 @@
 }
 ]
 },
+"pdc3dcc2525e3b2f1dc8644e6": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #2d0d9b44]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pde670871e5df387f14ea95c5": {
 "dateRanges": [
 {
@@ -15340,6 +16480,33 @@
 }
 ]
 },
+"pdfdd68e9816e7886455afa60": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #b0438b3f]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pe0685dd6adf9a1a8468ada68": {
 "dateRanges": [
 {
@@ -15394,6 +16561,33 @@
 }
 ]
 },
+"pe460595d9a944e06d945267b": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #8ec1cca5]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pe4ee88950e69ebd7d5f9d043": {
 "dateRanges": [
 {
@@ -15445,6 +16639,33 @@
 },
 {
 "name": "customEvent:kind"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "eventCount"
+}
+]
+},
+"pe7e2972c053cce25f0c35a87": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #2e2ee00b]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+},
+{
+"name": "eventName"
 }
 ],
 "limit": 100000,
@@ -15622,36 +16843,6 @@
 "metrics": [
 {
 "name": "eventCount"
-}
-]
-},
-"peff0528263b42b930f0497c7": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #eeff5f64]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "totalUsers"
 }
 ]
 },
@@ -15850,6 +17041,33 @@
 }
 ]
 },
+"pf48c1e0f29b8159c00490c3e": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #d6d8bbb2]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pf5c59f38e61ccf64cdbdf1dc": {
 "dateRanges": [
 {
@@ -16027,6 +17245,33 @@
 }
 ]
 },
+"pf8eb3b819cf8201aa0b75fb6": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #fc127289]"
+}
+},
+"dimensions": [
+{
+"name": "firstSessionDate"
+},
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
+}
+]
+},
 "pfa014f5ce9b8d56a6030aa09": {
 "dateRanges": [
 {
@@ -16111,6 +17356,30 @@
 "metrics": [
 {
 "name": "eventCount"
+}
+]
+},
+"pfbb54b0428f2bd47ad1aab66": {
+"dateRanges": [
+{
+"endDate": "2026-11-21",
+"startDate": "2026-11-01"
+}
+],
+"dimensionFilter": {
+"andGroup": {
+"expressions": "[2 items #f9dec272]"
+}
+},
+"dimensions": [
+{
+"name": "date"
+}
+],
+"limit": 100000,
+"metrics": [
+{
+"name": "activeUsers"
 }
 ]
 },
@@ -16228,7 +17497,7 @@
 "r51bec5e83dd41bb6befb817d": {
 "dateRanges": [
 {
-"endDate": "2026-11-21",
+"endDate": "2026-11-14",
 "startDate": "2026-11-01"
 }
 ],
@@ -16266,14 +17535,13 @@
 },
 "dimensions": [
 {
-"name": "firstSessionDate"
-},
-{
-"name": "customEvent:a"
+"name": "eventName"
 }
 ],
-"limit": 100000,
 "metrics": [
+{
+"name": "totalUsers"
+},
 {
 "name": "eventCount"
 }
