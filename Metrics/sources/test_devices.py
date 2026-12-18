@@ -22,7 +22,7 @@ PROP = "558070583"
 SINCE = "2026-10-20"
 NEVER_RELEASED = ["1.5.8"]
 SIM = "arm64"   # Mac test simulators
-NH_AREA = ["New Haven", "West Haven", "East Haven", "North Haven", "Hamden", "Woodbridge", "Orange", "Milford", "Branford", "North Branford", "Guilford", "Madison", "Wallingford", "Meriden", "Bethany"]   # South Central Connecticut towns
+NH_AREA = ["New Haven", "West Haven", "East Haven", "North Haven", "Hamden", "Woodbridge", "Orange", "Branford", "North Branford", "Guilford", "Madison", "Wallingford", "Meriden", "Bethany"]   # South Central Connecticut towns
 APPLE_CITIES = ["Cupertino", "San Jose", "Santa Clara", "Saratoga", "Sunnyvale", "Mountain View", "Los Altos", "Los Altos Hills", "Campbell", "Los Gatos", "Boulder Creek"]
 RULE = f"v4 Dec 11: CT = New Haven area only; 2+ versions since {SINCE} and no level_start 2; or Apple-area city and never level 2+"   # a new text rebuilds the saved list
 
