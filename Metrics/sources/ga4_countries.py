@@ -24,7 +24,7 @@ NO_STORE = {"Iran": "IR", "Syria": "SY", "Somalia": "SO", "Palestine": "PS", "Ba
 
 
 def _test(region, city, model, osv, ver, dev):
-    return ((region == "Connecticut" and city in T.NH_AREA) or model == T.SIM or model.startswith("iPhone99,") or osv == "27.1"
+    return ((region == "Connecticut" and city in T.NH_AREA and model in T.GUY_MODELS) or model == T.SIM or model.startswith("iPhone99,") or osv == "27.1"
             or ver in T.NEVER_RELEASED or (region, city, model, osv) in dev)
 
 

@@ -1,7 +1,7 @@
 """Test devices left out of every GA4 question (Guy, Dec 7 2026: "You used to filter out test devices ... Removing all of California
 isn't an accurate approach. We're aiming at precision"). Replaces the Apple HQ-area California cities (Nov 30) and all of California (Nov 25).
 Same rules as Beaker Lab tools/test_devices.py. A device = region + city + deviceModel + operatingSystemVersion. Left out:
-  1. The New Haven area of Connecticut (NH_AREA), any device (Guy, Dec 11 2026: "Only hide New Haven area CT devices"); the rest of Connecticut
+  1. Guy's own devices (GUY_MODELS) in New Haven, Connecticut (Guy, Dec 18 2026; was the whole New Haven area, Dec 11); every other CT device
      counts. Every Mac test simulator (deviceModel "arm64"), anywhere.
   2. Apple internal phones: deviceModel begins "iPhone99," or iOS 27.1.
   3. Builds never released: appVersion 1.5.8.
@@ -22,9 +22,10 @@ PROP = "558070583"
 SINCE = "2026-10-20"
 NEVER_RELEASED = ["1.5.8"]
 SIM = "arm64"   # Mac test simulators
-NH_AREA = ["New Haven", "West Haven", "East Haven", "North Haven", "Hamden", "Woodbridge", "Orange", "Branford", "North Branford", "Guilford", "Madison", "Wallingford", "Meriden", "Bethany"]   # South Central Connecticut towns
+NH_AREA = ["New Haven"]   # Guy, Dec 18 2026: "Unhide the two iPads. I haven't played the game on my phone outside my home": only his own devices, only in New Haven
+GUY_MODELS = [SIM, "iPad16,6", "iPad16,1", "iPhone18,2"]   # his Mac simulators, iPad Pro 13" M4, iPad mini A17 Pro, iPhone 17 Pro Max (any iOS)
 APPLE_CITIES = ["Cupertino", "San Jose", "Santa Clara", "Saratoga", "Sunnyvale", "Mountain View", "Los Altos", "Los Altos Hills", "Campbell", "Los Gatos", "Boulder Creek"]
-RULE = f"v4 Dec 11: CT = New Haven area only; 2+ versions since {SINCE} and no level_start 2; or Apple-area city and never level 2+"   # a new text rebuilds the saved list
+RULE = f"v5 Dec 18: CT = Guy's devices in New Haven only; 2+ versions since {SINCE} and no level_start 2; or Apple-area city and never level 2+"   # a new text rebuilds the saved list
 
 
 def _vt(v):
@@ -48,7 +49,7 @@ def _f(field, value, match="EXACT"):
     return {"filter": {"fieldName": field, "stringFilter": {"matchType": match, "value": value}}}
 
 
-CT_MINE = {"andGroup": {"expressions": [_f("region", "Connecticut"), _any("city", NH_AREA)]}}
+CT_MINE = {"andGroup": {"expressions": [_f("region", "Connecticut"), _any("city", NH_AREA), _any("deviceModel", GUY_MODELS)]}}
 FIXED = [{"notExpression": CT_MINE},
          {"notExpression": _f("deviceModel", SIM)},
          {"notExpression": _f("deviceModel", "iPhone99,", "BEGINS_WITH")},
