@@ -343,12 +343,21 @@ def _split(body, today, ask_ga4):
     mine = [d for d in days if d in cov]
     if not mine or len(mine) == len(days):
         return None
-    lo, hi = min(mine), max(mine)
-    if any(d not in cov for d in days if lo <= d <= hi):
-        return None
-    rows = run(body, lo, hi)
-    for x, y in ((a, lo - dt.timedelta(days=1)), (hi + dt.timedelta(days=1), b)):
-        if x <= y:
+    # Guy, Dec 18 ("fix them": today's wins 74 on the page, 115 in the check): a week or month range is saved days, then 2-3 days not final
+    # yet, then today (saved, streaming). That gap sent the whole question to GA4, whose today lags the stream by ~30 wins in the morning.
+    # Each run of days now goes to its own source: saved runs from raw events, the days between from GA4, added up as before.
+    runs_, cur = [], None
+    for d in days:
+        k = d in cov
+        if cur and cur[0] == k:
+            cur[2] = d
+        else:
+            cur = [k, d, d]; runs_.append(cur)
+    rows = []
+    for k, x, y in runs_:
+        if k:
+            rows += run(body, x, y)
+        else:
             q = {**body, "dateRanges": [{"startDate": x.isoformat(), "endDate": y.isoformat()}], "limit": 100000}
             q.pop("offset", None); q.pop("orderBys", None)
             rows += _piece(ask_ga4, q)
