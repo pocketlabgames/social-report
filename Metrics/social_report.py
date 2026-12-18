@@ -1957,6 +1957,8 @@ def game_section():
         VF0, VF1 = getattr(_gg, "VF", (1, 3, 11)), getattr(_gg, "VF_TO", (1, 3, 17))
         GRP = [("Before " + ".".join(map(str, VF0)), (0,), VF0[:2] + (VF0[2] - 1,)), (".".join(map(str, VF0)) + " to " + ".".join(map(str, VF1)), VF0, VF1)] + \
               [(L or ".".join(map(str, X)) + "+", X, H or (999,)) for X, H, L in VXG]   # same names and ranges as the Game stats version filter
+        if G.get("live"):   # Dec 18: a group whose first version isn't on the App Store yet (1.8.0 in review) waits for its App Store day, like the Game stats filter
+            GRP = [g for g in GRP if g[1] <= vk(G["live"])]
         if GRP[-1][1] == (1, 7, 1):   # Guy, Dec 14: "Update this section to include 1.7.5+" (this chart only): 1.7.1+ closes at 1.7.4
             GRP = GRP[:-1] + [("1.7.1 to 1.7.4", (1, 7, 1), (1, 7, 4)), ("1.7.5+", (1, 7, 5), (999,))]
         def grp(v):
