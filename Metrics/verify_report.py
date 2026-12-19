@@ -192,6 +192,7 @@ def _check_store(C, page, keys, today):
     global ADG; ADG = 0.5 * ads.get(td, 0)   # Dec 18: AdMob's today can grow by half between build and check (only upward)
     month = [d for d in set(ads) | set(iap) if d[:7] == today.strftime("%Y-%m")]
     week = [(today - dt.timedelta(days=i)).isoformat() for i in range(7)]
+    page = re.sub(r"<span class='d3'>(\d)</span>", r"\1", page)   # Guy, Dec 19: today's third decimal is a light-gray span
     for name, pat, val in (("Earned today", r"Earned: <b>\$([\d,.]+)</b> today", both([td])), ("Earned yesterday", r"today · <b>\$([\d,.]+)</b> yesterday · <b>\$", both([y])),
                            ("Earned last 7 days", r"yesterday · <b>\$([\d,.]+)</b> last 7 days[^<]* · <b>\$", both(week)), ("Earned this month", r"last 7 days[^<]* · <b>\$([\d,.]+)</b> in ", both(month)),
                            ("Earned from ads this month", r"\(ads \$([\d,.]+) \+ App Store", sum(ads.get(d, 0) for d in month)), ("Earned from App Store this month", r"App Store \$([\d,.]+)\)", sum(iap.get(d, 0) for d in month))):
