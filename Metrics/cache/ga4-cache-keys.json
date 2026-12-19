@@ -13151,36 +13151,6 @@
 }
 ]
 },
-"p4d39d96d6af3541466bd1d22": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-15"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #ff1d41ea]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "totalUsers"
-}
-]
-},
 "p4dffd50d15a52275524985be": {
 "dateRanges": [
 {
@@ -14495,33 +14465,6 @@
 }
 ]
 },
-"p70059bb87bd540af1a6069a3": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-15"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #faca3872]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
 "p70f7125fcf2c3346b5b95e64": {
 "dateRanges": [
 {
@@ -15720,33 +15663,6 @@
 "dimensionFilter": {
 "andGroup": {
 "expressions": "[2 items #2c907b30]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
-"pa16aa266bf0b0b1c2d560c6c": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #bda62d72]"
 }
 },
 "dimensions": [
@@ -18062,36 +17978,6 @@
 "metrics": [
 {
 "name": "eventCount"
-}
-]
-},
-"pe35205408a1b84db9b3696d9": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #d7b57d09]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "totalUsers"
 }
 ]
 },
