@@ -1,5 +1,5 @@
 {
- "day": "2026-12-18",
+ "day": "2026-12-19",
  "rule": "v5 Dec 18: CT = Guy's devices in New Haven only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
@@ -325,6 +325,12 @@
    "Saratoga",
    "iPhone14,2",
    "27.2.1"
+  ],
+  [
+   "California",
+   "Saratoga",
+   "iPhone16,1",
+   "27.3"
   ],
   [
    "California",
