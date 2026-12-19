@@ -1,6 +1,6 @@
 {
-"at": "Dec 19, 8:15 AM ET",
-"prev_at": "Dec 19, 7:15 AM",
+"at": "Dec 19, 9:15 AM ET",
+"prev_at": "Dec 19, 8:15 AM",
 "rows": [
 [
 "beaker lab",
@@ -24,7 +24,7 @@ null
 ],
 [
 "beaker puzzle",
-2,
+3,
 2
 ],
 [
@@ -94,7 +94,7 @@ null
 ],
 [
 "test tube sort",
-155,
+109,
 155
 ],
 [
@@ -104,7 +104,7 @@ null
 ],
 [
 "pour puzzle",
-120,
+87,
 120
 ],
 [
@@ -114,7 +114,7 @@ null
 ],
 [
 "color mixing puzzle",
-187,
+185,
 187
 ],
 [
@@ -134,7 +134,7 @@ null
 ],
 [
 "color mix puzzle",
-null,
+168,
 null
 ],
 [
@@ -184,7 +184,7 @@ null
 ],
 [
 "rainbow puzzle",
-null,
+210,
 null
 ],
 [
@@ -219,7 +219,7 @@ null
 ],
 [
 "beaker mixing",
-58,
+33,
 58
 ],
 [
@@ -229,27 +229,27 @@ null
 ],
 [
 "liquid mix",
-24,
+16,
 24
 ],
 [
 "lab mixing",
-27,
+25,
 27
 ],
 [
 "mixing lab",
-38,
+31,
 38
 ],
 [
 "sort mixing",
-17,
+12,
 17
 ],
 [
 "water mixing",
-20,
+16,
 20
 ],
 [
@@ -259,127 +259,127 @@ null
 ],
 [
 "lab mix",
-53,
+45,
 53
 ],
 [
 "science mix",
-130,
+61,
 130
 ],
 [
 "test mix",
-60,
+41,
 60
 ],
 [
 "bottle lab",
-85,
+60,
 85
 ],
 [
 "liquid mixing",
-185,
+107,
 185
 ],
 [
 "sort lab",
-24,
+11,
 24
 ],
 [
 "mixing sort",
-59,
+39,
 59
 ],
 [
 "potion lab",
-95,
+76,
 95
 ],
 [
 "puzzle mixing",
-null,
+209,
 null
 ],
 [
 "tube lab",
-84,
+60,
 84
 ],
 [
 "blend lab",
-164,
+121,
 164
 ],
 [
 "sort mix",
-31,
+23,
 31
 ],
 [
 "colour lab",
-71,
+51,
 71
 ],
 [
 "blend mix",
-null,
+153,
 null
 ],
 [
 "pouring liquid puzzles with matching colors",
-102,
+71,
 102
 ],
 [
 "lab sort",
-114,
-115
+61,
+114
 ],
 [
 "science sort",
-90,
+51,
 90
 ],
 [
 "potion mix",
-191,
+169,
 191
 ],
 [
 "relaxing lab",
-204,
+143,
 204
 ],
 [
 "chemistry sort",
-107,
+34,
 107
 ],
 [
 "blend sort",
-100,
+66,
 100
 ],
 [
 "science puzzle",
-109,
+70,
 109
 ],
 [
 "paint lab",
-null,
+237,
 null
 ],
 [
 "relaxing mix",
-null,
+223,
 null
 ],
 [
 "mix puzzle",
-175,
+109,
 175
 ],
 [
@@ -389,17 +389,17 @@ null
 ],
 [
 "mix lab",
-186,
+138,
 186
 ],
 [
 "lab puzzle",
-72,
+46,
 72
 ],
 [
 "blend puzzle",
-140,
+98,
 140
 ],
 [
@@ -409,12 +409,12 @@ null
 ],
 [
 "potion mixing",
-null,
+208,
 null
 ],
 [
 "color sort lab",
-31,
+24,
 31
 ],
 [
