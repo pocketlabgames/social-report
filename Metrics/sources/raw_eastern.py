@@ -426,8 +426,10 @@ def _multi(body, today, ask_ga4):
         else:
             ab = _cov_range(one["dateRanges"][0], today, cov)
             got = run(one, *ab) if ab else (_split(one, today, ask_ga4) if ask_ga4 else None)
-            if got is None:
-                return None
+            if got is None:   # Guy, Dec 19 ("0 active players but there's a win rate"): a range that can't be split (players over the month) sent the
+                if not ask_ga4:   # WHOLE question to GA4, so Today's players came from GA4 (0 until its count catches up) while the data check read raw (5).
+                    return None   # Now only that range is asked of GA4; the other ranges (Today) stay on raw, same as each period's own check.
+                got = _piece(ask_ga4, one)
         rows += [(k + [nm], v) for k, v in got]
     return rows
 
