@@ -10,7 +10,7 @@ if [[ "$(date +%F)" == "2026-12-13" && "$(date +%M)" -lt 30 ]]; then echo "$(dat
 if grep -qx "$(TZ=America/New_York date '+%F %H')" "$(dirname "$0")/skip-runs.txt" 2>/dev/null; then echo "$(date '+%F %T') hour listed in skip-runs.txt; skipping this slot"; exit 0; fi
 # Guy, Dec 15 ("Do both, skip 12-4 and hourly game stats"): Google Analytics' daily limit ran out at 9:40 PM. No runs midnight-4 AM Eastern;
 # the :40 run shows the :10 run's saved game stats (game=cache, no Google Analytics questions).
-if (( $(TZ=America/New_York date +%-H) < 4 )); then echo "$(date '+%F %T') midnight-4 AM: skipping this slot"; exit 0; fi
+# Guy, Dec 19 2026 ("yes, remove the pause"): back to 24 hours; Dec 18 left 53,939 of 200,000 daily tokens at 11:10 PM ET (resets 3 AM ET)
 # Guy, Dec 16: runs every 15 min (:10 :25 :40 :55); game stats still pulled at :10 only until the stream answers today (Dec 17 on)
 GAME=pull; (( $(date +%-M) >= 20 )) && GAME=cache
 for i in {1..50}; do
