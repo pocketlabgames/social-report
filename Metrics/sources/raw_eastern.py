@@ -117,7 +117,12 @@ def fetch_missing(keys_dir, log=print):
     json.dump(sorted(d.isoformat() for d in _LIVEDAYS), open(os.path.join(LIVE, "streaming-days.json"), "w"))   # read by covered() in other processes (data check)
     got = []
     for n, t, folder in jobs:
-        sql = (f"SELECT event_timestamp ts, event_name, user_pseudo_id uid, is_active_user active, user_first_touch_timestamp ft, app_info.version ver, "
+        # Guy, Dec 19 ("0 active players but there's a win rate"): the streaming table leaves is_active_user false for everyone until Google
+        # finalizes the day, so today's Active players read 0 while wins counted. Streaming days: a player is active when any of their events
+        # that day is an engagement (user_engagement / first_open / first_visit / engagement_time_msec > 0); Dec 14-17 final days match exactly (47/56/69/65).
+        act = ("(is_active_user OR LOGICAL_OR(event_name IN ('user_engagement', 'first_open', 'first_visit') OR COALESCE((SELECT value.int_value FROM UNNEST(event_params) "
+               "WHERE key = 'engagement_time_msec'), 0) > 0) OVER (PARTITION BY user_pseudo_id))") if n.startswith("events_intraday_") else "is_active_user"
+        sql = (f"SELECT event_timestamp ts, event_name, user_pseudo_id uid, {act} active, user_first_touch_timestamp ft, app_info.version ver, "
                f"geo.city city, geo.region region, geo.country country, device.mobile_os_hardware_model model, device.operating_system_version osv, "
                f"traffic_source.medium medium, TO_JSON_STRING(event_params) ep, TO_JSON_STRING(user_properties) up "
                f"FROM `beaker-lab.analytics_558070583.{n}`")
