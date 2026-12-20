@@ -2067,8 +2067,8 @@ def game_section():
      y2: {position: 'right', beginAtZero: true, grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: innerWidth >= 500, text: 'Offered', color: muted}}}}});
   const tw = X.labels.map((_, i) => R.names.reduce((a, k) => a + (R.g[k].w[i] || 0), 0)), top = window.__grw;
   if (top) { const M = Math.max(1, ...tw, ...X.rwd.map(v => v || 0), ...X.rwp.map(v => v || 0)), st = M <= 50 ? 10 : M <= 200 ? 20 : M <= 500 ? 50 : 100, ym = Math.ceil(M / st) * st;   // Guy, Dec 19: "the top chart should match the bottom chart in scale/days": one left-axis top for both
-   top.options.scales.y.max = ym; chv.options.scales.y.max = ym; top.update('none'); chv.update('none'); }
-  const sync = (a, b) => { if (!top) return; top.data.labels = X.labels.slice(a, b); top.data.datasets[0].data = X.rwd.slice(a, b); top.data.datasets[1].data = X.rwp.slice(a, b); top.$off = a; top.update('none'); };   // Rewarded videos per day follows the drag bar's days
+   top.options.scales.y.max = ym; chv.options.scales.y.max = ym; top.stop(); top.update('none'); chv.update('none'); }
+  const sync = (a, b) => { if (!top) return; top.data.labels = X.labels.slice(a, b); top.data.datasets[0].data = X.rwd.slice(a, b); top.data.datasets[1].data = X.rwp.slice(a, b); top.$off = a; top.stop(); top.update('none'); };   // Dec 20 (Guy's phone: points bunched left): stop the opening animation first, like RANGE does   // Rewarded videos per day follows the drag bar's days
   if (window.RANGE) RANGE(chv, X.labels, tw, document.getElementById('rngrv'), document.getElementById('rngrvl'), sync); }   // Guy, Dec 6: drag bar + day labels like the other bar charts
  const gc = document.getElementById('gcmp');   // Guy, Nov 16: "Did 1.3.11 help?" is back: new players on the new version vs before it
  if (gc && !Chart.getChart(gc) && X.cnew.length) { const f = i => `<div class="ctt-h">Reached level ${lbl(X.steps[i])}</div><div class="ctt-r">${X.cver}+: ${X.cnew[i]}% of ${n(X.cn)}</div><div class="ctt-r">${X.cbase ? X.cbase + '+' : 'Before'}: ${X.cold[i]}% of ${n(X.co)}</div>`;
