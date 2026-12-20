@@ -2051,10 +2051,10 @@ def game_section():
  const gr = document.getElementById('grw');
  if (gr && !Chart.getChart(gr)) { const f = i => `<div class="ctt-h">${SOFAR(X.full[i])} · ${pl(X.rwd[i] || 0, 'video')}</div><div class="ctt-r">Week before (${X.pfull[i]}): ${pl(X.rwp[i] || 0, 'video')}</div>`;
   const line = (label, data, color, dash) => ({label, data, borderColor: color, backgroundColor: color, borderDash: dash, borderWidth: 2, pointRadius: 3, tension: 0.2, spanGaps: true});
-  new Chart(gr, {type: 'line', data: {labels: X.labels, datasets: [line('Rewarded videos', X.rwd, '#12A4A4', []), line('Same day, week before', X.rwp, muted, [5, 4])]},
+  window.__grw = new Chart(gr, {type: 'line', data: {labels: X.labels, datasets: [line('Rewarded videos', X.rwd, '#12A4A4', []), line('Same day, week before', X.rwp, muted, [5, 4])]},
    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: true, labels: {color: muted, boxWidth: 18, boxHeight: 2}}, tooltip: {enabled: false, external: tip(f)}},
-    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: innerWidth < 500 ? 9 : 11}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}, title: {display: true, text: 'Day', color: muted}},
-     y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: true, text: 'Rewarded videos', color: muted}}}}}); }
+    scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: false, font: {size: innerWidth < 500 ? 11 : 12}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},   // Guy, Dec 19: same days + labels as Reward videos by version
+     y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: innerWidth >= 500, text: 'Rewarded videos', color: muted}}}}}); }
  const gv = document.getElementById('grwv');   // Guy, Dec 2: reward videos by version (finished bars, offered line)
  if (gv && !Chart.getChart(gv)) { const R = X.rwv, C = R.c;   // Guy, Dec 4: one fixed color per version; Dec 8: per version group
   const off = X.labels.map((_, i) => R.names.reduce((a, k) => a + R.g[k].o[i], 0));
@@ -2065,7 +2065,11 @@ def game_section():
     scales: {x: {stacked: true, grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: false, font: {size: innerWidth < 500 ? 11 : 12}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},   // every day labeled, like Players per day
      y: {stacked: true, beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0}, title: {display: innerWidth >= 500, text: 'Finished', color: muted}},
      y2: {position: 'right', beginAtZero: true, grid: {display: false}, ticks: {color: muted, precision: 0}, title: {display: innerWidth >= 500, text: 'Offered', color: muted}}}}});
-  if (window.RANGE) RANGE(chv, X.labels, X.labels.map((_, i) => R.names.reduce((a, k) => a + (R.g[k].w[i] || 0), 0)), document.getElementById('rngrv'), document.getElementById('rngrvl')); }   // Guy, Dec 6: drag bar + day labels like the other bar charts
+  const tw = X.labels.map((_, i) => R.names.reduce((a, k) => a + (R.g[k].w[i] || 0), 0)), top = window.__grw;
+  if (top) { const M = Math.max(1, ...tw, ...X.rwd.map(v => v || 0), ...X.rwp.map(v => v || 0)), st = M <= 50 ? 10 : M <= 200 ? 20 : M <= 500 ? 50 : 100, ym = Math.ceil(M / st) * st;   // Guy, Dec 19: "the top chart should match the bottom chart in scale/days": one left-axis top for both
+   top.options.scales.y.max = ym; chv.options.scales.y.max = ym; top.update('none'); chv.update('none'); }
+  const sync = (a, b) => { if (!top) return; top.data.labels = X.labels.slice(a, b); top.data.datasets[0].data = X.rwd.slice(a, b); top.data.datasets[1].data = X.rwp.slice(a, b); top.$off = a; top.update('none'); };   // Rewarded videos per day follows the drag bar's days
+  if (window.RANGE) RANGE(chv, X.labels, tw, document.getElementById('rngrv'), document.getElementById('rngrvl'), sync); }   // Guy, Dec 6: drag bar + day labels like the other bar charts
  const gc = document.getElementById('gcmp');   // Guy, Nov 16: "Did 1.3.11 help?" is back: new players on the new version vs before it
  if (gc && !Chart.getChart(gc) && X.cnew.length) { const f = i => `<div class="ctt-h">Reached level ${lbl(X.steps[i])}</div><div class="ctt-r">${X.cver}+: ${X.cnew[i]}% of ${n(X.cn)}</div><div class="ctt-r">${X.cbase ? X.cbase + '+' : 'Before'}: ${X.cold[i]}% of ${n(X.co)}</div>`;
   const line = (label, data, color, dash) => ({label, data, borderColor: color, backgroundColor: color, borderDash: dash, borderWidth: 2, pointRadius: 3, tension: 0.2});
