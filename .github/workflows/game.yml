@@ -44,4 +44,5 @@ jobs:
           git add Metrics/game-cache.json Metrics/cache/ga4-cache.json Metrics/cache/ga4-cache-keys.json
           git add Metrics/raw/events-*.parquet 2>/dev/null || true
           git commit -qm "Game stats $(TZ=America/New_York date '+%Y-%m-%d %H:%M')" || { echo "nothing to save"; exit 0; }
+          git checkout -- .   # Dec 21: other files the pull touched (left unsaved here) blocked "git pull --rebase" on 5 runs in a row
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push && exit 0; sleep $((i * 5)); done; exit 1
