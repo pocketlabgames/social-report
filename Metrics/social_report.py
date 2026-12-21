@@ -173,6 +173,11 @@ def fetch():
         GADS.update(json.load(open(gads_lite.CACHE)))
     if metaads_lite and os.path.exists(os.path.join(KEYS, "meta-token.txt")):
         srcs.append(metaads_lite)
+    # Guy, Dec 20 ("Fix it": page stuck 8:55-10:20 PM): the game-stats pull takes 16-23 min and every 15-min refresh waited behind it.
+    # It now runs in its own job (game.yml, GAME_ONLY=1): only the two Google Analytics pulls, saved to game-cache.json; page refreshes read that.
+    GAME_ONLY = os.environ.get("GAME_ONLY") == "1"
+    if GAME_ONLY:
+        srcs = [m for m in (ga4_lite, ga4_game_lite) if m and os.path.exists(os.path.join(KEYS, "ga4-token.json"))]
     with ThreadPoolExecutor(6) as ex:   # the sites, App Store installs and money in parallel
         for got, err in ex.map(pull, srcs):
             if "ASC Installs Lite" in got:
@@ -249,6 +254,9 @@ def fetch():
     if GAME:
         try: json.dump({"at": dt.datetime.now().strftime("%b %-d, %-I:%M %p"), "game": GAME, "ret": RET}, open(GAMEC, "w"), default=str)
         except Exception: pass
+    if GAME_ONLY:   # Dec 20: game job stops here (no page); a failed pull exits 1 so the last good game-cache.json stays
+        print(f"GAME ONLY: game stats {'saved' if GAME else 'NOT saved'}; errors: {errors[:3]}", flush=True)
+        sys.exit(0 if GAME else 1)
     elif os.path.exists(GAMEC):
         try:
             c = json.load(open(GAMEC)); GAME.update(c["game"]); GAME["_hourly" if HOURLY else "_stale"] = c["at"]

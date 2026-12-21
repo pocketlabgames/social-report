@@ -13,6 +13,14 @@ if grep -qx "$(TZ=America/New_York date '+%F %H')" "$(dirname "$0")/skip-runs.tx
 # Guy, Dec 19 2026 ("yes, remove the pause"): back to 24 hours; Dec 18 left 53,939 of 200,000 daily tokens at 11:10 PM ET (resets 3 AM ET)
 # Guy, Dec 16: runs every 15 min (:10 :25 :40 :55); game stats still pulled at :10 only until the stream answers today (Dec 17 on)
 GAME=pull; (( $(date +%-M) >= 20 )) && GAME=cache
+# Guy, Dec 20 ("Fix it": page stuck 8:55-10:20 PM): the :10 game pull (16-23 min) made every refresh wait. Now the :10 slot starts the
+# separate game.yml job (game stats only, own queue) and every page refresh shows the last saved game stats. Midnight hour keeps the old
+# way: the saved stats are from the day before, so that one refresh pulls them itself.
+if [[ "$GAME" == "pull" && "$(TZ=America/New_York date +%H)" != "00" ]]; then
+  gbusy=$($GH run list -R $R -w game.yml -L 3 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
+  if [[ "$gbusy" == "0" || -z "$gbusy" ]]; then echo "$(date '+%F %T') starting game stats"; $GH workflow run game.yml -R $R -f source=mac; else echo "$(date '+%F %T') game stats still running; not starting another"; fi
+  GAME=cache
+fi
 for i in {1..50}; do
   busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
   [[ "$busy" == "0" ]] && break

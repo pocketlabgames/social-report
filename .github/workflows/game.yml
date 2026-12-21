@@ -1,0 +1,47 @@
+name: Game stats
+# Guy, Dec 20 ("Fix it": the page sat at 8:55 PM until 10:20 PM): the hourly Google Analytics game-stats pull takes 16-23 min, and every
+# 15-min page refresh (report.yml) waited behind it. This job does only that pull (GAME_ONLY=1) and saves game-cache.json + the GA4
+# answer cache; report.yml always shows the last saved game stats, so page refreshes stay ~4 min. Started by tools/trigger.sh at :10.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "mac (the :10 trigger) or guy; anything else is skipped"
+        required: false
+        default: "other"
+permissions:
+  contents: write
+jobs:
+  game:
+    if: inputs.source == 'mac' || inputs.source == 'guy'
+    concurrency:
+      group: game
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Keys
+        env:
+          KEYS_TGZ: ${{ secrets.KEYS_TGZ }}
+        run: mkdir -p "Private Keys" && echo "$KEYS_TGZ" | base64 -d | tar xz -C "Private Keys"
+      - name: Game stats
+        working-directory: Metrics
+        env:
+          GAME_ONLY: "1"
+          TZ: America/New_York
+          GA4_TALLY: "1"
+        run: python social_report.py --no-open
+      - name: Save game stats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Metrics/game-cache.json Metrics/cache/ga4-cache.json Metrics/cache/ga4-cache-keys.json
+          git add Metrics/raw/events-*.parquet 2>/dev/null || true
+          git commit -qm "Game stats $(TZ=America/New_York date '+%Y-%m-%d %H:%M')" || { echo "nothing to save"; exit 0; }
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push && exit 0; sleep $((i * 5)); done; exit 1
