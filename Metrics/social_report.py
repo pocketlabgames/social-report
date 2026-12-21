@@ -1432,22 +1432,35 @@ def views_section():
     avg = [round(sum(vals[max(0, i - 6):i + 1]) / len(vals[max(0, i - 6):i + 1])) if i >= 6 else None for i in range(len(vals))]
     w1 = sum(vals[-7:]); w0 = sum(vals[-14:-7]) if len(vals) >= 14 else 0
     data = {"labels": [f"{D(d).month}/{D(d).day}" for d in days], "full": [D(d).strftime("%a. %-m/%-d") for d in days], "v": vals, "avg": avg}
-    js = """<script>window.VIEWSCHART = () => { const X = __DATA__, cv = document.getElementById('viewsc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;
+    js = """<script>window.VIEWSCHART = () => { const X = __DATA__, cv = document.getElementById('viewsc'); if (!cv || !window.Chart || Chart.getChart(cv)) return;   // Guy, Dec 21: same look as the other charts (lines + fill, two-line dates, table pop-up, drag bar)
  const dark = matchMedia('(prefers-color-scheme: dark)').matches, grid = dark ? '#2c2c2a' : '#e1e0d9', muted = '#898781';
- const ch = new Chart(cv, {type: 'bar', data: {labels: X.labels, datasets: [
-   {type: 'line', label: '7-day average', data: X.avg, borderColor: '#2a78d6', borderWidth: 2, pointRadius: 0, tension: .2, spanGaps: false},
-   {label: 'Views', data: X.v, backgroundColor: dark ? 'rgba(42,120,214,.35)' : 'rgba(42,120,214,.25)', borderRadius: 3}]},
+ const L = (o) => Object.assign({pointRadius: 0, pointHoverRadius: 3, tension: .2, spanGaps: false}, o);
+ const ds = [L({label: 'Views', data: X.v, borderColor: '#2a78d6', borderWidth: 2, backgroundColor: 'rgba(42,120,214,.15)', fill: true}),
+  L({label: '7-day average', data: X.avg, borderColor: '#888780', borderDash: [2, 3], borderWidth: 2, fill: false})];
+ const n = v => v == null ? '-' : Math.round(v).toLocaleString();
+ const html = i => `<div class="ctt-h">${SOFAR(X.full[i])}</div><div class="stt" style="grid-template-columns:auto auto"><span><i style="background:#2a78d6"></i>Views</span><b>${n(X.v[i])}</b>`
+  + `<span><i style="background:#c9c8c2"></i>7-day average</span><b>${n(X.avg[i])}</b></div>`;
+ const tt = ({chart: c, tooltip: t}) => { let el = c.canvas.parentNode.querySelector('.ctt');
+  if (!el) { el = document.createElement('div'); el.className = 'ctt'; c.canvas.parentNode.appendChild(el); }
+  if (!t.opacity || !t.dataPoints.length) { el.style.opacity = 0; return; }
+  el.innerHTML = html(t.dataPoints[0].dataIndex + (c.$off || 0)); el.style.opacity = 1;
+  const W = c.canvas.parentNode.clientWidth, w = el.offsetWidth, hh = el.offsetHeight;
+  let x = t.caretX + 16; if (x + w > W) x = t.caretX - w - 16; if (x < 0) x = Math.max(0, (W - w) / 2);
+  el.style.left = x + 'px'; el.style.top = Math.max(0, Math.min(t.caretY - hh / 2, c.canvas.clientHeight - hh)) + 'px'; };
+ const ch = new Chart(cv, {type: 'line', data: {labels: X.labels, datasets: ds},
   options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-   plugins: {legend: {display: false}, tooltip: {callbacks: {title: t => SOFAR(X.full[t[0].dataIndex]), label: c => ' ' + c.dataset.label + ': ' + (c.raw == null ? '-' : Math.round(c.raw).toLocaleString())}}},
-   scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 12}}},
-    y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0, callback: v => Math.round(v).toLocaleString()}}}}}); }; </script>""".replace("__DATA__", json.dumps(data))
+   plugins: {legend: {display: false}, tooltip: {enabled: false, external: tt}},
+   scales: {x: {grid: {display: false}, ticks: {color: muted, maxRotation: 0, autoSkip: true, font: {size: 12}, callback(v) { return window.TWO ? TWO(this.getLabelForValue(v)) : this.getLabelForValue(v); }}},
+    y: {beginAtZero: true, grid: {color: grid}, ticks: {color: muted, precision: 0, callback: v => Math.round(v).toLocaleString()}, title: {display: true, text: 'Views', color: muted}}}}});
+ document.addEventListener('touchstart', e => { if (e.target !== cv) { const el = cv.parentNode.querySelector('.ctt'); if (el) el.style.opacity = 0; ch.tooltip.setActiveElements([], {x: 0, y: 0}); ch.update('none'); } }, {passive: true});
+ if (window.RANGE) RANGE(ch, X.labels, X.v, document.getElementById('rngv'), document.getElementById('rngvl')); }; </script>""".replace("__DATA__", json.dumps(data))
     sw = lambda st: f"<svg width='16' height='10'><line x1='0' y1='5' x2='16' y2='5' stroke-width='2' {st}/></svg>"
-    legend = (f"<span class='lg'><svg width='12' height='10'><rect width='12' height='10' rx='2' fill='rgba(42,120,214,.25)'/></svg>Views per day</span>"
-              f"<span class='lg'>{sw("stroke='#2a78d6'")}7-day average</span>")
+    legend = (f"<span class='lg'>{sw("stroke='#2a78d6'")}Views per day</span>"
+              f"<span class='lg'>{sw("stroke='#888780' stroke-dasharray='2 3'")}7-day average</span>")
     ch = (f" Last 7 days: <b>{w1:,}</b> vs <b>{w0:,}</b> the 7 days before ({(w1 - w0) / w0 * 100:+.0f}%)." if w0 else "")
     note = f"Times the game was shown anywhere on the App Store (search, browse, ads), one per device per day. Apple's numbers, UTC days, through {D(days[-1]):%b} {D(days[-1]).day}.{ch}"
     return (f"<h2 class='sh' id='sec-views'>App Store views</h2><div class='lgs' style='margin-top:6px'>{legend}</div>"
-            f"<div class='chart' style='height:280px'><canvas id='viewsc' role='img' aria-label='App Store views (unique devices) per day'></canvas></div>"
+            f"<div class='chart' style='height:280px'><canvas id='viewsc' role='img' aria-label='App Store views (unique devices) per day'></canvas></div>{RNG('rngv')}"
             f"<p class='sub' style='margin:4px 0 14px'>{note}</p>{js}")
 
 
