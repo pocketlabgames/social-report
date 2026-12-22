@@ -576,7 +576,7 @@ def fetch(keys_dir, today):
         for _nm, _dy in (("today", today),) + ((("yest", _yd),) if _rw.streamed(_yd) else ()):
             if not any(r["name"] == _nm for r in rgs):
                 continue
-            _gt = _g1[_nm]; _lt = {d0: [a, b, c] for d0, a, b, c in _rw.sessions_day(AND(fil, NO_CT), _dy)   # NO_CT = test devices out, as every GA4 question gets}
+            _gt = _g1[_nm]; _lt = {d0: [a, b, c] for d0, a, b, c in _rw.sessions_day(AND(fil, NO_CT), _dy)}   # NO_CT = test devices out, as every GA4 question gets
             if sum(v[0] for v in _lt.values()) <= sum(v[0] for v in _gt.values()):
                 continue
             for k, a, b in PER:
