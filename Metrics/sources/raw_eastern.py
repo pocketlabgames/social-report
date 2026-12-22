@@ -537,6 +537,25 @@ def answer(url, body, post_rest):
     return None
 
 
+def sessions_day(flt, day):
+    """Guy, Dec 22 ("sessions and time per session are missing. Fix it"): Google Analytics posts a day's sessions hours late, so the two
+    Firebase session cards read "-" every morning. One streamed day from the raw events, the way Firebase counts them: a session = one
+    ga_session_id of one player, time = engagement_time_msec, players = active players. Rows of (first day YYYYMMDD, sessions, seconds, players).
+    Dec 19-21 raw vs GA4 (all devices): sessions 109/97/80 vs 114/110/78, seconds 35,668/23,451/23,085 vs 35,923/27,216/21,234. [] when the day isn't here."""
+    try:
+        con = _db()
+        if day.strftime("%Y%m%d") not in _DB[1]:
+            return []
+        sid = _param("ep", "ga_session_id"); eng = _param("ep", "engagement_time_msec")
+        sql = (f"SELECT strftime({_FT}, '%Y%m%d') d0, count(DISTINCT CASE WHEN {sid} <> '(not set)' THEN uid || '-' || {sid} END), "
+               f"coalesce(sum(try_cast({eng} AS BIGINT)), 0) / 1000.0, count(DISTINCT CASE WHEN active THEN uid END) "
+               f"FROM ev WHERE {_span(day, day)} AND {cond(flt)} GROUP BY 1")
+        return [(str(r[0]), int(r[1] or 0), int(r[2] or 0), int(r[3] or 0)) for r in con.cursor().execute(sql).fetchall()]
+    except Exception as x:
+        print(f"raw sessions for {day} skipped: {type(x).__name__}: {str(x)[:160]}", flush=True)
+        return []
+
+
 def handles(body):
     """True when every date range of this question (or any question of a batch) is answered here: its saved GA4 answer can't be reused."""
     try:

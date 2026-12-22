@@ -561,10 +561,29 @@ def fetch(keys_dir, today):
             return o
         players = plays()
         # Guy, Dec 8: "Can some of these empty cards fallback on firebase": sessions + foreground time for the Apple cards on days Apple hasn't posted (Today/Yesterday)
-        ses = {}
+        ses = {}; _gt = {}   # _gt = Google Analytics' own rows for today, by first day
         for d, v in q([], ["sessions", "userEngagementDuration", "activeUsers"]):
+            if d[-1] == "today":
+                _gt[d[0]] = [int(float(v[0])), int(float(v[1])), int(float(v[2]))]
             for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
                 x = ses.setdefault((d[-1], who), [0, 0, 0]); x[0] += int(float(v[0])); x[1] += int(float(v[1])); x[2] += int(float(v[2]))
+        # Guy, Dec 22 ("sessions and time per session are missing. Fix it"): Google Analytics has almost none of today's sessions until hours into
+        # the day (4 AM: 2 sessions vs 15 in the stream), so Today read "-". While the stream has more of today's sessions than GA4, today's part of
+        # every period that holds today comes from the stream instead (same count: sessions, time on screen, active players).
+        from . import raw_eastern as _rw
+        _lt = {d0: [a, b, c] for d0, a, b, c in _rw.sessions_day(fil, today)}
+        if sum(v[0] for v in _lt.values()) > sum(v[0] for v in _gt.values()):
+            for k, a, b in PER:
+                if not (a <= today <= b) or not any(r["name"] == k for r in rgs):
+                    continue
+                for who in ("all", "new"):
+                    x = ses.setdefault((k, who), [0, 0, 0])
+                    for src, sign in ((_gt, -1), (_lt, 1)):
+                        for d0, v in src.items():
+                            if who == "all" or d0 in FD[k]:
+                                for i in range(3):
+                                    if i < 2 or k == "today" or d0 == key(today):   # sessions and seconds add up across days; players don't (a player of
+                                        x[i] += sign * v[i]                           # today may have played earlier in the period), so only today's new ones are added
         outc = add(q(["customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1])   # Dec 5 (Guy: "Can you do both?"): win rate per try from lv_left (a restart = a try; level_end only ended on a win or leave, so it read ~100%)
         kind = add(q(["customEvent:kind"], ["eventCount"], ev("ad_shown")), lambda d: d[1])   # Guy, Nov 30: "make them both finished": the tiles replace rewarded with finished videos (rewarded_watched)
         sf = AND(INN("eventName", SUPERS), {"notExpression": _tut()})
