@@ -73,7 +73,10 @@ def covered():
     while d <= today:
         # Dec 16 (data check: Dec 15 players 43 raw vs 69 GA4): Google keeps adding late events to a day's export table for ~3 days, so a past
         # day is answered from raw only once it is FINAL_AFTER days old (like the committed tables); newer days are asked of GA4; today = the stream
-        if ok(d) and (d == today or (d <= today - dt.timedelta(days=FINAL_AFTER) and (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have)):
+        # Guy, Dec 22 ("Use the stream"): yesterday too, while it is still only a streaming table (no daily table yet). Google Analytics is
+        # behind on yesterday in the morning (Dec 21 at 4 AM: 57 players and 122 wins vs 59 and 132 in the stream); once Google writes the
+        # day's own table, yesterday is asked of GA4 again as before.
+        if ok(d) and (d == today or (d == today - dt.timedelta(days=1) and d in _LIVEDAYS) or (d <= today - dt.timedelta(days=FINAL_AFTER) and (d + dt.timedelta(days=1)).strftime("%Y%m%d") in have)):
             out.add(d)
         d += dt.timedelta(days=1)
     return out
@@ -535,6 +538,11 @@ def answer(url, body, post_rest):
     except NotImplementedError:
         return None
     return None
+
+
+def streamed(day):
+    """True while this day is answered from its streaming table (see covered())."""
+    return day in _LIVEDAYS and day in covered()
 
 
 def sessions_day(flt, day):
