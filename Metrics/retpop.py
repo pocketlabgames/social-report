@@ -167,11 +167,12 @@ def ret_html(RET, GAME):
     wrows = "".join(f"<tr><td>Week of {dt.date.fromisoformat(w).strftime('%b %-d')}{_sf(w)}</td><td class='tmn'>{_nw(v):,}</td><td class='tmn'><b>{P(v[1], v[0]) if v[0] else 'not yet'}</b>{_days(w, 4) if v[0] and _nw(v) != v[0] else ''}</td><td class='tmn'><b>{P(v[3], v[2]) if v[2] else 'not yet'}</b>{_days(w, 5) if v[2] else ''}</td></tr>"
                     for w, v in sorted(wk.items(), reverse=True))
     d7v = f"{RET['d7']:.1f}%" if RET.get("d7") is not None else "—"
-    head = (f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div>"
-            f"<div><b>{d7v}</b><span>Day-7 · {int(RET.get('d7_n') or 0):,} new players, last 7 start days old enough</span></div></div>")
-    c7 = ("<h3 class='sh3' style='margin-top:18px'>Day-7 return by start day</h3>"
+    # Guy, Dec 22: "Make the large percentages above their respective chart" (both sat together at the top, away from the Day-7 chart)
+    h1 = f"<div class='rph'><div><b>{RET['d1']:.1f}%</b><span>Day-1 · {int(RET.get('d1_n') or 0):,} new players, last 7 start days</span></div></div>"
+    h7 = f"<div class='rph'><div><b>{d7v}</b><span>Day-7 · {int(RET.get('d7_n') or 0):,} new players, last 7 start days old enough</span></div></div>"
+    c7 = ("<h3 class='sh3' style='margin-top:22px'>Day-7 return by start day</h3>" + h7 +
           "<div class='chart' style='height:240px'><canvas id='rp7'></canvas></div>" + RNG('rp7r') +
-          "<p class='sub' style='margin:4px 0 0'>Came back on day 7. A start day shows once it is 7 days old.</p>") if S7 else "<p class='sub'>Day-7 chart: not enough start days yet.</p>"
+          "<p class='sub' style='margin:4px 0 0'>Came back on day 7. A start day shows once it is 7 days old.</p>") if S7 else "<h3 class='sh3' style='margin-top:22px'>Day-7 return</h3>" + h7 + "<p class='sub'>Day-7 chart: not enough start days yet.</p>"
     data = json.dumps({"d1": S1, "d7": S7})
     return (
         "<style>.d1click{cursor:pointer} .d1click:hover{text-decoration:underline dotted;text-underline-offset:3px}"
@@ -179,8 +180,8 @@ def ret_html(RET, GAME):
         " .rph span{color:var(--muted);font-size:13px} .rptab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px;text-align:right} .rptab th:first-child{text-align:left} .rptab td{padding:5px 6px}"
         " .rptab .tmn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}</style>"
         "<div class='cmo' id='rpop' hidden><div class='cmc' style='max-width:760px'><button class='cmx' id='rpx' aria-label='Close'>×</button>"
-        f"<div class='cmh'><h2>Retention</h2></div>{head}"
-        "<h3 class='sh3' style='margin-top:14px'>Day-1 return by start day</h3>"
+        "<div class='cmh'><h2>Retention</h2></div>"
+        "<h3 class='sh3' style='margin-top:14px'>Day-1 return by start day</h3>" + h1 +
         "<div class='chart' style='height:240px'><canvas id='rp1'></canvas></div>" + RNG('rp1r') +
         "<p class='sub' style='margin:4px 0 0'>Blue = last 7 start days (the D-1 badge) · grey dots = each start day · bars = new players (right) · dashed = average.</p>"
         f"{c7}"
