@@ -1,6 +1,6 @@
 {
-"at": "Dec 21, 10:15 PM ET",
-"prev_at": "Dec 21, 9:15 PM",
+"at": "Dec 21, 11:15 PM ET",
+"prev_at": "Dec 21, 10:15 PM",
 "rows": [
 [
 "beaker lab",
@@ -39,8 +39,8 @@ null
 ],
 [
 "liquid sort game",
-167,
-168
+168,
+167
 ],
 [
 "water sort",
@@ -350,7 +350,7 @@ null
 [
 "relaxing lab",
 69,
-70
+69
 ],
 [
 "chemistry sort",
@@ -359,7 +359,7 @@ null
 ],
 [
 "blend sort",
-10,
+9,
 10
 ],
 [
@@ -384,8 +384,8 @@ null
 ],
 [
 "pouring sort",
-40,
-46
+46,
+40
 ],
 [
 "mix lab",
@@ -404,7 +404,7 @@ null
 ],
 [
 "test lab",
-128,
+118,
 128
 ],
 [
@@ -414,7 +414,7 @@ null
 ],
 [
 "color sort lab",
-23,
+21,
 23
 ],
 [
@@ -424,7 +424,7 @@ null
 ],
 [
 "blend",
-223,
+201,
 223
 ],
 [
@@ -434,7 +434,7 @@ null
 ],
 [
 "blend game",
-122,
+121,
 122
 ]
 ],
