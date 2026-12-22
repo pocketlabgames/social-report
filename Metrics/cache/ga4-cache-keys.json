@@ -12776,36 +12776,6 @@
 }
 ]
 },
-"p271346667e6cbf1a8a4a9a84": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #d8d6e99a]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "totalUsers"
-}
-]
-},
 "p27a9126af7ebf4486f62e757": {
 "dateRanges": [
 {
@@ -15527,30 +15497,6 @@
 }
 ]
 },
-"p7954797f907ce4f02c987760": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-01"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #6ff052da]"
-}
-},
-"dimensions": [
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
 "p7ae0be0f64a4d7251f6f989a": {
 "dateRanges": [
 {
@@ -16212,33 +16158,6 @@
 }
 },
 "dimensions": [
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
-}
-]
-},
-"p93ffb652d7c49e12561cebf1": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-21"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #d060a726]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
 {
 "name": "date"
 }
@@ -17021,36 +16940,6 @@
 "metrics": [
 {
 "name": "activeUsers"
-}
-]
-},
-"paf469be36d7532a3612757ef": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-15"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #18065ff1]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-},
-{
-"name": "eventName"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "totalUsers"
 }
 ]
 },
@@ -19100,33 +18989,6 @@
 "metrics": [
 {
 "name": "eventCount"
-}
-]
-},
-"pe5b4563546ce678932544637": {
-"dateRanges": [
-{
-"endDate": "2026-11-21",
-"startDate": "2026-11-15"
-}
-],
-"dimensionFilter": {
-"andGroup": {
-"expressions": "[2 items #ef9ac9d6]"
-}
-},
-"dimensions": [
-{
-"name": "firstSessionDate"
-},
-{
-"name": "date"
-}
-],
-"limit": 100000,
-"metrics": [
-{
-"name": "activeUsers"
 }
 ]
 },
