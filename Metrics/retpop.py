@@ -28,9 +28,14 @@ def terms_html():
     small = lambda d, old: d <= 2 or d < 0.05 * old   # Guy, Dec 5: blue/yellow for small moves (2 spots or less, or under 5% of the old rank)
     up = sup = down = sdown = same = new = lost = 0
     out = []
+    # Guy, Dec 23: "move the game specific search terms to the bottom of the list in a separate section ... Do not count game specific search terms in the rankings summary"
+    game = set(c.get("game") or [])
+    gout = []
     def k(r):
         return (r[1] is None, r[1] if isinstance(r[1], int) else 999, r[0])
     for t, now, before in sorted(rows, key=k):
+        g = t in game
+        cnt = (up, sup, down, sdown, same, new, lost)
         if now == "ERR":
             em, ch = "⚠️", "not read"
         elif now is not None and before is None:
@@ -48,14 +53,17 @@ def terms_html():
         else:
             em, ch = "⚪", ""; same += 1
         f = lambda r: "—" if r is None else ("?" if r == "ERR" else f"#{r}")
-        out.append(f"<tr><td>{em}</td><td class='tmt'>{_esc(t)}</td><td class='tmn'><b>{f(now)}</b></td><td class='tmn'>{f(before)}</td><td class='tmn tmc'>{ch}</td></tr>")
+        if g:
+            up, sup, down, sdown, same, new, lost = cnt   # other games' names: shown below, not counted
+        (gout if g else out).append(f"<tr><td>{em}</td><td class='tmt'>{_esc(t)}</td><td class='tmn'><b>{f(now)}</b></td><td class='tmn'>{f(before)}</td><td class='tmn tmc'>{ch}</td></tr>")
     summ = f"🟢▲ {up} · 🔵▲ {sup} · ⚪ {same} · 🟡▼ {sdown} · 🔴▼ {down}" + (f" · 🆕 {new}" if new else "") + (f" · ❌ {lost}" if lost else "")   # Guy, Dec 5: legend = icons + counts only
     at = c.get("at") or ""   # Guy, Dec 11: header time stamp = when the search ranks were last pulled; right side, not bold, smaller, on the title's baseline
     return (f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 2px'><h2 style='margin:0'>US search terms</h2>"
             + (f"<span style='font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap'>{_esc(at)}</span>" if at else "") + "</div>"
             f"<div class='sub' style='margin:0 0 8px'>{summ}</div>"   # Guy, Dec 5: "remove the text in the legend. The icons are enough" (no refresh times)
-            f"<table class='cmnt tmtab'><colgroup><col style='width:46px'><col><col style='width:52px'><col style='width:60px'><col style='width:62px'></colgroup><tr><th></th><th style='text-align:left'>Term</th><th class='tmn'>Now</th><th class='tmn'>Before</th><th class='tmn'>Change</th></tr>{''.join(out)}</table>"
-            "<style>/* Guy, Dec 13: Safari laid the table out wider than the pop-up (term column width:99% + nowrap pushed Change past the edge); fixed layout with set column widths, the only layout WebKit kept inside the pop-up (Dec 13, second try) */ .tmtab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px} .tmtab td{padding:5px 6px} .tmtab{width:100%;table-layout:fixed} .tmtab td:first-child{white-space:nowrap;overflow:hidden} .tmn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .tmc{color:var(--muted)} .tmtab td.tmt{text-align:left;white-space:normal;overflow-wrap:anywhere}</style>")
+            f"<table class='cmnt tmtab'><colgroup><col style='width:46px'><col><col style='width:52px'><col style='width:60px'><col style='width:62px'></colgroup><tr><th></th><th style='text-align:left'>Term</th><th class='tmn'>Now</th><th class='tmn'>Before</th><th class='tmn'>Change</th></tr>{''.join(out)}"
+            + (f"<tr><td colspan='5' class='tmg'>Other games' names · {len(gout)} · not counted above</td></tr>{''.join(gout)}" if gout else "") + "</table>"
+            "<style>/* Guy, Dec 13: Safari laid the table out wider than the pop-up (term column width:99% + nowrap pushed Change past the edge); fixed layout with set column widths, the only layout WebKit kept inside the pop-up (Dec 13, second try) */ .tmtab th{font-size:12px;color:var(--muted);font-weight:500;padding:4px 6px} .tmtab td{padding:5px 6px} .tmtab{width:100%;table-layout:fixed} .tmtab td:first-child{white-space:nowrap;overflow:hidden} .tmn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .tmc{color:var(--muted)} .tmtab td.tmg{white-space:normal;font-size:12px;font-weight:600;color:var(--muted);padding-top:16px;border-bottom:1px solid var(--line)} .tmtab td.tmt{text-align:left;white-space:normal;overflow-wrap:anywhere}</style>")
 
 
 def ranks_html():
@@ -65,7 +73,8 @@ def ranks_html():
         c = json.load(open(TERMS))
     except Exception:
         return ""
-    rows = [r for r in c.get("rows") or [] if r[1] != "ERR"]
+    game = set(c.get("game") or [])   # Guy, Dec 23: other games' names are not counted in the rankings summary
+    rows = [r for r in c.get("rows") or [] if r[1] != "ERR" and r[0] not in game]
     if not rows:
         return ""
     pa = c.get("prev_at") or "the last check"
