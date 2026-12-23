@@ -1,6 +1,6 @@
 {
-"at": "Dec 23, 1:06 PM ET",
-"prev_at": "Dec 23, 12:07 PM",
+"at": "Dec 23, 2:06 PM ET",
+"prev_at": "Dec 23, 1:06 PM",
 "rows": [
 [
 "beaker lab",
@@ -110,7 +110,7 @@ null
 [
 "pouring",
 120,
-119
+120
 ],
 [
 "color mixing puzzle",
@@ -184,7 +184,7 @@ null
 ],
 [
 "rainbow puzzle",
-125,
+126,
 125
 ],
 [
@@ -295,7 +295,7 @@ null
 [
 "potion lab",
 73,
-74
+73
 ],
 [
 "puzzle mixing",
@@ -310,7 +310,7 @@ null
 [
 "blend lab",
 88,
-89
+88
 ],
 [
 "sort mix",
@@ -335,7 +335,7 @@ null
 [
 "lab sort",
 129,
-133
+129
 ],
 [
 "science sort",
@@ -484,8 +484,8 @@ null
 ],
 [
 "test sort",
-206,
-225
+225,
+206
 ],
 [
 "blend in",
@@ -499,8 +499,8 @@ null
 ],
 [
 "puzzle lab",
-223,
-221
+222,
+223
 ],
 [
 "chemistry puzzle",
@@ -584,8 +584,8 @@ null
 ],
 [
 "el maho: magic potion sort",
-235,
-null
+null,
+235
 ],
 [
 "flasky: color sort puzzle",
@@ -705,7 +705,7 @@ null
 [
 "potion sort: magic colors",
 143,
-142
+143
 ],
 [
 "potion sort: magic lab puzzle",
@@ -770,7 +770,7 @@ null
 [
 "water sort puzzle: potion lab",
 69,
-70
+69
 ],
 [
 "water sort: liquid sort puzzle",
@@ -874,7 +874,7 @@ null
 ],
 [
 "logic pour",
-102,
+103,
 102
 ],
 [
