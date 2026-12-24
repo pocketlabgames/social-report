@@ -1150,6 +1150,15 @@ def _check_views(C, page, snap, prev, stale, errors, plats):
         C.true(f"{p} views present", now is not None)
         if now is not None and was:
             C.true(f"{p} views didn't fall", now >= was * 0.99, f"{was:,} at the last check, {now:,} now")
+    # Guy, Dec 23 ("more failures in github report pulling. Fix it for good"): posts-history.json reached GitHub's 100 MB file limit and
+    # every push failed for hours. Every file the run saves back must stay far below it (warned at 40 MB, long before a push can fail).
+    try:
+        _md = os.path.dirname(os.path.abspath(__file__))
+        _big = sorted((os.path.getsize(os.path.join(r, f)) // 10**6, f) for r, _, fs in os.walk(_md) if "__pycache__" not in r for f in fs
+                      if os.path.getsize(os.path.join(r, f)) > 40 * 10**6 and not f.endswith(".html"))
+        C.true("Saved history files stay far under GitHub's 100 MB limit", not _big, f"over 40 MB: {_big[:5]}")
+    except Exception as _e:
+        C.true("Saved history file sizes readable", False, str(_e)[:120])
     # Guy, Nov 21 ("this is something you should've caught"): a site total that isn't the sum of its own posts can jump with no post moving
     # (YouTube counted unlisted Google Ads videos: +1,202 in one check). Every site's total must equal its posts in this check's post history.
     try:

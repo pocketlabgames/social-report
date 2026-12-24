@@ -953,6 +953,24 @@ def posts_section(posts, phist, now):
             f"<div class='vtw'><table class='vtab' id='vtab'><thead>{head}</thead><tbody>{''.join(trs)}</tbody></table></div>{more}</div>")
 
 
+def thin_posts_hist(phist, now):
+    """Guy, Dec 23 2026 ("more failures in github report pulling. Fix it for good"): posts-history.json reached GitHub's 100 MB file limit
+    (one row per check, every post in every row), so every push failed. Keep only what the page reads: every check of the last 48 h
+    (+24 h per post), one check per hour for 10 days (best post of the week), and each older day's last check (new vs old reels,
+    YouTube's list of every video ever seen). A post only seen in a dropped check is carried into the day's kept row, so no post is forgotten."""
+    def T(h): return dt.datetime.strptime(h["checked_at"], "%Y-%m-%d %H:%M")
+    out, slot = [], None
+    for h in phist:
+        age = (now - T(h)).total_seconds()
+        key = None if age < 48 * 3600 else (h["checked_at"][:13] if age < 10 * 86400 else h["checked_at"][:10])
+        if key is not None and key == slot:
+            out[-1] = {"checked_at": h["checked_at"], "posts": {**out[-1]["posts"], **h["posts"]}}
+        else:
+            out.append(h)
+        slot = key
+    return out
+
+
 def level_at(hist, snap, when, now):
     """Total views (all sites) at the complete check closest to `when`; live `snap` counts as a check at `now`."""
     best = None
@@ -3205,7 +3223,8 @@ def main():
     posts_html = game_section() + posts_section(POSTS, phist, now)
     if complete and POSTS:
         phist.append({"checked_at": now.strftime("%Y-%m-%d %H:%M"), "posts": {**CARRY, **{r["id"]: r["views"] for r in POSTS}}})
-        json.dump(phist, open(POSTS_HIST, "w"))
+        phist = thin_posts_hist(phist, now)   # Guy, Dec 23: the file hit GitHub's 100 MB limit and every push failed
+        json.dump(phist, open(POSTS_HIST, "w"), separators=(",", ":"))
     base = next((h for h in before if day and h["checked_at"] == day["since"].strftime("%Y-%m-%d %H:%M")), None)
     for r in rows:   # Guy, Oct 30: Top post views change = vs the check closest to 24 h ago, not the last refresh
         if r["label"] == "Top post views":
