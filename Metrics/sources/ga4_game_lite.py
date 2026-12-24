@@ -126,6 +126,17 @@ def _short(x):   # Dec 5 diagnostic: a question's shape with long lists cut to a
         j = json.dumps(x, sort_keys=True)
         return [_short(i) for i in x] if len(j) < 160 else f"[{len(x)} items #{hashlib.sha1(j.encode()).hexdigest()[:8]}]"
     return x
+def _trim(x, last):
+    """Fingerprint only: "date is one of [...]" without the days after the question's last day."""
+    if isinstance(x, dict):
+        f = x.get("filter") or x.get("funnelFieldFilter")
+        if isinstance(f, dict) and f.get("fieldName") == "date" and isinstance((f.get("inListFilter") or {}).get("values"), list):
+            k = "filter" if "filter" in x else "funnelFieldFilter"
+            return {**x, k: {**f, "inListFilter": {**f["inListFilter"], "values": [v for v in f["inListFilter"]["values"] if not (isinstance(v, str) and len(v) == 8 and v.isdigit() and v > last)]}}}
+        return {k: _trim(v, last) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_trim(i, last) for i in x]
+    return x
 def _hk(kind, body):
     from . import raw_eastern   # Dec 12: answers from the Eastern raw events get their own keys (old saved GA4 answers were on the UTC-4 clock)
     kind = kind + ("E" if raw_eastern.handles(body) else "")
@@ -134,7 +145,14 @@ def _hk(kind, body):
     ends = [r.get("endDate", "") for b in [body] + list(body.get("requests") or []) for r in b.get("dateRanges") or []]
     if any(not (len(e) == 10 and e[4] == "-") or e >= "2026-12-13" for e in ends):
         kind += "D"
-    c = _canon(body); key = kind + hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:24]
+    c = _canon(body)
+    # Guy, Dec 24 ("Fix the game stats pull"): PROVEN from the saved game stats of Dec 23-24: a version with no release day yet (1.3.14,
+    # 1.3.15: never 5 players in a day) gets "today" as its release day, so its list of test days grew by one day every midnight, the
+    # fingerprint of nearly every question changed and all ~1,400 saved answers were asked again (22:32 -> 3:54 run: kept 0). A day after a
+    # question's last day can't match any of its events, so the fingerprint leaves those days out. The question sent to Google is unchanged.
+    if ends and all(len(e) == 10 and e[4] == "-" for e in ends):
+        c = _trim(c, max(ends).replace("-", ""))
+    key = kind + hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:24]
     _DESC[key] = _short(c)
     return key
 def _kept(key):
