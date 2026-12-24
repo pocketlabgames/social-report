@@ -154,9 +154,12 @@ def fetch():
     # Guy, Dec 15 ("Do both, skip 12-4 and hourly game stats"): Google's daily limit (200,000 tokens) ran out at 9:40 PM with a full pull every
     # 30 min. The :40 run (GAME_FROM_CACHE=1) skips both Google Analytics pulls and shows the :10 run's saved game stats.
     HOURLY = os.environ.get("GAME_FROM_CACHE") == "1" and os.path.exists(GAMEC)
+    DAYOLD = False
     try:   # Dec 16: saved game stats from an earlier day would show that day under "Today" (1:20 AM run showed Dec 15's ad income as today's): pull fresh instead
         if HOURLY and ((json.load(open(GAMEC))["game"].get("periods") or {}).get("today") or [""])[0] != dt.date.today().isoformat():
-            HOURLY = False; print("GAME FROM CACHE: saved game stats are from an earlier day; pulling fresh", flush=True)
+            # Dec 24 (Guy: "Social report isn't updating", page stuck at 11:55 PM): the fresh pull now takes 24+ min, longer than this job's
+            # 29-min limit, so every run after midnight was cancelled. Show the saved stats with their date; game.yml saves today's.
+            DAYOLD = True; print("GAME FROM CACHE: saved game stats are from an earlier day; showing them until the game job saves today's", flush=True)
     except Exception:
         HOURLY = False
     if ga4_lite and os.path.exists(os.path.join(KEYS, "ga4-token.json")) and not HOURLY:
@@ -260,6 +263,7 @@ def fetch():
     elif os.path.exists(GAMEC):
         try:
             c = json.load(open(GAMEC)); GAME.update(c["game"]); GAME["_hourly" if HOURLY else "_stale"] = c["at"]
+            if DAYOLD: GAME["_dayold"] = 1
             if not RET: RET.update(c.get("ret") or {})
         except Exception: pass
     # Guy, Dec 12 ("How many players are active today? 46? 37? Mistakes like this shouldn't happen"): ONE number for today's players, used by every
@@ -2139,6 +2143,8 @@ def game_section():
     stale_note = f"<p class='sub' style='color:#C0392B'>Google Analytics didn't answer this run; showing the last numbers from {e(GAME['_stale'])}.</p>" if GAME.get("_stale") else ""
     if GAME.get("_hourly"):   # Guy, Dec 15: game stats refresh once an hour (at :10)
         stale_note = f"<p class='sub'>Game stats from {e(GAME['_hourly'])} (they refresh once an hour).</p>"
+        if GAME.get("_dayold"):   # Dec 24: first runs after midnight
+            stale_note = f"<p class='sub'>Game stats are from {e(GAME['_hourly'])}. Today's are still being pulled.</p>"
     return (f"<style>.sh3{{font-size:18px;margin:22px 0 4px}} .gst{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 18px}} "
             f".gt{{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px}} .gt b{{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}} "
             f".gctl{{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;vertical-align:middle}} .gctl>*{{margin:0!important}} @media(max-width:640px){{.gctl{{display:flex;margin-top:8px}}}}"

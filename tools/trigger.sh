@@ -16,7 +16,8 @@ GAME=pull; (( $(date +%-M) >= 20 )) && GAME=cache
 # Guy, Dec 20 ("Fix it": page stuck 8:55-10:20 PM): the :10 game pull (16-23 min) made every refresh wait. Now the :10 slot starts the
 # separate game.yml job (game stats only, own queue) and every page refresh shows the last saved game stats. Midnight hour keeps the old
 # way: the saved stats are from the day before, so that one refresh pulls them itself.
-if [[ "$GAME" == "pull" && "$(TZ=America/New_York date +%H)" != "00" ]]; then
+# Dec 24 (Guy: "Social report isn't updating"): the midnight hour now uses game.yml too; the pull inside the page job ran past its 29-min limit.
+if [[ "$GAME" == "pull" ]]; then
   gbusy=$($GH run list -R $R -w game.yml -L 3 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
   if [[ "$gbusy" == "0" || -z "$gbusy" ]]; then echo "$(date '+%F %T') starting game stats"; $GH workflow run game.yml -R $R -f source=mac; else echo "$(date '+%F %T') game stats still running; not starting another"; fi
   GAME=cache

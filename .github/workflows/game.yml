@@ -18,7 +18,7 @@ jobs:
       group: game
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90   # Dec 24: the first pull after midnight ran past 45 min and was cancelled (was 45)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
