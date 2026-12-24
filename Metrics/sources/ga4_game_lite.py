@@ -127,10 +127,12 @@ def _short(x):   # Dec 5 diagnostic: a question's shape with long lists cut to a
         return [_short(i) for i in x] if len(j) < 160 else f"[{len(x)} items #{hashlib.sha1(j.encode()).hexdigest()[:8]}]"
     return x
 def _trim(x, last):
-    """Fingerprint only: "date is one of [...]" without the days after the question's last day."""
+    """Fingerprint only: "date is one of [...]" / "first day is one of [...]" without the days after the question's last day.
+    Dec 24 (Guy: "Be 100% sure"): the offline replay of Dec 24 -> 25 -> 26 (Google stubbed) still lost 42 of 1,122 saved answers each midnight: lists of
+    first days that run up to today (the 1.3.x comparison groups). A player whose first day is after a question's last day has no events in it."""
     if isinstance(x, dict):
         f = x.get("filter") or x.get("funnelFieldFilter")
-        if isinstance(f, dict) and f.get("fieldName") == "date" and isinstance((f.get("inListFilter") or {}).get("values"), list):
+        if isinstance(f, dict) and f.get("fieldName") in ("date", "firstSessionDate") and isinstance((f.get("inListFilter") or {}).get("values"), list):
             k = "filter" if "filter" in x else "funnelFieldFilter"
             return {**x, k: {**f, "inListFilter": {**f["inListFilter"], "values": [v for v in f["inListFilter"]["values"] if not (isinstance(v, str) and len(v) == 8 and v.isdigit() and v > last)]}}}
         return {k: _trim(v, last) for k, v in x.items()}
