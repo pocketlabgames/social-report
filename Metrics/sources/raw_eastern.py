@@ -48,9 +48,50 @@ def _db():
         if _DB[0] is None or have != _DB[1]:
             con = duckdb.connect()
             if files:
-                con.execute(f"CREATE TABLE ev AS SELECT * FROM read_parquet({json.dumps(files)})")
+                _build(con, files)
             _DB[0], _DB[1] = con, have
         return _DB[0]
+
+
+# Guy, Dec 24 2026 ("Fix the game stats pull"; measured in run 51552545216: 1,800 s, of which 7,789 thread-seconds went to 1,107 answers
+# from these saved events and only 1,843 to Google). Every query worked out, for every one of ~300,000 events, the Eastern time, each
+# custom field (a search through the event's key/value list) and the test-device rule (25,000 characters of SQL, 113 devices x 4 fields):
+# 55-100 ms of processor per query, tens of thousands of queries per pull, on GitHub's small runner. Now each of those is worked out ONCE,
+# when the table is built, with the very same expression, and saved as a column; queries read the column. Same rows, same answers.
+_SEP = chr(31)   # joins a device's fields into one key; a value holding this character switches the key columns off (old SQL is used)
+_PC = {}         # ("ep" | "up", key) -> column that holds _param0(list, key)
+_KEYCOLS = {}    # (field, field, ...) -> column that holds those fields joined by _SEP
+_FIELD0 = {"date": lambda: f"strftime({_ET0}, '%Y%m%d')", "dateHour": lambda: f"strftime({_ET0}, '%Y%m%d%H')", "firstSessionDate": lambda: f"strftime({_FT0}, '%Y%m%d')",
+           "appVersion": lambda: "coalesce(ver, '(not set)')", "city": lambda: "coalesce(city, '(not set)')", "region": lambda: "coalesce(region, '(not set)')",
+           "country": lambda: "coalesce(country, '(not set)')", "deviceModel": lambda: "coalesce(model, '(not set)')",
+           "operatingSystemVersion": lambda: "coalesce(regexp_replace(osv, '^iOS ', ''), '(not set)')", "firstUserMedium": lambda: "coalesce(medium, '(not set)')"}
+_FCOL = {"date": "c_date", "dateHour": "c_datehour", "firstSessionDate": "c_firstday", "appVersion": "c_ver", "city": "c_city", "region": "c_region",
+         "country": "c_country", "deviceModel": "c_model", "operatingSystemVersion": "c_osv", "firstUserMedium": "c_medium"}
+_KEYSETS = [("region", "city", "deviceModel", "operatingSystemVersion"), ("city", "deviceModel", "operatingSystemVersion")]   # test_devices.D and D[1:]
+
+
+def _pcol(lst, k):
+    import hashlib
+    return f"p_{lst}_{hashlib.sha1(k.encode()).hexdigest()[:12]}"   # from the key itself, so a rebuilt table keeps every name
+
+
+def _build(con, files):
+    con.execute(f"CREATE TABLE ev0 AS SELECT * FROM read_parquet({json.dumps(files)})")
+    cols = [f"{_ET0} AS et", f"{_FT0} AS ftt"] + [f"{_FIELD0[n]()} AS {c}" for n, c in _FCOL.items()]
+    pc = {}
+    for lst in ("ep", "up"):
+        for (k,) in con.execute(f"SELECT DISTINCT x.k FROM (SELECT unnest({lst}) AS x FROM ev0) WHERE x.k IS NOT NULL").fetchall():
+            if "'" in k:
+                continue   # can't be written into the SQL as it is: stays on the expression
+            pc[(lst, k)] = _pcol(lst, k); cols.append(f"{_param0(lst, k)} AS {pc[(lst, k)]}")
+    con.execute(f"CREATE TABLE ev1 AS SELECT *, {', '.join(cols)} FROM ev0"); con.execute("DROP TABLE ev0")
+    kc = {}
+    dims = sorted({n for t in _KEYSETS for n in t})
+    if not con.execute("SELECT count(*) FROM ev1 WHERE " + " OR ".join(f"contains({_FCOL[n]}, chr(31))" for n in dims)).fetchone()[0]:
+        kc = {t: "k_" + "_".join(_FCOL[n][2:] for n in t) for t in _KEYSETS}
+    con.execute("CREATE TABLE ev AS SELECT *" + "".join(f", concat_ws(chr(31), {', '.join(_FCOL[n] for n in t)}) AS {c}" for t, c in kc.items()) + " FROM ev1")
+    con.execute("DROP TABLE ev1")
+    _PC.clear(); _PC.update(pc); _KEYCOLS.clear(); _KEYCOLS.update(kc)
 
 
 def covered():
@@ -164,21 +205,24 @@ def _save(t, df, folder=RAW):
 
 
 # ---- GA4 question -> SQL --------------------------------------------------------------------------------------------------------------
-_ET = f"timezone('{TZ}', to_timestamp(ts / 1000000))"
-_FT = f"timezone('{TZ}', to_timestamp(ft / 1000000))"
+_ET0 = f"timezone('{TZ}', to_timestamp(ts / 1000000))"   # the expressions themselves: used once, to fill the columns (_build)
+_FT0 = f"timezone('{TZ}', to_timestamp(ft / 1000000))"
+_ET, _FT = "et", "ftt"                                    # Dec 24: the saved columns
 
 
-def _param(lst, k):
+def _param0(lst, k):
     return f"coalesce(list_extract(list_transform(list_filter({lst}, lambda x: x.k = '{k}'), lambda x: x.v), 1), '(not set)')"
 
 
+def _param(lst, k):
+    return _PC.get((lst, k)) or _param0(lst, k)   # a key no event has: the expression itself (it gives '(not set)')
+
+
 def field(name):
-    f = {"date": f"strftime({_ET}, '%Y%m%d')", "dateHour": f"strftime({_ET}, '%Y%m%d%H')", "firstSessionDate": f"strftime({_FT}, '%Y%m%d')",
-         "eventName": "event_name", "appVersion": "coalesce(ver, '(not set)')", "city": "coalesce(city, '(not set)')", "region": "coalesce(region, '(not set)')",
-         "country": "coalesce(country, '(not set)')", "deviceModel": "coalesce(model, '(not set)')",
-         "operatingSystemVersion": "coalesce(regexp_replace(osv, '^iOS ', ''), '(not set)')", "firstUserMedium": "coalesce(medium, '(not set)')"}
-    if name in f:
-        return f[name]
+    if name in _FCOL:
+        return _FCOL[name]
+    if name == "eventName":
+        return "event_name"
     if name.startswith("customEvent:"):
         return _param("ep", name.split(":", 1)[1])
     if name.startswith("customUser:"):
@@ -193,6 +237,32 @@ def _lit(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
+def _keylist(xs):
+    """(A=a1 AND B=b1 ...) OR (A=a2 AND B=b2 ...) OR ... over the same fields, all exact matches (the test-device list): one lookup of the
+    joined key column in the list of joined values. The fields are never empty (NULL), so it is true for exactly the same events."""
+    if len(xs) < 2 or not _KEYCOLS:
+        return None
+    fields, vals = None, []
+    for x in xs:
+        ys = (x.get("andGroup") or {}).get("expressions") if isinstance(x, dict) and set(x) == {"andGroup"} else None
+        if not ys:
+            return None
+        fs, vs = [], []
+        for y in ys:
+            f = (y.get("filter") or y.get("funnelFieldFilter")) if isinstance(y, dict) and len(y) == 1 else None
+            sf = f.get("stringFilter") if isinstance(f, dict) and set(f) == {"fieldName", "stringFilter"} else None
+            if not isinstance(sf, dict) or set(sf) - {"matchType", "value"} or sf.get("matchType", "EXACT") != "EXACT" or not isinstance(sf.get("value"), str) or _SEP in sf["value"]:
+                return None
+            fs.append(f["fieldName"]); vs.append(sf["value"])
+        if fields is None:
+            fields = tuple(fs)
+        if tuple(fs) != fields:
+            return None
+        vals.append(_SEP.join(vs))
+    col = _KEYCOLS.get(fields)
+    return f"({col} IN ({', '.join(_lit(v) for v in vals)}))" if col else None
+
+
 def cond(e):
     """A GA4 FilterExpression (dimensionFilter or funnel filterExpression) as SQL."""
     if not e:
@@ -202,6 +272,9 @@ def cond(e):
         return "(" + " AND ".join(cond(x) for x in xs) + ")" if xs else "TRUE"
     if "orGroup" in e:
         xs = e["orGroup"].get("expressions") or []
+        k = _keylist(xs)
+        if k:
+            return k
         return "(" + " OR ".join(cond(x) for x in xs) + ")" if xs else "FALSE"
     if "notExpression" in e:
         return f"(NOT {cond(e['notExpression'])})"
@@ -243,6 +316,7 @@ def _span(a, b):
 
 def run(body, a, b):
     """A runReport body over Eastern days a..b -> [(dims), (metrics)] like ga4_game_lite._run."""
+    _db()   # Dec 24: the columns are known before the SQL is written
     dims = [d["name"] for d in body.get("dimensions") or []]
     mets = [m["name"] for m in body.get("metrics") or []]
     for m in mets:
@@ -270,7 +344,7 @@ def run(body, a, b):
 
 def funnel(steps, a, b):
     """Closed funnel like GA4's runFunnelReport: users with step 1 in a..b, then each later step after the one before. -> [users at each step]."""
-    con = _db().cursor()
+    con = _db().cursor()   # before the SQL is written (cond reads the column list)
     ctes, prev = [], None
     for i, st in enumerate(steps):
         if prev is None:
