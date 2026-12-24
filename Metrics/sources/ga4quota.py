@@ -2,11 +2,23 @@
 Every GA4 question asks Google to return its quota with the answer (returnPropertyQuota). This adds up the tokens each step used
 and keeps the latest "left this hour / left today" figures, then prints one line per step. Questions and answers are unchanged."""
 import requests
-import random, threading, time
+import os, random, threading, time
 
 from .test_devices import fit
 
 _LOCK = threading.Lock()
+# Dec 24 (Guy: "There's no way it takes 90 minutes ... Stop guessing"): where the pull's time goes, in thread-seconds. Build log only.
+TIME = {"raw": 0.0, "raw_n": 0, "http": 0.0, "http_n": 0, "gate": 0.0, "wait": 0.0, "t0": time.time(), "last": time.time()}
+def _t(k, sec, n=None):
+    with _LOCK:
+        TIME[k] += sec
+        if n: TIME[n] += 1
+        if os.environ.get("GA4_TALLY") and time.time() - TIME["last"] > 60:
+            TIME["last"] = time.time(); print("GA4 TIME " + tline(), flush=True)
+def tline():
+    T = TIME
+    return (f"{time.time() - T['t0']:.0f}s in: saved raw events {T['raw']:.0f}s for {T['raw_n']} answers; Google {T['http']:.0f}s for {T['http_n']} calls; "
+            f"waiting for a free slot {T['gate']:.0f}s; waiting after busy answers {T['wait']:.0f}s")
 USED = {"tokens": 0, "asked": 0, "hour_left": None, "day_left": None, "proj_hour_left": None, "day_start": None}
 
 
@@ -52,17 +64,26 @@ def post(s, url, json=None, _raw=True, **k):
         # Dec 13: raw gets the question before fit(): it has no field limit, so it keeps the full test-device filter (fit's lighter one drops 3 real devices)
         if _raw:
             from . import raw_eastern
+            _t0 = time.time()
             ra = raw_eastern.answer(url, json, lambda b, u=None: post(s, u or url, json=b, _raw=False, **k))   # the rest of a batch / GA4 pieces: not asked of raw again
             if ra is not None:
+                _t("raw", time.time() - _t0, "raw_n")
                 return ra
+            _t("raw", time.time() - _t0)
         if "requests" in json:
             json = {**json, "requests": [{**fit(b), "returnPropertyQuota": True} for b in json["requests"]]}
         else:
             json = {**fit(json), "returnPropertyQuota": True}
+    _g0 = time.time()
     with _GATE:   # Dec 8 (Guy: "Fix it for good, it keeps happening"): one gate for every GA4 question in this process (game stats, retention, data check)
+        _t("gate", time.time() - _g0)
         for wait in _WAITS + [None]:
             try:
-                r = s.post(url, json=json, **k)
+                _h0 = time.time()
+                try:
+                    r = s.post(url, json=json, **k)
+                finally:
+                    _t("http", time.time() - _h0, "http_n")
             except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):   # Dec 9: one GA4 read timeout (60 s) stopped a whole pull; ask again like a busy answer
                 if wait is None:
                     raise
@@ -74,6 +95,7 @@ def post(s, url, json=None, _raw=True, **k):
                 break
             with _LOCK:
                 USED["retried"] = USED.get("retried", 0) + 1
+            _t("wait", wait)
             time.sleep(wait + random.random() * 2)   # wait for the busy moment to pass, then ask the SAME question again
     try:
         if r.ok:
@@ -110,4 +132,4 @@ def _lag(b, q):
 def line(step):
     u = USED
     return (f"GA4 TOKENS {step}: used {u['tokens']} in {u['asked']} calls ({u.get('retried', 0)} asked again after a busy answer); left this hour: project {u['proj_hour_left']} of 14,000, "
-            f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000; by end day [questions, day tokens]: {dict(sorted(LAG.items()))}")
+            f"property {u['hour_left']} of 40,000; left today {u['day_left']} of 200,000; by end day [questions, day tokens]: {dict(sorted(LAG.items()))}" + "\nGA4 TIME " + tline())
