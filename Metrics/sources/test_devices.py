@@ -195,6 +195,11 @@ def load(s, live=()):
     if devs:
         ex.append({"notExpression": {"orGroup": {"expressions": [{"andGroup": {"expressions": [_f(d, v) for d, v in zip(D, x)]}} for x in devs]}}})
     NO_CT["andGroup"]["expressions"][:] = ex
+    # Dec 24 (Guy: "Stop guessing"): every saved GA4 answer was asked again 3-4 times a day and the stored fingerprints could not show why.
+    # This line names each part of the filter that sits in every question, so the build log shows which part changed. Build log only.
+    import hashlib as _h
+    print(f"TEST DEVICE FILTER: day {today}; {len(devs)} devices #{_h.sha1(json.dumps(devs).encode()).hexdigest()[:8]}; ct {len(ct)} #{_h.sha1(json.dumps(ct).encode()).hexdigest()[:8]}; "
+          f"not released yet {UNRELEASED}; store version {'.'.join(map(str, live)) or 'unknown'}; whole filter #{_h.sha1(json.dumps(ex, sort_keys=True).encode()).hexdigest()[:8]}", flush=True)
     keys = sorted({d[1:] for d in devs} | set(ct))
     CT_DEVICES[:] = ct
     NO_CT_LITE["andGroup"]["expressions"][:] = list(LITE_FIXED) + new + ([{"notExpression": {"orGroup": {"expressions": [{"andGroup": {"expressions": [_f(d, v) for d, v in zip(D[1:], x)]}} for x in keys]}}}] if keys else [])

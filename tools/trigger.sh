@@ -22,6 +22,18 @@ if [[ "$GAME" == "pull" ]]; then
   if [[ "$gbusy" == "0" || -z "$gbusy" ]]; then echo "$(date '+%F %T') starting game stats"; $GH workflow run game.yml -R $R -f source=mac; else echo "$(date '+%F %T') game stats still running; not starting another"; fi
   GAME=cache
 fi
+# Dec 24, 2026 CHECK (Guy: "Social report isn't updating" ... "You will fix it and this will come up again"): the page sat at 11:55 PM for
+# 3.75 hours and Guy found it. Every slot now reads the time of the newest published page ("Report ..." save on GitHub); older than
+# STALE_MIN (50) minutes = a STALE line in this log and a banner on the Mac, whatever the cause.
+last=$($GH api "repos/$R/commits?per_page=40" --jq '[.[] | select(.commit.message | startswith("Report "))][0].commit.committer.date' 2>/dev/null)
+if [[ -n "$last" && "$last" != "null" ]]; then
+  age=$(( ( $(date -u +%s) - $(date -u -j -f '%Y-%m-%dT%H:%M:%SZ' "$last" +%s) ) / 60 ))
+  if (( age > ${STALE_MIN:-50} )); then
+    echo "$(date '+%F %T') STALE: newest published page is $age min old"
+    [[ -z "$STALE_TEST" ]] && /usr/bin/osascript -e "display notification \"No Social Report update for $age minutes\" with title \"Social Report is stuck\""
+  fi
+  [[ -n "$STALE_TEST" ]] && { echo "page age $age min (limit ${STALE_MIN:-50})"; exit 0; }
+fi
 for i in {1..50}; do
   busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
   [[ "$busy" == "0" ]] && break
