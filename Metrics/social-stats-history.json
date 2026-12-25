@@ -195996,5 +195996,59 @@
       "views_3s": null,
       "followers": 0
     }
+  },
+  {
+    "checked_at": "2026-12-25 12:40",
+    "source": "social_report.py",
+    "instagram": {
+      "posts": 458,
+      "views": 212294,
+      "top_views": 2213,
+      "likes": 364,
+      "comments": 0,
+      "avg_watch_s": 3.8,
+      "watch_pct": null,
+      "likes_per_k": 1.7,
+      "views_3s": null,
+      "followers": 8
+    },
+    "facebook": {
+      "posts": 461,
+      "views": 77052,
+      "top_views": 739,
+      "likes": 190,
+      "comments": 0,
+      "avg_watch_s": 2.8,
+      "watch_pct": 24.7,
+      "likes_per_k": 2.5,
+      "views_3s": 14553,
+      "followers": 12
+    },
+    "youtube": {
+      "posts": 459,
+      "views": 51637,
+      "top_views": 3163,
+      "likes": 187,
+      "comments": 1,
+      "avg_watch_s": 14.3,
+      "watch_pct": 115.5,
+      "likes_per_k": 3.6,
+      "views_3s": 12771,
+      "public_posts": 459,
+      "public_views": 51634,
+      "followers": 10
+    },
+    "tiktok": {
+      "posts": 348,
+      "views": 10217,
+      "top_views": 279,
+      "likes": 33,
+      "comments": 1,
+      "avg_watch_s": null,
+      "watch_pct": null,
+      "likes_per_k": 3.2,
+      "views_3s": null,
+      "followers": 0
+    }
   }
 ]
