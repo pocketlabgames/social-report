@@ -1,5 +1,5 @@
 {
- "day": "2026-12-24",
+ "day": "2026-12-25",
  "rule": "v5 Dec 18: CT = Guy's devices in New Haven only; 2+ versions since 2026-10-20 and no level_start 2; or Apple-area city and never level 2+",
  "devices": [
   [
@@ -431,6 +431,12 @@
   [
    "California",
    "Sunnyvale",
+   "iPhone17,2",
+   "27.3.1"
+  ],
+  [
+   "California",
+   "Sunnyvale",
    "iPhone99,10",
    "27.1"
   ],
@@ -495,6 +501,12 @@
    "26.0.1"
   ],
   [
+   "Erbil Governorate",
+   "Erbil",
+   "iPhone9,4",
+   "15.8.8"
+  ],
+  [
    "Ho Chi Minh",
    "Ho Chi Minh City",
    "iPhone16,2",
@@ -511,6 +523,12 @@
    "Kabul",
    "iPhone10,1",
    "16.7.16"
+  ],
+  [
+   "Kabul",
+   "Kabul",
+   "iPhone13,3",
+   "18.3.2"
   ],
   [
    "Kabul",
