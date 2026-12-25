@@ -263,7 +263,7 @@ def fetch():
     elif os.path.exists(GAMEC):
         try:
             c = json.load(open(GAMEC)); GAME.update(c["game"]); GAME["_hourly" if HOURLY else "_stale"] = c["at"]
-            if DAYOLD: GAME["_dayold"] = 1
+            __import__("day_roll").roll(GAME, dt.date.today())   # Guy, Dec 25 (77 players at 12:10 AM): yesterday's saved "today" goes under yesterday
             if not RET: RET.update(c.get("ret") or {})
         except Exception: pass
     # Guy, Dec 12 ("How many players are active today? 46? 37? Mistakes like this shouldn't happen"): ONE number for today's players, used by every
@@ -1752,6 +1752,12 @@ def game_section():
                 (f"{buy:,}" if (RCTX or MONEY) else "—", "Purchases", "all versions and players" if (RCTX or MONEY) else "App Store and RevenueCat not loaded", buy_pop(r), "Purchases by product"),
                 pack_tile(B),
                 (pct(rf, rm[1]), "Full reminders", f"{rf:,} of {rm[1]:,} new players{fbn} · {rm[0] - rf:,} quiet only · {rm[2]:,} turned off" if rm[1] else "no new players yet", rem_pop(B), "Reminders by answer")]   # Guy, Dec 10 ("fix the reminders tile"): was "Reminders on" = full + quiet (83%), though quiet ones make no sound or banner
+    _mk = mk_tiles
+    def mk_tiles(view, per, who):   # Guy, Dec 25: right after midnight the new day has no game stats yet: a dash, never a 0 or yesterday's number
+        T = _mk(view, per, who)
+        if not G.get("_dayold") or per != "today":
+            return T
+        return [x if x[1] in ("Purchases", "Reward videos watched") and x[0] != "0" else ("—", x[1], "today's count is still loading") for x in T]
     def grid(T):   # a 1.6.0+ card (ab_tiles) carries its A/B line as item 3; the rest is unchanged
         o = ""
         for x in T:
@@ -1959,6 +1965,8 @@ def game_section():
     _rng = lambda a, b: (a.strftime("%b %-d") if a == b else f"{a:%b %-d}–{b:%-d}" if a.month == b.month else f"{a:%b %-d}–{b:%b %-d}")
     _PD = {"today": f"{_rng(_t0, _t0)}, so far", "yest": _rng(_t0 - dt.timedelta(days=1), _t0 - dt.timedelta(days=1)), "d7": f"{_rng(_t0 - dt.timedelta(days=6), _t0)}, today so far",
            "month": f"{_rng(_m0, _t0)}, today so far", "last": _rng(_l1.replace(day=1), _l1)}
+    if G.get("_dayold"):   # Guy, Dec 25: saved stats end yesterday, so the dates shown are the days they really cover
+        _PD.update({"today": f"{_rng(_t0, _t0)}, still loading", **{k: _rng(*(dt.date.fromisoformat(x) for x in RGS[k])) for k in ("d7", "month", "last") if RGS.get(k)}})
     tsel_html += (f" <small id='tdates' class='nf' style='color:var(--muted)'>{_PD['d7']}</small><script>(() => {{ const P = {json.dumps(_PD)}, s = document.getElementById('tsel'), o = document.getElementById('tdates');"
                   " const u = () => { if (s && o) o.textContent = P[s.value] || ''; }; if (s) s.addEventListener('change', u); setTimeout(u, 0); setTimeout(u, 400); })();</script>")   # Guy, Nov 25
     gsel = lambda i: (f" <select id='{i}' class='gsel' aria-label='App versions'><option value='all'>All versions</option>" + (f"<option value='pre'>{e(PB['label'])}</option>" if PB else "") + f"<option value='vf'>{e(VB['label'])}</option>" + "".join(f"<option value='{k}'>{e(BX['label'])}</option>" for k, BX in XB.items()) + "".join(f"<option disabled>{e(lab)} · not on the App Store yet</option>" for lab in G.get("vxnext") or []) + "</select>")   # Guy, Dec 3: "add 1.6.0+ to the version filter too" (greyed out until it is live) if VB else ""   # Guy, Nov 16: one filter, shown on the tiles and the win rate chart
@@ -2038,6 +2046,7 @@ def game_section():
             # Guy, Nov 9: rewarded videos per day (AdMob, all players) replaces "Did 1.3.4 help?"; dashed = same weekday one week earlier
             "rwv": RWV,
             "rwd": [(MONEY.get(d) or {}).get("rwd") for d in days], "rwp": [(MONEY.get(wk(d)) or {}).get("rwd") for d in days], "pfull": [dt.date.fromisoformat(wk(d)).strftime("%a. %-m/%-d") for d in days]}
+    data["wait"] = bool(G.get("_dayold"))   # Guy, Dec 25: today's bar has no game stats yet
     data["late"] = [D[d].get("late", 0) for d in days]
     # Guy, Dec 12: ad views per day = between-level ads (game) + reward videos from AdMob, the same mix as the Ad views and Reward videos cards
     data["ads"] = [D[d].get("ads", 0) - D[d].get("rwatched", 0) + ((MONEY.get(d) or {}).get("rwd") if (MONEY.get(d) or {}).get("rwd") is not None else D[d].get("rwatched", 0)) for d in days]   # Guy, Dec 12: today's RevenueCat first opens, already in "players" (set at load)
@@ -2136,7 +2145,7 @@ def game_section():
   const a = v.reduce((t, x) => t + (x || 0), 0) / v.length, y = ch.scales.y.getPixelForValue(a), {left, right} = ch.chartArea, c = ch.ctx, k = dark ? '#e8e6df' : '#3d3d3a';
   c.save(); c.strokeStyle = k; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(left, y); c.lineTo(right, y); c.stroke(); c.setLineDash([]);
   c.fillStyle = k; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(`Avg ${Math.round(a)}/day, days shown`, right - 2, y - 3); c.restore(); }};
- const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => `<div class="ctt-h">${SOFAR(X.full[i])} · ${pl(X.players[i], 'player')}</div>` + ((X.late || [])[i] ? `<div class="ctt-r">${n(X.late[i])} not in Firebase yet</div>` : '')
+ const gdc = bar(document.getElementById('gday'), X.labels, X.players, '#8E6FD8', 'Players', i => X.wait && i === X.players.length - 1 ? `<div class="ctt-h">${SOFAR(X.full[i])}</div><div class="ctt-r">Today's count is still loading</div>` : `<div class="ctt-h">${SOFAR(X.full[i])} · ${pl(X.players[i], 'player')}</div>` + ((X.late || [])[i] ? `<div class="ctt-r">${n(X.late[i])} not in Firebase yet</div>` : '')
   + `<div class="ctt-r">${pl(X.level_up[i], 'new level')} beaten · ${n(X.tries[i])} ${X.tries[i] === 1 ? 'try' : 'tries'}</div><div class="ctt-r">${pl(X.ads[i], 'ad view')}` + (X.players[i] ? ` (${(X.ads[i] / X.players[i]).toFixed(1)} per player)` : '') + '</div>'
   + `<div class="ctt-r">${n(X.stir_nt[i])} Super Stir · ${n(X.solve_nt[i])} Super Solve · ${pl(X.purchase_ok[i], 'purchase')}</div>`, [avgLn]);
  if (gdc && window.RANGE) RANGE(gdc, X.labels, X.players, document.getElementById('rngg'), document.getElementById('rnggl')); }; </script>""".replace("__DATA__", json.dumps(data))
@@ -3275,7 +3284,7 @@ def main():
     # Guy, Dec 15 ("Yes, add fallback"): when Google's DAILY limit is used up (no answer for hours), publish anyway with the last saved
     # game stats (game-cache.json, red "last numbers from ..." note on the page) so App Store, money and views stay fresh.
     _gday = ((GAME.get("periods") or {}).get("today") or [""])[0]   # Dec 16: only when the saved stats are today's (else "Today" would show an earlier day)
-    if bad and GAME.get("_stale") and _gday == dt.date.today().isoformat() and all("tokens per day" in str(x) for x in bad):
+    if bad and GAME.get("_stale") and not GAME.get("_dayold") and _gday == dt.date.today().isoformat() and all("tokens per day" in str(x) for x in bad):
         print("PUBLISHED WITH SAVED GAME STATS from", GAME["_stale"], "(Google Analytics daily limit used up)")
         bad = []
     if bad:

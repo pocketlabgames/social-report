@@ -1171,12 +1171,24 @@ def _check_views(C, page, snap, prev, stale, errors, plats):
         C.fails.append(f"Site totals vs posts check could not run: {type(_e).__name__}: {_e}"[:240])
 
 
+def _check_new_day(C, page, G, today):
+    """Guy, Dec 25 (77 players shown at 12:10 AM, all from the day before): runs on EVERY page, saved game stats included."""
+    m = re.search(r"window\.GAMECHART = \(\) => \{ const X = (\{.*?\}); if \(!window\.Chart\)", page, re.S)
+    if not m or not (G or {}).get("periods"):
+        return
+    X = json.loads(m.group(1)); day = today.isoformat()
+    C.true("Game stats: Today is really today", G["periods"]["today"][0] == day, f"{G['periods']['today'][0]} shown as {day}")
+    if not (G.get("daily") or {}).get(day):
+        C.same("Players per day, today: no game stats pulled for today yet, so no players", X["players"][-1], 0, 0)
+
+
 def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
     """Compares the finished page with the sources. Returns the Checks; the page is not changed."""
     today = today or dt.date.today()
     page = open(html_path, encoding="utf-8").read()
     C = Checks()
     for name, step in (("Views", lambda: _check_views(C, page, snap, prev, stale, errors, plats)), ("App Store, downloads and money", lambda: C.__setattr__("on_sale", _check_store(C, page, keys, today))),
+                       ("New day", lambda: _check_new_day(C, page, G, today)),
                        ("Game stats", lambda: None if (G or {}).get("_hourly") else _check_game(C, page, keys, today, G, getattr(C, "on_sale", None) or _on_sale(keys))), ("Social (est.)", lambda: _check_social_split(C, page)), ("App Store search", lambda: _check_search_chart(C, page)), ("Download sources", lambda: _check_sources(C))):
         try:
             step()
