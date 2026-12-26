@@ -1,16 +1,7 @@
 {
-"2026-12-01": {
-"imp_search": 2233,
-"pv_ads": 722,
-"pv_browse": 27,
-"pv_search": 21
-},
 "2026-12-02": {
-"dl_ads": 16,
-"dl_browse": 1,
-"dl_search": 16,
 "imp_search": 1202,
-"pv_ads": 591,
+"pv_ads": 572,
 "pv_browse": 19,
 "pv_search": 26
 },
@@ -19,7 +10,7 @@
 "dl_browse": 1,
 "dl_search": 9,
 "imp_search": 1035,
-"pv_ads": 1279,
+"pv_ads": 1185,
 "pv_browse": 62,
 "pv_other": 1,
 "pv_search": 22
