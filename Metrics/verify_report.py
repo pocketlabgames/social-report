@@ -403,6 +403,8 @@ def _check_game(C, page, keys, today, G, on_sale):
         # Guy, Nov 24: Quiet start card, own pulls per row (first-day wins, level 10, next day)
         _qh = page[page.find("<div class='qs' id='quiet'>"):].split("</table>")[0] if "<div class='qs' id='quiet'>" in page else ""   # Dec 5: whole table (highlight classes made rows longer than 6,000 chars)
         C.true("Quiet start card on the page", bool(_qh), "missing")
+        C.true("First levels: one header row, 8 columns", _qh.count("<th>") == 8, f"{_qh.count('<th>')} header cells")   # Dec 26: a bad edit doubled it
+        C.true("Page has its 'today' date and no unfilled @@ marker", bool(re.search(r'window\.TODAY_MD = "\d+/\d+";', page)) and "@@TODAY_MD@@" not in page and "@@" not in _qh, "TODAY_MD missing or @@ left in")   # Dec 26: the same edit emptied TODAY_MD
         _new10 = "after1810" in (G.get("quiet") or {})   # Guy, Dec 26: 1.8.8+ closed at 1.8.9, 1.8.10+ row
         C.true("First levels: 1.8.10+ row once the game stats have it", ("<b>1.8.10+</b>" in _qh) == _new10, "row and data disagree")
         C.true("First levels: no 'of 200' bar", " of 200</b>" not in page, "bar still on the page")   # Guy, Dec 26: "Remove the out of 200 bar"

@@ -1125,7 +1125,7 @@ SLOTS = [("Morning", 5, 11), ("Midday", 11, 14), ("Afternoon", 14, 17), ("Evenin
 
 
 HELPERS_JS = """<script>   // Guy, Nov 16: shared chart helpers
-window.TODAY_MD = ""
+window.TODAY_MD = "@@TODAY_MD@@";
 document.addEventListener('selectstart', e => { const t = e.target && (e.target.closest ? e.target : e.target.parentElement); if (t && t.closest && t.closest('.rng, .rng-l')) e.preventDefault(); });   // Guy, Nov 16: no text selection while dragging a day bar
 window.SOFAR = s => { const m = /(\\d+\\/\\d+)\\s*$/.exec(s || ''); return m && m[1] === window.TODAY_MD ? s + ' (so far)' : s; };   // Guy, Dec 16 ("sweep the page"): today's bar is a partial day; every daily pop-up says so
 window.DDD = s => { const m = /^(\\d+)\\/(\\d+)/.exec(s || ''); if (!m) return s; const t = new Date(), y = t.getFullYear() - (+m[1] > t.getMonth() + 1 ? 1 : 0); return SOFAR(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y, m[1] - 1, m[2]).getDay()] + '. ' + s); };   // Guy, Nov 19: every pop-up header starts with the day, "Sun. 11/15"
@@ -1951,7 +1951,7 @@ def game_section():
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs td.hi{background:rgba(18,164,164,.16);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
                 f"<div class='qs' id='quiet'><h3 class='sh3'>First levels by version</h3>"
-                f"<div class='qsw'><table>{HEAD}@@<th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day<br><small style='font-weight:400'>finished days only</small></th></tr>"
+                f"<div class='qsw'><table>{HEAD}"
                 f"{body}</table></div>{few_btn('quiet', keep)}<p class='dvk'>Best 3 = highest average of the 6 percentages. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
     quiet_html = quiet_card()
     # Guy, Dec 5: A/B groups start folded; clicking the version (1.6.0+) opens or closes them (Day-1 by version and First levels)
