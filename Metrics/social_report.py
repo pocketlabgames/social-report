@@ -1125,7 +1125,7 @@ SLOTS = [("Morning", 5, 11), ("Midday", 11, 14), ("Afternoon", 14, 17), ("Evenin
 
 
 HELPERS_JS = """<script>   // Guy, Nov 16: shared chart helpers
-window.TODAY_MD = "@@TODAY_MD@@";
+window.TODAY_MD = ""
 document.addEventListener('selectstart', e => { const t = e.target && (e.target.closest ? e.target : e.target.parentElement); if (t && t.closest && t.closest('.rng, .rng-l')) e.preventDefault(); });   // Guy, Nov 16: no text selection while dragging a day bar
 window.SOFAR = s => { const m = /(\\d+\\/\\d+)\\s*$/.exec(s || ''); return m && m[1] === window.TODAY_MD ? s + ' (so far)' : s; };   // Guy, Dec 16 ("sweep the page"): today's bar is a partial day; every daily pop-up says so
 window.DDD = s => { const m = /^(\\d+)\\/(\\d+)/.exec(s || ''); if (!m) return s; const t = new Date(), y = t.getFullYear() - (+m[1] > t.getMonth() + 1 ? 1 : 0); return SOFAR(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(y, m[1] - 1, m[2]).getDay()] + '. ' + s); };   // Guy, Nov 19: every pop-up header starts with the day, "Sun. 11/15"
@@ -1861,6 +1861,8 @@ def game_section():
       const f = [...document.querySelectorAll("select[aria-label='App versions'], #psel, #tsel")].filter(x => x.offsetParent && x.closest('.gcard')).map(x => x.options[x.selectedIndex].text);
       document.getElementById('rwsub').textContent = f.join(' · '); ov.hidden = false; document.body.style.overflow = 'hidden'; };
     c.addEventListener('click', open); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); }); })();</script>""")
+    def few_btn(box, keep):   # Guy, Dec 26: version sections show the best 3 + the newest; the button opens the full list. In the short view the highlight goes to the best of the rows on screen
+        return f"<button type='button' class='vall' data-box='{box}' data-keep='{html.escape(json.dumps(keep), quote=True)}' aria-expanded='false'>Show all</button>"
     def d1v_chart():   # Guy, Nov 22: "Day-1 return by version" (one bar per version group, Google Ads players vs everyone else, likely range; test days left out like the tiles)
         def wil(k, n):
             z = 1.96; p = k / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
@@ -1908,8 +1910,11 @@ def game_section():
         for lab in G.get("vxnext") or []:   # Guy, Nov 24: "make a new section for 1.4.0"; empty rows until it is on the App Store
             for cls, hd in [("dvg", lab)] + PH_AB(lab):   # Guy, Dec 3: 1.6.0+ A/B groups; Dec 8: every 1.6.x group
                 out += f"<div class='{cls}{" dva" if cls == "dvg" and PH_AB(lab) else ""}'{" hidden" if "dvs" in cls else ""}><div class='dvh'>{e(hd)}</div>" + "".join(f"<div class='dvr'><span class='dvl'>{LB[k]}</span><div class='dvt'><span class='dve'>not on the App Store yet</span></div><span class='dvv'>—</span></div>" for k in ("all", "ads", "other")) + "</div>"
+        _new = ([BB["label"] for BB in GR if not BB.get("sub")] + list(G.get("vxwait") or []))[-1]
+        _d1 = sorted((BB for BB in GR if not BB.get("sub") and BB["label"] != _new and _kn(BB, "all")[1] >= 5), key=lambda BB: -_kn(BB, "all")[0] / _kn(BB, "all")[1])[:3]
+        keep = [BB["label"] for BB in _d1] + [_new]   # Guy, Dec 26: best 3 (all new players' Day-1) + the newest
         ax = "".join(f"<span class='{'dvo' if MX > 50 and t % 20 else ''}' style='left:{t / MX * 100:.0f}%'>{t}%</span>" for t in range(0, MX + 1, 10))   # phone: every 20% when the axis is long
-        return (f"<h3 class='sh3'>Day-1 return by version</h3><div class='dv'>{out}<div class='dvx'>{ax}</div>"
+        return (f"<h3 class='sh3'>Day-1 return by version</h3><div class='dv'>{out}<div class='dvx'>{ax}</div>{few_btn('dv', keep)}"
                 "<p class='dvk'>Black line = likely range; overlapping ranges = no real difference yet. Faded = under 100 players (too early). Each bar = every new player since that version came out (the cards follow the Time drop-down, so their numbers cover fewer days).</p></div>")
     d1v_html = d1v_chart()
 
@@ -1918,10 +1923,10 @@ def game_section():
         B0 = Q.get("before") or {}
         if not B0.get("n"):
             return ""
-        GOAL, done = 200, sum((Q.get(k) or {}).get("n", 0) for k in ("after", "after140", "after151", "after153", "after160", "after165", "after168", "after171", "after175", "after180", "after188"))
         def parts(q):   # the 6 share columns as (count, out of)
             n, w = q.get("n", 0), q.get("w") or {}
             return [(w.get("1", 0), n), (w.get("2", 0), n), (w.get("3", 0), n), (w.get("7", 0), n), (q.get("l10", 0), n), tuple(q.get("back") or (0, 0))]
+        HEAD = "<tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day<br><small style='font-weight:400'>finished days only</small></th></tr>"
         BEST = [None] * 6   # Guy, Dec 5: "highlight the highest metric in each column" (version rows only; ties all highlighted; same rounded % as shown)
         def cells(q, top=False):
             n = q.get("n", 0)
@@ -1932,20 +1937,22 @@ def game_section():
                 c = f" class='{cl}'" if cl else ""
                 return f"<td{c}>{k / m * 100:.0f}%<small>{k:,} of {m:,}</small></td>" if m else f"<td{c}>—</td>"
             return f"<td>{n:,}</td>" + "".join(pc(i, k, m) for i, (k, m) in enumerate(parts(q)))
-        rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0 to 1.6.4", "from 1.6.0's App Store day", Q.get("after160") or {}), ("1.6.5 to 1.6.7", "from 1.6.5's App Store day", Q.get("after165") or {}), ("1.6.8 to 1.7.0", "from 1.6.8's App Store day", Q.get("after168") or {}), ("1.7.1 to 1.7.4", "from 1.7.1's App Store day", Q.get("after171") or {}), ("1.7.5 to 1.7.9", "from 1.7.5's App Store day", Q.get("after175") or {})] + ([("1.8.0 to 1.8.7" if "after188" in Q else "1.8.0+", "from 1.8.0's App Store day" if "after188" in Q else "from its App Store day", Q["after180"])] if (Q.get("after180") or {}).get("a") else []) + ([("1.8.8+", "from its App Store day", Q["after188"])] if "after188" in Q else [])   # Guy, Dec 24 ("Update this chart to be 1.8.8+. Same with retention and other similar charts"): 1.8.0 closed at 1.8.7, 1.8.8+ row (both once the game stats are pulled in these groups)   # Dec 18: 1.7.5 closed at 1.7.9; 1.8.0+ row once 1.8.0 is live   # Guy, Dec 17: 1.7.1 closed at 1.7.4, 1.7.5+ row   # Guy, Dec 11: 1.6.8 closed at 1.7.0, 1.7.1+ row (1.7.1 = new first levels)   # Guy, Dec 8: "close out 1.6.5 a 1.6.7 and add a 1.6.8+ section"   # Guy, Dec 5: "Close out the 1.6.0 group with up to 1.6.4. Add a 1.6.5+ line below it"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
+        rows = ([("1.3.11 to 1.3.17", "Nov 15–23", Q["older"])] if (Q.get("older") or {}).get("n") else []) + [("1.3.20 to 1.3.22", "Nov 21–23", B0), ("1.3.20 to 1.3.23", "from Nov 24, 10:13 AM", Q.get("after") or {})] + [("1.4.0 to 1.5.0", "from Nov 25", Q.get("after140") or {}), ("1.5.1 to 1.5.2", "from 1.5.1's App Store day", Q.get("after151") or {}), ("1.5.3 to 1.5.7", "from 1.5.3's App Store day", Q.get("after153") or {}), ("1.6.0 to 1.6.4", "from 1.6.0's App Store day", Q.get("after160") or {}), ("1.6.5 to 1.6.7", "from 1.6.5's App Store day", Q.get("after165") or {}), ("1.6.8 to 1.7.0", "from 1.6.8's App Store day", Q.get("after168") or {}), ("1.7.1 to 1.7.4", "from 1.7.1's App Store day", Q.get("after171") or {}), ("1.7.5 to 1.7.9", "from 1.7.5's App Store day", Q.get("after175") or {})] + ([("1.8.0 to 1.8.7" if "after188" in Q else "1.8.0+", "from 1.8.0's App Store day" if "after188" in Q else "from its App Store day", Q["after180"])] if (Q.get("after180") or {}).get("a") else []) + ([("1.8.8 to 1.8.9" if "after1810" in Q else "1.8.8+", "from 1.8.8's App Store day" if "after1810" in Q else "from its App Store day", Q["after188"])] if "after188" in Q else []) + ([("1.8.10+", "from its App Store day", Q["after1810"] or {})] if "after1810" in Q else [])   # Guy, Dec 24 ("Update this chart to be 1.8.8+. Same with retention and other similar charts"): 1.8.0 closed at 1.8.7, 1.8.8+ row (both once the game stats are pulled in these groups)   # Dec 18: 1.7.5 closed at 1.7.9; 1.8.0+ row once 1.8.0 is live   # Guy, Dec 17: 1.7.1 closed at 1.7.4, 1.7.5+ row   # Guy, Dec 11: 1.6.8 closed at 1.7.0, 1.7.1+ row (1.7.1 = new first levels)   # Guy, Dec 8: "close out 1.6.5 a 1.6.7 and add a 1.6.8+ section"   # Guy, Dec 5: "Close out the 1.6.0 group with up to 1.6.4. Add a 1.6.5+ line below it"   # Guy, Dec 3: "add 1.6.0+"   # Guy, Nov 29: "Group 1.5.1/2. Give 1.5.3 its own row"   # Guy, Nov 28: 1.5.0 into the group before, rows for 1.5.1 and 1.5.2+   # Guy, Nov 26: "retitle this section with the version numbers. before and after makes no sense anymore"
         for i in range(6):
             _v = [round(k / m * 100) for _, _, q in rows if q.get("n") for k, m in [parts(q)[i]] if m]   # Guy, Dec 5: "Never asked for the limit of 20 players": the true highest, any group size
             BEST[i] = max(_v) if _v else None
         ABQ = {"1.6.0 to 1.6.4": ("after160", {"A": "Group A", "B": "Group B"}), "1.6.5 to 1.6.7": ("after165", {"A": "Group A · Classic", "B": "Group B · Tougher"}), "1.6.8 to 1.7.0": ("after168", {"A": "Group A · Classic", "B": "Group B · Tougher", "C": "Group C · SAJ"})}   # Guy, Dec 8: 1.6.8+ has a group C   # Guy, Dec 7: 1.6.5+ by difficulty group too
         ab_rows = lambda a: "".join(f"<tr class='qv{'' if (Q.get(ABQ[a][0] + g) or {}).get('n') else ' w'}' hidden><td>{nm}</td>{cells(Q.get(ABQ[a][0] + g) or {})}</tr>" for g, nm in ABQ[a][1].items())
         _hasab = lambda a: a in ABQ and any(ABQ[a][0] + g in Q for g in "AB")
+        _avg = lambda q: (lambda x: sum(x) / len(x) if x else -1)([k / m for k, m in parts(q) if m])
+        keep = [a for a, _, q in sorted((x for x in rows[:-1] if x[2].get("n")), key=lambda x: -_avg(x[2]))[:3]] + [rows[-1][0]]   # Guy, Dec 26: "4 rows? Best 3 before current version then current/newest version ... With a show all button"
         body = "".join(f"<tr{'' if q.get('n') else ' class=w'}{' data-ab=1' if _hasab(a) else ''}><td><b>{a}</b><small>{b}</small></td>{cells(q, True)}</tr>" + (ab_rows(a) if _hasab(a) else "") for a, b, q in rows)   # Guy, Dec 3: 1.6.0+ split into A/B groups
         # Guy, Dec 3: "remove the same 1.5.3 breakdown from first levels too": 1.5.3+ total only
         return ("<style>.qs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:4px 0 18px;background:var(--bg)} .qs .sh3{margin:0 0 8px} .qsp{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)} .qsp b{color:var(--ink)} .qsb{height:8px;border-radius:4px;background:var(--line);margin:5px 0 12px;overflow:hidden} .qsb i{display:block;height:100%;background:#12A4A4} "
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs td.hi{background:rgba(18,164,164,.16);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
-                f"<div class='qs' id='quiet'><h3 class='sh3'>First levels by version</h3><div class='qsp'><span>New players since Nov 24, 10:13 AM</span><b>{done:,} of {GOAL}</b></div><div class='qsb'><i style='width:{min(done / GOAL * 100, 100):.1f}%'></i></div>"
-                "<div class='qsw'><table><tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day<br><small style='font-weight:400'>finished days only</small></th></tr>"
-                f"{body}</table></div><p class='dvk'>No verdict before {GOAL}. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
+                f"<div class='qs' id='quiet'><h3 class='sh3'>First levels by version</h3>"
+                f"<div class='qsw'><table>{HEAD}@@<th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day<br><small style='font-weight:400'>finished days only</small></th></tr>"
+                f"{body}</table></div>{few_btn('quiet', keep)}<p class='dvk'>Best 3 = highest average of the 6 percentages. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
     quiet_html = quiet_card()
     # Guy, Dec 5: A/B groups start folded; clicking the version (1.6.0+) opens or closes them (Day-1 by version and First levels)
     quiet_html += ("<style>.dva>.dvh,#quiet tr[data-ab] td:first-child b{cursor:pointer} .dva>.dvh::after,#quiet tr[data-ab] td:first-child b::after{content:' \\25B8';color:var(--muted);font-weight:400}"
@@ -1956,6 +1963,15 @@ def game_section():
     g.querySelector('.dvh').addEventListener('click', () => tog(g, subs)); });
   document.querySelectorAll('#quiet tr[data-ab]').forEach(r => { const subs = []; let x = r.nextElementSibling; while (x && x.classList.contains('qv')) { subs.push(x); x = x.nextElementSibling; }
     r.querySelector('td b').addEventListener('click', () => tog(r, subs)); }); });</script>""")
+
+    quiet_html += ("<style>.vfew .vx0{display:none!important} .vfew td.hi{background:none!important;box-shadow:none!important} .vfew td.h4{background:rgba(18,164,164,.16)!important;border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)!important} .vall{display:block;margin:10px auto 6px;padding:7px 18px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:16px;cursor:pointer}</style>"
+                   """<script>addEventListener('DOMContentLoaded', () => document.querySelectorAll('.vall').forEach(b => {
+  const box = b.closest(b.dataset.box === 'dv' ? '.dv' : '#' + b.dataset.box), keep = new Set(JSON.parse(b.dataset.keep)); if (!box) return;
+  let on = true; const main = [];   // a hidden version also hides its A/B rows
+  box.querySelectorAll('tr:has(td), .dvg').forEach(r => { const sub = r.matches('.qv, .dvs'), t = r.querySelector('td b, .dvh'); if (!sub) { on = keep.has(t ? t.textContent.trim() : ''); if (on) main.push(r); } r.classList.toggle('vx0', !on); });
+  if (box.id === 'quiet') for (let c = 2; c < 8; c++) { const x = main.map(r => [r.cells[c], parseInt(r.cells[c] && r.cells[c].textContent)]).filter(y => y[1] >= 0), m = Math.max(...x.map(y => y[1])); x.forEach(y => { if (y[1] === m) y[0].classList.add('h4'); }); }
+  const set = few => { box.classList.toggle('vfew', few); b.textContent = few ? 'Show all' : 'Show fewer'; b.setAttribute('aria-expanded', !few); };
+  set(true); b.addEventListener('click', () => set(!box.classList.contains('vfew'))); }));</script>""")
 
     # Guy, Dec 5: "remove D-1 chart ... since it's in the D1 pop up at the top card": Day-1 return chart (d1t) dropped from Game Analytics
     psel_html = " <select id='psel' class='psel' aria-label='Players'><option value='all'>All players</option><option value='new'>New players</option></select>"
