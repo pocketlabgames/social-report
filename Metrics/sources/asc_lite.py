@@ -60,7 +60,7 @@ def installs(keys_dir, today):
             elif not r.ok:
                 raise RuntimeError(f"salesReports {d} {r.status_code}: {r.text[:200]}")
             else:
-                df = pd.read_csv(io.StringIO(gzip.decompress(r.content).decode("utf-8")), sep="\t", dtype=str)
+                df = pd.read_csv(io.StringIO(gzip.decompress(r.content).decode("utf-8")), sep="\t", dtype=str, keep_default_na=False)   # Dec 26: Namibia is country code "NA"; pandas read it as blank and every Apple pull crashed
                 units = pd.to_numeric(df["Units"], errors="coerce").fillna(0)
                 first = df["Product Type Identifier"].isin(FIRST) & df["Device"].isin(DEVICES)
                 out[d] = int(units[first].sum())
