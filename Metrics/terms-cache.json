@@ -1,6 +1,6 @@
 {
-"at": "Dec 26, 10:07 PM ET",
-"prev_at": "Dec 26, 9:07 PM",
+"at": "Dec 26, 11:07 PM ET",
+"prev_at": "Dec 26, 10:07 PM",
 "rows": [
 [
 "beaker lab",
@@ -34,8 +34,8 @@ null
 ],
 [
 "liquid sort puzzle",
-212,
-null
+null,
+212
 ],
 [
 "liquid sort game",
@@ -519,7 +519,7 @@ null
 ],
 [
 "magic lab",
-244,
+243,
 244
 ],
 [
@@ -609,7 +609,7 @@ null
 ],
 [
 "logic lab",
-148,
+80,
 148
 ],
 [
