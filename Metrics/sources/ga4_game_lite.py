@@ -673,7 +673,7 @@ def fetch(keys_dir, today):
     # every card of a view counts the same players over the same days. One question answers up to four periods (GA4 takes 4 date ranges) and both player
     # filters (the first-day dimension: each player has exactly one first day, so the days add up to the players).
     m0 = today.replace(day=1); m1 = (m0 - dt.timedelta(days=1)).replace(day=1)
-    PER = [(k, max(a, START), b) for k, a, b in (("today", today, today), ("yest", today - dt.timedelta(days=1), today - dt.timedelta(days=1)), ("d7", today - dt.timedelta(days=6), today), ("month", m0, today), ("last", m1, m0 - dt.timedelta(days=1))) if b >= START]
+    PER = [(k, max(a, START), b) for k, a, b in (("today", today, today), ("yest", today - dt.timedelta(days=1), today - dt.timedelta(days=1)), ("d7", today - dt.timedelta(days=6), today), ("month", m0, today), ("last", m1, m0 - dt.timedelta(days=1)), ("d3", today - dt.timedelta(days=2), today)) if b >= START]   # Guy, Dec 28: "add Last 3 days" (today and the 2 days before, like Last 7 days). Last in the list: it shares the "last" question (4 date ranges each), so no extra calls there
     out["periods"] = {k: [a.isoformat(), b.isoformat()] for k, a, b in PER}
     key = lambda d: d.strftime("%Y%m%d")
     span = lambda a, b: [a + dt.timedelta(days=i) for i in range((b - a).days + 1)] if b >= a else []
@@ -853,9 +853,9 @@ def fetch(keys_dir, today):
         D = lambda k: dt.datetime.strptime(k, "%Y%m%d").date()
         _h = [d for (d, d2), n in _t10.items() if d == d2 and n and base.get(d)]
         _hi = lambda: {(d, d): n for d, n in _fun(s, _h, fil, lambda d: (AND(_m10, INN("date", [d])), D(d))).items()}
-        W1 = {"today": span(max(START, today - dt.timedelta(days=1)), today - dt.timedelta(days=1)), "yest": span(max(START, today - dt.timedelta(days=2)), today - dt.timedelta(days=2)), "d7": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=2))}
-        W7 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=8)), "d7": span(max(START, today - dt.timedelta(days=14)), today - dt.timedelta(days=8))}
-        W28 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=29)), today - dt.timedelta(days=29)), "d7": span(max(START, today - dt.timedelta(days=35)), today - dt.timedelta(days=29))}   # Guy, Dec 16: Day-28 = came back on day 28 itself (GameAnalytics' long benchmark)
+        W1 = {"today": span(max(START, today - dt.timedelta(days=1)), today - dt.timedelta(days=1)), "yest": span(max(START, today - dt.timedelta(days=2)), today - dt.timedelta(days=2)), "d7": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=2)), "d3": span(max(START, today - dt.timedelta(days=4)), today - dt.timedelta(days=2))}
+        W7 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=8)), "d7": span(max(START, today - dt.timedelta(days=14)), today - dt.timedelta(days=8)), "d3": span(max(START, today - dt.timedelta(days=10)), today - dt.timedelta(days=8))}
+        W28 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=29)), today - dt.timedelta(days=29)), "d7": span(max(START, today - dt.timedelta(days=35)), today - dt.timedelta(days=29)), "d3": span(max(START, today - dt.timedelta(days=31)), today - dt.timedelta(days=29))}   # Guy, Dec 16: Day-28 = came back on day 28 itself (GameAnalytics' long benchmark)
         for k, a, b in PER:
             if k in ("month", "last"):
                 W1[k], W7[k], W28[k] = span(a, min(b, today - dt.timedelta(days=2))), span(a, min(b, today - dt.timedelta(days=8))), span(a, min(b, today - dt.timedelta(days=29)))

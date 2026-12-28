@@ -1523,8 +1523,8 @@ def game_section():
     SH, SHN = G.get("shares") or {}, {"invite": "invites", "team": "team invites", "result": "win results", "challenge": "challenges", "clip": "solve clips", "other": "other"}
     e = html.escape
 
-    PERS = [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")]   # Guy, Nov 25: third drop-down
     RGS = G.get("periods") or {}
+    PERS = [("today", "Today"), ("yest", "Yesterday")] + ([("d3", "Last 3 days")] if "d3" in RGS else []) + [("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")]   # Guy, Nov 25: third drop-down. Dec 28: + Last 3 days (once the saved game stats have it)
 
     def rw_pop(B, inc=0.0, per_ad=None, amv=None):   # Guy, Nov 27: the Reward videos card opens this table: videos by type, offers, income. Dec 2: income = AdMob's rewarded earnings (every ad network), split by videos shown per type
         T = dict(B.get("rwtype") or {})
@@ -1846,7 +1846,7 @@ def game_section():
                   + (" New = devices that downloaded the game in these days." if who == "new" else ""))
         if not days:   # Guy, Dec 8: "Can some of these empty cards fallback on firebase": no Apple days yet -> Firebase sessions + foreground time, same players and days as the other cards
             fs = (((G.get("tiles") or {}).get(view) or {}).get(per + "|" + who) or {}).get("ses") or [0, 0, 0]
-            fsrc = "Firebase " + ("today" if per == "today" else "yesterday" if per == "yest" else "these days") + ("; Apple posts 2–3 days late" if per in ("today", "yest") else "")
+            fsrc = "Firebase " + ("today" if per == "today" else "yesterday" if per == "yest" else "these days") + ("; Apple posts 2–3 days late" if per in ("today", "yest", "d3") else "")
             fpop = tbl(["Source", "Sessions", "Players", "Foreground time"], [["Firebase", f"{fs[0]:,}", f"{fs[2]:,}", f"{fs[1] / 60:,.0f} min"]] if fs[0] else [],
                        None, "Apple hasn't posted these days yet (2–3 days late), so these two cards use Firebase: a session = the game in use, ending after 30 minutes away; time = time on screen. Apple counts each app open, so its numbers run a little different. Deletions: only Apple sees them; Firebase can't on iPhone.")
             return [(f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—", "Sessions per device", (f"sessions per player · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
@@ -1988,10 +1988,10 @@ def game_section():
     # Guy, Dec 16 ("sweep the page" for partial periods): say which days the chosen period covers, and that today is only so far
     _t0 = dt.datetime.now(__import__("zoneinfo").ZoneInfo("America/New_York")).date(); _m0 = _t0.replace(day=1); _l1 = _m0 - dt.timedelta(days=1)
     _rng = lambda a, b: (a.strftime("%b %-d") if a == b else f"{a:%b %-d}–{b:%-d}" if a.month == b.month else f"{a:%b %-d}–{b:%b %-d}")
-    _PD = {"today": f"{_rng(_t0, _t0)}, so far", "yest": _rng(_t0 - dt.timedelta(days=1), _t0 - dt.timedelta(days=1)), "d7": f"{_rng(_t0 - dt.timedelta(days=6), _t0)}, today so far",
+    _PD = {"today": f"{_rng(_t0, _t0)}, so far", "yest": _rng(_t0 - dt.timedelta(days=1), _t0 - dt.timedelta(days=1)), "d3": f"{_rng(_t0 - dt.timedelta(days=2), _t0)}, today so far", "d7": f"{_rng(_t0 - dt.timedelta(days=6), _t0)}, today so far",
            "month": f"{_rng(_m0, _t0)}, today so far", "last": _rng(_l1.replace(day=1), _l1)}
     if G.get("_dayold"):   # Guy, Dec 25: saved stats end yesterday, so the dates shown are the days they really cover
-        _PD.update({"today": f"{_rng(_t0, _t0)}, still loading", **{k: _rng(*(dt.date.fromisoformat(x) for x in RGS[k])) for k in ("d7", "month", "last") if RGS.get(k)}})
+        _PD.update({"today": f"{_rng(_t0, _t0)}, still loading", **{k: _rng(*(dt.date.fromisoformat(x) for x in RGS[k])) for k in ("d3", "d7", "month", "last") if RGS.get(k)}})
     tsel_html += (f" <small id='tdates' class='nf' style='color:var(--muted)'>{_PD['d7']}</small><script>(() => {{ const P = {json.dumps(_PD)}, s = document.getElementById('tsel'), o = document.getElementById('tdates');"
                   " const u = () => { if (s && o) o.textContent = P[s.value] || ''; }; if (s) s.addEventListener('change', u); setTimeout(u, 0); setTimeout(u, 400); })();</script>")   # Guy, Nov 25
     gsel = lambda i: (f" <select id='{i}' class='gsel' aria-label='App versions'><option value='all'>All versions</option>" + (f"<option value='pre'>{e(PB['label'])}</option>" if PB else "") + f"<option value='vf'>{e(VB['label'])}</option>" + "".join(f"<option value='{k}'>{e(BX['label'])}</option>" for k, BX in XB.items()) + "".join(f"<option disabled>{e(lab)} · not on the App Store yet</option>" for lab in G.get("vxnext") or []) + "</select>")   # Guy, Dec 3: "add 1.6.0+ to the version filter too" (greyed out until it is live) if VB else ""   # Guy, Nov 16: one filter, shown on the tiles and the win rate chart

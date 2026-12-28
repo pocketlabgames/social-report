@@ -202,7 +202,7 @@ def _check_store(C, page, keys, today):
     C.true("Dollar amounts have two decimals (only today's top-card Earned has three)", not _d3, f"three-decimal amounts: {_d3[:5]}")
     # Guy, Dec 2: "Ads by type" and "Reward videos by type" income = AdMob (every network), all versions, all players; was the game's own late values ($0.01 vs AdMob)
     af = _admob_all_sources(keys, today - dt.timedelta(days=40), today, by_format=True)
-    for per, ds in (("today", [td]), ("yest", [y]), ("d7", week)):
+    for per, ds in (("today", [td]), ("yest", [y]), ("d7", week)) + ((("d3", week[:3]),) if "id='gst-all-d3-all'" in page else ()):   # Dec 28: + Last 3 days
         sec = re.search(r"id='gst-all-" + per + r"-all'.*?(?=<div class='gst' id=|$)", page, re.S)
         if not sec:
             C.true(f"Game stats {per}: all-players section found", False); continue
@@ -849,7 +849,8 @@ def _check_game(C, page, keys, today, G, on_sale):
                 C.same(f"Day-1 chart {BB['label']}: Google Ads + other came back = all", sum((_sr.get(k) or [0, 0])[0] for k in ("ads", "other")), BB["d1"][0], max(1, wobble(BB["d1"][0])))
         # Guy, Nov 25: third drop-down (Today, Last 7 days, This month, Last month) + cards and data consistent
         _ids = re.findall(r"id='(gst-[\w-]+)'", page)
-        C.true("Time drop-down: Today, Yesterday, Last 7 days, This month, Last month", re.findall(r"<option value='(\w+)'(?: selected)?>([^<]+)</option>", (re.findall(r"<select id='tsel'.*?</select>", page) or [""])[0]) == [("today", "Today"), ("yest", "Yesterday"), ("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")] and "bl_tsel_default" in page, "wrong or missing")
+        _D3 = "d3" in (G.get("periods") or {})   # Guy, Dec 28: "add Last 3 days between yesterday and last 7 days"
+        C.true("Time drop-down: Today, Yesterday, Last 3 days, Last 7 days, This month, Last month", re.findall(r"<option value='(\w+)'(?: selected)?>([^<]+)</option>", (re.findall(r"<select id='tsel'.*?</select>", page) or [""])[0]) == [("today", "Today"), ("yest", "Yesterday")] + ([("d3", "Last 3 days")] if _D3 else []) + [("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")] and "bl_tsel_default" in page, "wrong or missing")
         C.true("Players filter on the page", "id='psel'" in page and "bl_psel_default" in page, "missing")
         # Guy, Dec 13 (screenshot): in Safari the US search terms table ran past the ratings pop-up's right edge (term column width:99% + nowrap)
         # Guy, Dec 13: "the gray downloads bar (estimated) should show for yesterday too until Apple catches up"
@@ -864,7 +865,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         C.true("US search terms table fits the pop-up in Safari (no 99%-wide nowrap term column)", "class='cmnt tmtab'" not in page or (".tmtab td.tmt{width:99%" not in page and ".tmtab{width:100%;table-layout:fixed}" in page and "<colgroup>" in page), "term column can push Change past the pop-up edge")
         _NM = ["Active players", "Day-1 return", "Day-7 return", "Returning players", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Free color pack", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
         _VW = {"all": want, **({"pre": [v for v in want if _ver(v) < (1, 3, 11)]} if G.get("pre") else {}), **({"vf": [v for v in want if (1, 3, 11) <= _ver(v) <= (1, 3, 17)]} if G.get("vf") else {}), **{k: B["vers"] for k, B in (G.get("vx") or {}).items()}}
-        C.true("A card set for every version, time and player choice", sorted(_ids) == sorted(f"gst-{v}-{t}-{w}" for v in _VW for t in ("today", "yest", "d7", "month", "last") for w in ("all", "new")), f"{len(_ids)} sets")
+        C.true("A card set for every version, time and player choice", sorted(_ids) == sorted(f"gst-{v}-{t}-{w}" for v in _VW for t in ("today", "yest", *(("d3",) if _D3 else ()), "d7", "month", "last") for w in ("all", "new")), f"{len(_ids)} sets")
 
         def _own(a):   # own pulls for one view and period
             v, t = a
