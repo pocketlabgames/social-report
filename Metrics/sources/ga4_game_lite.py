@@ -764,7 +764,9 @@ def fetch(keys_dir, today):
         for k, a, b in PER:
             for who in ("all", "new"):
                 g = lambda o: o.get((k, who), {})
-                S[k + "|" + who] = {"ses": ses.get((k, who), [0, 0, 0]), "players": g(players).get("n", 0) if who == "all" else NEWN[k], "other": NEWN[k] if who == "all" else players.get((k, "all"), {}).get("n", 0), "outcome": {x: n for x, n in g(outc).items() if x not in ("", "(not set)")},
+                S[k + "|" + who] = {"ses": ses.get((k, who), [0, 0, 0]), "players": g(players).get("n", 0) if who == "all" else NEWN[k], "other": NEWN[k] if who == "all" else players.get((k, "all"), {}).get("n", 0),
+                                    "back": max(0, players.get((k, "all"), {}).get("n", 0) - players.get((k, "new"), {}).get("n", 0)),   # Guy, Dec 28: returning players = active now, first day before these days (any event; "new" here = every first day, level 1 or not)
+                                    "outcome": {x: n for x, n in g(outc).items() if x not in ("", "(not set)")},
                                     "kind": {**{x: n for x, n in g(kind).items() if x not in ("", "(not set)", "rewarded")}, "rewarded": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|"))}, "stir": g(sup).get("super_stir", 0), "solve": g(sup).get("super_solve", 0), "superu": g(supu).get("n", 0),
                                     "offers": sum(n for x, n in g(mv).items() if x.startswith("rewarded_offer_shown|")), "watched": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|")), "missed": sum(n for x, n in g(mv).items() if x.startswith("rewarded_unavailable|")), "watchu": g(mvu).get("n", 0),
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),

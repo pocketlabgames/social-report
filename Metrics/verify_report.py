@@ -667,11 +667,18 @@ def _check_game(C, page, keys, today, G, on_sale):
                 continue
             _n, _k = funnel(_d, _d + dt.timedelta(days=28), [AND(has("firstSessionDate", _key), has("date", _key), L1V), among("date", [(_d + dt.timedelta(days=28)).strftime("%Y%m%d")])])
             _b28 += _n; _k28 += _k
-        _t28 = tile("Day-28 return")
-        C.same("Day-28 return: new players (all versions)", n1(_t28[1], r"of ([\d,]+) new"), _b28, max(2, wobble(_b28)))
-        C.same("Day-28 return: came back (all versions)", n1(_t28[1], r"^([\d,]+) of"), _k28, 1)
+        _t28 = (G["tiles"]["all"]["d7|all"].get("d28") or [0, 0])   # Guy, Dec 28: the Game stats card is Returning players now; Day-28 stays in the Retention card, from these saved counts
+        C.same("Day-28 return: new players (all versions)", _t28[1], _b28, max(2, wobble(_b28)))
+        C.same("Day-28 return: came back (all versions)", _t28[0], _k28, 1)
     except Exception as _e28:
         C.fails.append(f"Day-28 check could not run: {type(_e28).__name__}: {_e28}"[:240])
+    try:   # Guy, Dec 28: Returning players card, own pull (active in the 7 days, first day before them)
+        if G["tiles"]["all"]["d7|all"].get("back") is not None:   # game stats saved before Dec 28 don't have it yet
+            _r0, _r1 = (dt.date.fromisoformat(x) for x in G["periods"]["d7"])
+            _bk = sum(int(r[1][0]) for r in run((_r0, _r1), ["firstSessionDate"], flt=released_only(_r0, _r1)) if r[0][0].isdigit() and r[0][0] < _r0.strftime("%Y%m%d"))
+            C.same("Returning players, last 7 days", n1(tile("Returning players")[1], r"^([\d,]+) returning"), _bk, max(3, wobble(_bk)))
+    except Exception as _ebk:
+        C.fails.append(f"Returning players check could not run: {type(_ebk).__name__}: {_ebk}"[:240])
     from sources import test_devices as _TD   # Dec 7 (Guy: "figure out the Google field limit"): every question fit under GA4's limit
     C.true("Every Google Analytics question fits the field limit (report 9, funnel 10)", not _TD.OVER, f"{len(_TD.OVER)} over: {_TD.OVER[:2]}")
     # Guy, Nov 21: Reminders on = new players (first opened in the last 7 days) with quiet (soft_provisional) or full reminders (soft_authorized / remind_allow)
@@ -712,7 +719,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             return rows, (cl(tt.group(1))[1:] if tt else None)
         _i = lambda x: int(str(x).replace(",", "").replace("$", "") or 0)
         _usd = lambda x: 0.0 if str(x).startswith("<") else float(str(x).replace("$", "").replace(",", "") or 0)
-        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 17, 0)   # Dec 8: 12 game cards + 3 Apple cards; Dec 12: + Free color pack; Dec 16: + Day-28 return
+        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 17, 0)   # Dec 8: 12 game cards + 3 Apple cards; Dec 12: + Free color pack; Dec 16: + Day-28 return; Dec 28: Returning players in its place
         _r, _t = _pop("Super Stir / Solve by type")   # Guy, Nov 28: "By type of use"
         C.true("Super pop-up: total = the card, rows add up", bool(_t) and _i(_t[0]) == n1(tile("Super Stir / Solve uses")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values()), f"{_t}")
         for (e_, k_), n_ in _supk.items():
@@ -855,7 +862,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             except Exception as _e:
                 C.true("Downloads chart data readable for the gray-bar check", False, str(_e)[:80])
         C.true("US search terms table fits the pop-up in Safari (no 99%-wide nowrap term column)", "class='cmnt tmtab'" not in page or (".tmtab td.tmt{width:99%" not in page and ".tmtab{width:100%;table-layout:fixed}" in page and "<colgroup>" in page), "term column can push Change past the pop-up edge")
-        _NM = ["Active players", "Day-1 return", "Day-7 return", "Day-28 return", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Free color pack", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
+        _NM = ["Active players", "Day-1 return", "Day-7 return", "Returning players", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Free color pack", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
         _VW = {"all": want, **({"pre": [v for v in want if _ver(v) < (1, 3, 11)]} if G.get("pre") else {}), **({"vf": [v for v in want if (1, 3, 11) <= _ver(v) <= (1, 3, 17)]} if G.get("vf") else {}), **{k: B["vers"] for k, B in (G.get("vx") or {}).items()}}
         C.true("A card set for every version, time and player choice", sorted(_ids) == sorted(f"gst-{v}-{t}-{w}" for v in _VW for t in ("today", "yest", "d7", "month", "last") for w in ("all", "new")), f"{len(_ids)} sets")
 
@@ -947,6 +954,12 @@ def _check_game(C, page, keys, today, G, on_sale):
             nw = (n1(g(N, "New players")[0], r"([\d,]+)") or 0) - _lN
             _nset = {x for x in ((n1(g(A, "Active players")[1], r"([\d,]+) new") or 0) - _lA, n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(g(A, "Full reminders")[1], r"of ([\d,]+) new"), n1(g(N, "Full reminders")[1], r"of ([\d,]+) new")) if x is not None}
             C.true(f"{nm}: one number of new players on every card", _nset <= {nw}, f"{_nset} vs {nw}")
+            _rp = g(A, "Returning players")   # Guy, Dec 28: returning + new + never started level 1 = the Active players card, and the same new count
+            if "returning" in _rp[1]:
+                _rk, _rw, _rx = n1(_rp[1], r"^([\d,]+) returning"), n1(_rp[1], r"([\d,]+) new"), n1(_rp[1], r"([\d,]+) never started") or 0
+                _ra = n1(g(A, "Active players")[0], r"([\d,]+)")
+                C.true(f"{nm}: returning + new = active players", _rk + _rw + _rx == _ra and _rw == n1(g(A, "Active players")[1], r"([\d,]+) new") and abs(_rk / _ra * 100 - float(_rp[0].rstrip("%"))) <= 0.06, f"{_rp} vs {_ra} active")
+                C.true(f"{nm}: same Returning card for All and New players", g(N, "Returning players") == _rp, f"{_rp} / {g(N, 'Returning players')}")
             if v == "vf" and t == ("month" if G["periods"]["month"][0] <= "2026-11-15" else "last") and _qd.get("1.3.11 to 1.3.17"):   # Guy reads both: the card and Quiet start must say the same (Dec 1: compare in the period that holds Nov 15-23: This month in November, Last month from December)
                 C.same("1.3.11 to 1.3.17 level 10 card = Quiet start Earlier row", n1(g(A, "Reached level 10 on day one")[1], r"of ([\d,]+) new"), n1(_qd["1.3.11 to 1.3.17"][0], r"([\d,]+)"), 1)
             for T in (A, N):

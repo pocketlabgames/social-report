@@ -1713,6 +1713,15 @@ def game_section():
             a, b = v[2], v[3]
             sp = mdx(a) + ("" if a == b else "–" + dt.date.fromisoformat(b).strftime('%-d' if a[:7] == b[:7] else '%b %-d'))
             return (f"{v[0] / v[1] * 100:.1f}%", name, f"{v[0]:,} of {v[1]:,} new players · started {sp} · {WIL_(v[0], v[1])}", days_pop(B.get(k + "d") or [], "Came back", v[:2] if view == "all" and per == "d7" and RET.get(k) is not None else None), name + " by start day")
+        def back_tile():   # Guy, Dec 28: "Replace d28 in this section with returning players percentage (with total new vs returning actual numbers in the sub text)"
+            A_ = ((G.get("tiles") or {}).get(view) or {}).get(per + "|all") or {}   # the same card for All players and New players
+            k_ = A_.get("back"); a_ = A_.get("players", 0) + rcx; w_ = A_.get("other", 0) + rcx   # active and new = the Active players card's own numbers
+            if k_ is None or not a_:
+                return ("—", "Returning players", "no players yet" if k_ is not None else "loads with the next game stats", tbl([], []), "Returning and new players")
+            x_ = max(0, a_ - k_ - w_)   # first day in these days, but never started level 1: not on the "new" count
+            return (f"{k_ / a_ * 100:.1f}%", "Returning players", f"{k_:,} returning · {w_:,} new" + (f" · {x_:,} never started level 1" if x_ else ""),
+                    tbl(["Players", "Count", "%"], [["Returning", f"{k_:,}", P1_(k_, a_)], ["New", f"{w_:,}", P1_(w_, a_)]] + ([["New, never started level 1", f"{x_:,}", P1_(x_, a_)]] if x_ else []), ["Active players", f"{a_:,}", "100%"],
+                        "Returning = active in these days and first opened the game before them. New = first opened it in these days."), "Returning and new players")
         oc = B.get("outcome") or {}; tries = sum(x for k, x in oc.items() if k not in ("skip", "", "(not set)"))
         fw, fn = (B.get("ft") or [0, 0])[:2]   # Guy, Dec 5: first-try win rate once 1.6.5 (171)+ players send first_try; per try before that
         fa, fs = ((B.get("ft") or [])[2:4] + [0, 0])[:2]   # Guy, Dec 16 ("regardless of attempts"): levels won on any try, of levels started
@@ -1738,7 +1747,7 @@ def game_section():
         return [(f"{n:,}", "New players" if who == "new" else "Active players", (f"of {B.get('other', 0) + rcx:,} active players" if who == "new" else f"{nw:,} new") + late,
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
-                ret("d1", "Day-1 return"), ret("d7", "Day-7 return"), ret("d28", "Day-28 return"),
+                ret("d1", "Day-1 return"), ret("d7", "Day-7 return"), back_tile(),
                 ((pct(fa, fs), "Win rate", f"{fa:,} of {fs:,} levels won · any number of tries · 1.6.5+", win_pop(B), "Win rate by level") if fs else
                  (pct(fw, fn), "Win rate", f"{fw:,} of {fn:,} levels won first try · 1.6.5+", win_pop(B), "Win rate by level") if fn else
                  (pct(oc.get("win", 0), tries), "Win rate", f"{oc.get('win', 0):,} of {tries:,} tries · a restart counts as a try" if tries else "no tries yet", win_pop(B), "Win rate by level")),
