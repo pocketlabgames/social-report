@@ -205,9 +205,9 @@
 "dl_ads": 15,
 "dl_browse": 1,
 "dl_search": 6,
-"imp_search": 1633,
-"pv_ads": 1154,
-"pv_browse": 57,
+"imp_search": 1634,
+"pv_ads": 1198,
+"pv_browse": 59,
 "pv_other": 1,
 "pv_search": 15
 },
@@ -215,9 +215,9 @@
 "dl_ads": 46,
 "dl_browse": 2,
 "dl_search": 3,
-"imp_search": 1051,
-"pv_ads": 2129,
-"pv_browse": 83,
+"imp_search": 1056,
+"pv_ads": 2551,
+"pv_browse": 88,
 "pv_other": 1,
 "pv_search": 8
 },
@@ -225,6 +225,11 @@
 "dl_ads": 44,
 "dl_browse": 5,
 "dl_other": 1,
-"dl_search": 6
+"dl_search": 6,
+"imp_search": 1431,
+"pv_ads": 3040,
+"pv_browse": 110,
+"pv_other": 3,
+"pv_search": 12
 }
 }
