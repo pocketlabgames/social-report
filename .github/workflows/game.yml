@@ -9,6 +9,10 @@ on:
         description: "mac (the :10 trigger) or guy; anything else is skipped"
         required: false
         default: "other"
+      shadow:
+        description: "1 = test: ask every reusable question again and compare with the saved answer"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -36,6 +40,7 @@ jobs:
           GAME_ONLY: "1"
           TZ: America/New_York
           GA4_TALLY: "1"
+          GA4_SHADOW: ${{ inputs.shadow }}
         run: python social_report.py --no-open
       - name: Save game stats
         run: |

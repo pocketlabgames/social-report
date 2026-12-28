@@ -165,10 +165,94 @@ def _kept(key):
     return False
 
 
+# Guy, Dec 28 ("make the game stats run faster"): every hour the pull asked everything again for all 14 version groups, though only 1-3 of them get any
+# new event in an hour (Dec 26-28, BigQuery by hour). A question that isn't final yet is now answered from the last run when nothing can have changed it:
+# no version it counts has a new event since (STATE: Google's own events / players / sessions / seconds per version for the last 4 days + the streamed raw
+# events), same days, same sources. A new event on any of its versions, a new day, or a changed filter = asked again. Each saved answer is also asked
+# again at least every 6 hours (spread out, about a sixth of them each hour), so a short answer from Google can't stay.
+STATE = {}       # {version: fingerprint}; "" = which recent days come from raw events. Empty = nothing is reused
+SHADOW = os.environ.get("GA4_SHADOW") == "1"   # test run: ask anyway and compare with the saved answer
+SHADOWED = [0, []]   # [compared, differences]
+REUSED = [0]
+
+
+def _vset(f):
+    """Versions a filter can count events of, or None = any version."""
+    if not isinstance(f, dict):
+        return None
+    if "andGroup" in f:
+        o = None
+        for x in f["andGroup"].get("expressions") or []:
+            v = _vset(x)
+            if v is not None:
+                o = v if o is None else o & v
+        return o
+    if "orGroup" in f:
+        vs = [_vset(x) for x in f["orGroup"].get("expressions") or []]
+        return None if not vs or any(v is None for v in vs) else set().union(*vs)
+    g = f.get("filter") or f.get("funnelFieldFilter")
+    if isinstance(g, dict) and g.get("fieldName") == "appVersion":
+        if "inListFilter" in g:
+            return set(g["inListFilter"].get("values") or [])
+        sf = g.get("stringFilter") or {}
+        if sf.get("matchType", "EXACT") == "EXACT" and "value" in sf:
+            return {sf["value"]}
+    return None
+
+
+def _load_state(s, today):
+    """What each version has so far, asked once at the start of the pull (before any answer, so a later event only means one more question next time)."""
+    STATE.clear()
+    try:
+        from . import raw_eastern as rw
+        a = today - dt.timedelta(days=3); st = {}
+        for (v, d), m in _run(s, {"dateRanges": [{"startDate": a.isoformat(), "endDate": today.isoformat()}], "dimensions": [{"name": "appVersion"}, {"name": "date"}],
+                                  "metrics": [{"name": x} for x in ("eventCount", "activeUsers", "sessions", "userEngagementDuration")], "limit": 100000}):
+            st.setdefault(v, []).append(["g", d] + m)
+        for v, d, n, t, u in rw._db().cursor().execute(f"SELECT ver, CAST(CAST(et AS DATE) AS VARCHAR), count(*), max(ts), count(DISTINCT uid) FROM ev WHERE et >= TIMESTAMP '{a.isoformat()} 00:00:00' GROUP BY 1, 2").fetchall():
+            st.setdefault(v or "(not set)", []).append(["r", d, n, t, u])
+        cov = sorted(d.isoformat() for d in rw.covered() if d >= a)
+        fp = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True).encode()).hexdigest()[:12]
+        STATE.update({v: fp(sorted(x, key=str)) for v, x in st.items()}); STATE[""] = fp(cov)
+    except Exception as x:
+        STATE.clear(); print(f"GA4 REUSE off this run: {type(x).__name__}: {str(x)[:160]}", flush=True)
+
+
+def _skey(kind, body):
+    """Key of a not-yet-final question: the question + what its versions have so far. None = always ask."""
+    if not STATE:
+        return None
+    fs = [b.get("dimensionFilter") for b in body.get("requests") or []] or ([x.get("filterExpression") for x in body["funnel"]["steps"]] if body.get("funnel") else [body.get("dimensionFilter")])
+    vs = [_vset(f) for f in fs]
+    if any(v is None for v in vs):   # counts events of any version: everything is its state
+        sv = sorted(STATE)
+    else:
+        sv = sorted(set().union(*vs))
+    q = _hk(kind, body); h = int(hashlib.sha1(q.encode()).hexdigest()[:8], 16) % 6
+    return "S" + q + "-" + hashlib.sha1(json.dumps([STATE[""], [[v, STATE.get(v)] for v in sv], (int(time.time() // 3600) + h) // 6]).encode()).hexdigest()[:16]
+
+
+def _skept(key):
+    if not key or key not in _KEEP or SHADOW:
+        return False
+    REUSED[0] += 1
+    return _kept(key)
+
+
+def _ssave(key, out, body):
+    if not key:
+        return
+    if SHADOW and key in _KEEP:
+        SHADOWED[0] += 1; norm = lambda x: sorted(json.dumps(i) for i in json.loads(json.dumps(x))) if isinstance(x, list) else x
+        if norm(_KEEP[key]) != norm(out):
+            SHADOWED[1].append(f"{key[:14]} saved {json.dumps(_KEEP[key])[:300]} now {json.dumps(out)[:300]} asked {json.dumps(_short(_canon(body)))[:700]}")
+    _KEEP_NEW[key] = out
+
+
 def _run(s, body):
     body = no_ct(body)
-    fin = _fin(body); key = _hk("r", body) if fin else None
-    if fin and _kept(key):
+    fin = _fin(body); key = _hk("r", body) if fin else _skey("r", body)
+    if _kept(key) if fin else _skept(key):
         return [tuple(x) for x in _KEEP[key]]
     for wait in (2, 5, 10, 0):   # 429 / 5xx: wait and ask again (queries now run several at a time)
         r = _post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:runReport", json=body, timeout=60)
@@ -180,6 +264,8 @@ def _run(s, body):
     rows = [([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in r.json().get("rows", [])]
     if fin:
         _KEEP_NEW[key] = rows
+    else:
+        _ssave(key, rows, body)
     return rows
 
 
@@ -189,8 +275,8 @@ def _runs(s, bodies):
     if len(bodies) == 1:
         return [_run(s, bodies[0])]
     body = {"requests": [no_ct(b) for b in bodies]}
-    fin = _fin(body); key = _hk("b", body) if fin else None
-    if fin and _kept(key):
+    fin = _fin(body); key = _hk("b", body) if fin else _skey("b", body)
+    if _kept(key) if fin else _skept(key):
         return [[tuple(x) for x in rep] for rep in _KEEP[key]]
     for wait in (2, 5, 10, 0):
         r = _post(s, f"https://analyticsdata.googleapis.com/v1beta/properties/{PROPERTY}:batchRunReports", json=body, timeout=90)
@@ -205,6 +291,8 @@ def _runs(s, bodies):
     out = [[([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]]) for row in rep.get("rows", [])] for rep in reps]
     if fin:
         _KEEP_NEW[key] = out
+    else:
+        _ssave(key, out, body)
     return out
 
 
@@ -247,6 +335,9 @@ def _fun1(s, steps, start, end, fresh=False):
     key = _hk("f", body)
     if key not in _BACK and key in _KEEP:
         _BACK[key] = _KEEP[key]; HITS[0] += 1
+    _sk = None if _fin(body) else _skey("f", body)   # Dec 28: not final yet, but nothing new on its versions
+    if key not in _BACK and _skept(_sk):
+        _BACK[key] = _KEEP[_sk]
     if key not in _BACK or fresh:
         for wait in (2, 5, 10, 0):
             r = _post(s, f"https://analyticsdata.googleapis.com/v1alpha/properties/{PROPERTY}:runFunnelReport", json=body, timeout=60)
@@ -261,6 +352,8 @@ def _fun1(s, steps, start, end, fresh=False):
             _BACK[key] = _new
     if end <= (dt.date.today() - dt.timedelta(days=3)).isoformat():
         _KEEP_NEW[key] = _BACK[key]
+    else:
+        _ssave(_sk, _BACK[key], body)
     return _BACK[key]
 
 
@@ -377,6 +470,7 @@ def fetch(keys_dir, today):
     ev = lambda name: {"filter": {"fieldName": "eventName", "stringFilter": {"value": name}}}
     d14, d7, dall = rng(14), rng(6, 0), rng(9999)   # d7 = last 7 days incl. today (Guy, Nov 21: "All versions should include today too"); dall = everything since Nov 1
     CALLS[0] = 0
+    _load_state(s, today)   # Dec 28: what each version has so far (saved answers of quiet version groups are reused)
     live, released = _live(keys_dir)
     first_day = lambda v: min((dt.date(int(d[:4]), int(d[4:6]), int(d[6:])) for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": {"filter": {"fieldName": "appVersion", "stringFilter": {"value": v}}}}) if n >= 5), default=None)   # first day a version had 5+ players
     # Guy, Nov 21: 1.3.18+ moved from Nov 20 to Nov 21 once 1.3.19 shipped (a version no longer live fell back to its first 5-player day).
@@ -944,7 +1038,9 @@ def fetch(keys_dir, today):
                   "daily": {f"{d[:4]}-{d[4:6]}-{d[6:]}": int(n) for (d,), (n,) in _run(s, {"dateRanges": [dall], "dimensions": [{"name": "date"}], "metrics": [{"name": "activeUsers"}]})}}
     out["calls"] = CALLS[0]
     out["reused"] = HITS[0]   # Dec 18: 0 = the test-device filter changed, so every saved answer was asked again once
-    print(f"GA4 asked {CALLS[0]}, reused {HITS[0]} saved answers")
+    print(f"GA4 asked {CALLS[0]}, reused {HITS[0]} saved answers ({REUSED[0]} of them not final yet, nothing new on their versions)")
+    if SHADOW:
+        print(f"GA4 SHADOW: {SHADOWED[0]} reusable answers asked again, {len(SHADOWED[1])} different"); [print("GA4 SHADOW DIFF " + x) for x in SHADOWED[1][:40]]
     print(ga4quota.line("game stats"))
     if TALLY:
         print("GA4 TALLY", sorted(TALLY.items(), key=lambda x: -x[1]))
