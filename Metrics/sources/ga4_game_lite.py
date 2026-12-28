@@ -243,7 +243,7 @@ def _ssave(key, out, body):
     if not key:
         return
     if SHADOW and key in _KEEP:
-        SHADOWED[0] += 1; norm = lambda x: sorted(json.dumps(i) for i in json.loads(json.dumps(x))) if isinstance(x, list) else x
+        SHADOWED[0] += 1; norm = lambda x: sorted((norm(i) for i in x), key=json.dumps) if isinstance(x, (list, tuple)) else x   # Dec 28: rows in any order at every depth (187 of 216 "different" answers were ties in another order)
         if norm(_KEEP[key]) != norm(out):
             SHADOWED[1].append(f"{key[:14]} saved {json.dumps(_KEEP[key])[:300]} now {json.dumps(out)[:300]} asked {json.dumps(_short(_canon(body)))[:700]}")
     _KEEP_NEW[key] = out
@@ -417,6 +417,30 @@ def _many(s, bodies):
         return [r for rs in ex.map(lambda ch: _runs(s, ch), chs) for r in rs]
 
 
+def _side(fs, n=6):
+    """Guy, Dec 28 ("make the game stats run faster"): independent questions side by side instead of one after another; answers in the same order.
+    Google never sees more than 5 at once (ga4quota's gate). Same questions, same answers."""
+    from concurrent.futures import ThreadPoolExecutor
+    fs = list(fs)
+    if len(fs) < 2:
+        return [f() for f in fs]
+    with ThreadPoolExecutor(n) as ex:
+        return [x.result() for x in [ex.submit(f) for f in fs]]
+
+
+class _Once(dict):
+    """Each question asked once even when two threads want it at the same moment."""
+    def __init__(self):
+        super().__init__(); self.lk = threading.Lock()
+    def ask(self, k, f):
+        with self.lk:
+            x = self.setdefault(k, [threading.Lock(), None, False])
+        with x[0]:
+            if not x[2]:
+                x[1] = f(); x[2] = True
+            return x[1]
+
+
 def _ver(v):
     try:
         return tuple(int(x) for x in v.split("."))
@@ -575,8 +599,10 @@ def fetch(keys_dir, today):
             def _l1n():
                 r = _run(s, {"dateRanges": [dr], "metrics": [{"name": "totalUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base, l1of(base), NO_CT]}}})
                 return int(r[0][1][0]) if r else 0
-            return {str(lv): ((_l1n() if lv <= 1 else _fun1(s, [{"andGroup": {"expressions": [base, l1of(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[1])
-                              if plain.get(str(lv)) else 0) for lv in ks}
+            def _one(lv):
+                return ((_l1n() if lv <= 1 else _fun1(s, [{"andGroup": {"expressions": [base, l1of(base), NO_CT]}}, {"andGroup": {"expressions": [base, ml(lv), NO_CT]}}], dr["startDate"], dr["endDate"])[1])
+                              if plain.get(str(lv)) else 0)
+            return dict(zip([str(lv) for lv in ks], _side([lambda lv=lv: _one(lv) for lv in ks])))
         rs = _many(s, [{"dateRanges": [dr], "metrics": [{"name": "activeUsers"}], "dimensionFilter": {"andGroup": {"expressions": [base] + [GE(lv)]}}} for lv in ks])
         return {str(lv): int(next(iter(r), ([], [0]))[1][0]) for lv, r in zip(ks, rs)}
     out["active"] = reached(newer, {"startDate": max(today - dt.timedelta(days=QUIT_DAYS - 1), START).isoformat(), "endDate": today.isoformat()}, STEPS)
@@ -633,7 +659,10 @@ def fetch(keys_dir, today):
             if not rgs:
                 return {}
 
-        def q(dims, mets, *f):   # rows as (first day, other dims..., period), values
+        _qs = _Once()
+        def q(dims, mets, *f):
+            return _qs.ask(json.dumps([dims, mets, f], sort_keys=True), lambda: _q(dims, mets, *f))
+        def _q(dims, mets, *f):   # rows as (first day, other dims..., period), values
             chs = [rgs[i:i + 4] for i in range(0, len(rgs), 4)]   # GA4: at most 4 date ranges per question; the questions go in one batch call (Dec 1)
             bodies = [{"dateRanges": ch, "dimensions": [{"name": d} for d in ["firstSessionDate"] + dims], "metrics": [{"name": m} for m in mets], "dimensionFilter": AND(fil, *f), "limit": 100000} for ch in chs]
             try:
@@ -673,7 +702,21 @@ def fetch(keys_dir, today):
                     if (k, "all") in o:
                         o[(k, "all")]["n"] = int(r[1][0])
             return o
-        players = plays()
+        # Dec 28: every question below that needs no other answer, asked ahead side by side (q hands back the same answer when its line comes).
+        # A question missing from this list still works, it just waits its turn; one that fails here is asked again on its own line, as before
+        _sf = AND(INN("eventName", SUPERS), {"notExpression": _tut()}); _e, _u = ["eventCount"], ["activeUsers"]; _k = "customEvent:kind"; _o = "customEvent:outcome"
+        _rwk = {"filter": {"fieldName": "customEvent:kind", "stringFilter": {"value": "rewarded"}}}; _skp = {"filter": {"fieldName": "customEvent:outcome", "stringFilter": {"value": "skip"}}}
+        def _try(f):
+            try: return f()
+            except Exception: return None
+        _p0 = _side([plays] + [lambda a=a: _try(lambda: q(*a)) for a in (
+            ([], ["sessions", "userEngagementDuration", "activeUsers"]), ([_o], _e, ev("lv_left")), ([_k], _e, ev("ad_shown")), (["eventName"], _e, _sf), ([], _u, _sf), (["eventName", _k], _e, _sf),
+            (["eventName", "customEvent:placement"], _e, INN("eventName", ["rewarded_offer_shown", "rewarded_watched", "rewarded_unavailable"])), ([], ["totalUsers"], ev("rewarded_watched")),
+            (["customEvent:placement"], _e, ev("ad_revenue"), _rwk), ([_k], _e, ev("share_done")), ([], ["totalUsers"], ev("share_done")), (["customEvent:a"], _e, ev("pack_pill")),
+            (["customEvent:a"], ["totalUsers"], ev("pack_pill")), (["customEvent:tp", _o], _e, ev("level_end")), (["appVersion"], _u), ([_k, _o], _e, ev("lv_left")), (["customEvent:type", _o], _e, ev("lv_left")),
+            (["eventName", _o], _e, INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst"])), ([_k], _e, ev("bonus_skip")), (["customEvent:key", _o], _e, ev("lv_left")),
+            (["customEvent:first_try", "customEvent:help"], _e, ev("lv_left")), (["customEvent:first_try"], _e, ev("lv_left"), _skp), ([_k], _e, ev("ad_revenue")), (["customUser:max_level"], _u))])
+        players = _p0[0]
         # Guy, Dec 8: "Can some of these empty cards fallback on firebase": sessions + foreground time for the Apple cards on days Apple hasn't posted (Today/Yesterday)
         ses = {}; _g1 = {"today": {}, "yest": {}}   # _g1 = Google Analytics' own rows for today and yesterday, by first day
         for d, v in q([], ["sessions", "userEngagementDuration", "activeUsers"]):
@@ -747,35 +790,33 @@ def fetch(keys_dir, today):
             if d[1].isdigit() and v[0]:
                 for who in ("all",) + (("new",) if d[0] in FD[d[-1]] else ()):
                     lvl.setdefault((d[-1], who), set()).add(int(d[1]))
-        every, cache = sorted({x for v in lvl.values() for x in v}), {}
+        every, cache = sorted({x for v in lvl.values() for x in v}), _Once()
 
         def reach(lv):   # plain counts; for "new" an upper bound (reinstalls included), see half_new
-            if lv not in cache:
-                cache[lv] = plays(GE(lv)) if any(x >= lv for x in every) else {}   # Dec 14: "all" counted once (292 vs 289); Dec 17: both in one batch call
-            return cache[lv]
+            return cache.ask(lv, lambda: plays(GE(lv)) if any(x >= lv for x in every) else {})   # Dec 14: "all" counted once (292 vs 289); Dec 17: both in one batch call
         half, grp = {}, {}
-        for sr, ls in lvl.items():
-            if sr[1] == "new":
-                continue
+        def _half(sr, ls):
             v = sorted(ls); top = reach(v[0]).get(sr, {}).get("n", 0); lo, hi = 0, len(v)
             while hi - lo > 1:
                 m = (lo + hi) // 2
                 if reach(v[m]).get(sr, {}).get("n", 0) * 2 >= top: lo = m
                 else: hi = m
-            half[sr] = [v[lo], top, v[-1]]
-            grp[sr] = [reach(x).get(sr, {}).get("n", 0) if x > v[0] else top for x in GB]   # Guy, Nov 28: players by furthest level, groups GB (count = reached this group or higher)
+            return [v[lo], top, v[-1]], _side([lambda x=x: reach(x).get(sr, {}).get("n", 0) if x > v[0] else top for x in GB])   # Guy, Nov 28: players by furthest level, groups GB (count = reached this group or higher)
+        _sr = [x for x in lvl if x[1] != "new"]
+        for x, (h, g) in zip(_sr, _side([lambda x=x: _half(x, lvl[x]) for x in _sr])):
+            half[x], grp[x] = h, g
         # first days: level 10 on day one, next day, day 7 (Dec 7: on day 7 itself)
         first = min(a for _, a, _ in PER); whole = {"startDate": first.isoformat(), "endDate": today.isoformat()}
         first14 = max(START, min(first, today - dt.timedelta(days=35))); fw = {"startDate": first14.isoformat(), "endDate": today.isoformat()}   # Guy, Dec 16: back 35 days (was 14) so the Day-28 tiles have their start days
         two = lambda *f: {(d, d2): int(n) for (d, d2), (n,) in _run(s, {"dateRanges": [fw], "dimensions": [{"name": "firstSessionDate"}, {"name": "date"}], "metrics": [{"name": "activeUsers"}], "dimensionFilter": AND(fil, INN("firstSessionDate", [key(d) for d in span(first14, today)]), *f), "limit": 100000})}
         # Nov 27: new players = first day on these versions AND a level-1 event that day (L1); level 10 = the same players (max level is per player)
-        pair = two(L1); base = {d: n for (d, d2), n in pair.items() if d == d2}
+        _m10 = GE(10)
+        pair, _t10 = _side([lambda: two(L1), lambda: two(_m10)]); base = {d: n for (d, d2), n in pair.items() if d == d2}
         # level 10 on day one: the max level can't sit in the same question as L1 (GA4 reads it off the level-1 event = 1), so funnel L1 -> level 10+ that day,
         # only on days where the plain count (reinstalls included) is above 0
         D = lambda k: dt.datetime.strptime(k, "%Y%m%d").date()
-        _m10 = GE(10)
-        _h = [d for (d, d2), n in two(_m10).items() if d == d2 and n and base.get(d)]
-        hi10 = {(d, d): n for d, n in _fun(s, _h, fil, lambda d: (AND(_m10, INN("date", [d])), D(d))).items()}
+        _h = [d for (d, d2), n in _t10.items() if d == d2 and n and base.get(d)]
+        _hi = lambda: {(d, d): n for d, n in _fun(s, _h, fil, lambda d: (AND(_m10, INN("date", [d])), D(d))).items()}
         W1 = {"today": span(max(START, today - dt.timedelta(days=1)), today - dt.timedelta(days=1)), "yest": span(max(START, today - dt.timedelta(days=2)), today - dt.timedelta(days=2)), "d7": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=2))}
         W7 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=8)), today - dt.timedelta(days=8)), "d7": span(max(START, today - dt.timedelta(days=14)), today - dt.timedelta(days=8))}
         W28 = {"today": [], "yest": span(max(START, today - dt.timedelta(days=29)), today - dt.timedelta(days=29)), "d7": span(max(START, today - dt.timedelta(days=35)), today - dt.timedelta(days=29))}   # Guy, Dec 16: Day-28 = came back on day 28 itself (GameAnalytics' long benchmark)
@@ -786,7 +827,7 @@ def fetch(keys_dir, today):
         n1 = sorted({key(d) for w in W1.values() for d in w if base.get(key(d))}); n7 = sorted({key(d) for w in W7.values() for d in w if base.get(key(d))})
         D = lambda k: dt.datetime.strptime(k, "%Y%m%d").date()
         n28 = sorted({key(d) for w in W28.values() for d in w if base.get(key(d))})
-        b1, b7, b28 = _back(s, n1, fil), _back(s, n7, fil, until=today), _back(s, n28, fil, until=today, n_days=28)   # Nov 27: every group through the funnel (step 1 = played level 1 on the first day); all versions used plain counts before
+        hi10, b1, b7, b28 = _side([_hi, lambda: _back(s, n1, fil), lambda: _back(s, n7, fil, until=today), lambda: _back(s, n28, fil, until=today, n_days=28)])   # Nov 27: every group through the funnel (step 1 = played level 1 on the first day); all versions used plain counts before
         ret = lambda w, bk: [sum(min(bk.get(key(d), 0), base.get(key(d), 0)) for d in w), sum(base.get(key(d), 0) for d in w)] + ([w[0].isoformat(), w[-1].isoformat()] if w else [None, None])
         # reminders: new players of the period (counted up to today)
         # Nov 27: only new players who played level 1: funnel reminder status (sent at launch) -> level-1 event, first day in the period
@@ -804,37 +845,38 @@ def fetch(keys_dir, today):
         # Dec 2: "on" = the card's new players (level 1 on the first day) whose reminder status came that same first day; one funnel per first day (was every
         # player with a status who played level 1 on ANY day, so it passed the card's new players and the card was stuck at 100%: 100 vs Google 94-97)
         _rd = sorted({d for k, _, _ in PER for d in FD[k] if base.get(d)})
-        _ron = _fun(s, _rd, fil, lambda d: (AND(INN("eventName", R_ON), INN("date", [d])), D(d)), first=True)
-        ron, roff = {k: sum(min(_ron.get(d, 0), base.get(d, 0)) for d in FD[k]) for k, _, _ in PER}, {k: rq2(R_OFF, FD[k]) for k, _, _ in PER}   # Nov 28: turned off read 0 with the launch-first order
-        rfull = {k: rq2(["soft_authorized", "remind_allow"], FD[k]) for k, _, _ in PER}   # Guy, Nov 28: full reminders (the rest of "on" = quiet only)
+        _pk = [k for k, _, _ in PER]
+        _rr = _side([lambda: _fun(s, _rd, fil, lambda d: (AND(INN("eventName", R_ON), INN("date", [d])), D(d)), first=True)] + [lambda n=n, k=k: rq2(n, FD[k]) for n in (R_OFF, ["soft_authorized", "remind_allow"]) for k in _pk])
+        _ron = _rr[0]
+        ron, roff = {k: sum(min(_ron.get(d, 0), base.get(d, 0)) for d in FD[k]) for k, _, _ in PER}, dict(zip(_pk, _rr[1:]))   # Nov 28: turned off read 0 with the launch-first order
+        rfull = dict(zip(_pk, _rr[1 + len(_pk):]))   # Guy, Nov 28: full reminders (the rest of "on" = quiet only)
         # Guy, Dec 9 ("This math seems off": 1 + 6 + 1 = 8 of 7 players, 114%): each player is in ONE row, by how reminders stand now. On = still on:
         # players who were on and later turned off leave "on"; off, then back on (remind_on) leaves "off". Asked only where someone turned off.
         def rq3(a, b, c, ds):   # funnel of three steps in order, players at the last
             fd = INN("firstSessionDate", sorted(ds)); st = lambda x: L1 if x == "L1" else INN("eventName", x)
             return _fun1(s, [AND(fil, fd, st(x), NO_CT) for x in (a, b, c)], min(D(d) for d in ds).isoformat(), today.isoformat())[2]
-        for k, _, _ in PER:
+        def _still(k):
             if roff[k]:
                 back = min(roff[k], rq3("L1", R_OFF, ["remind_on"], FD[k]))
                 gone = min(ron[k], roff[k], rq3(R_ON, "L1", R_OFF, FD[k]))   # was on at launch, then turned off
                 fgone = min(rfull[k], rq3("L1", ["soft_authorized", "remind_allow"], R_OFF, FD[k]))
                 roff[k] -= back; ron[k] -= max(0, gone - back); rfull[k] -= max(0, fgone - back)
+        _side([lambda k=k: _still(k) for k in _pk])
         NEWN = {k: sum(base.get(d, 0) for d in FD[k]) for k, _, _ in PER}   # new players = first day on these versions, one number on every card
         # Nov 27: typical / top level of new players (played level 1): funnel L1 -> max level >= lv, asked only where the plain count could pass
-        for k, _, _ in PER:
+        def _hnew(k):
             ls = sorted(lvl.get((k, "new"), ()))
             top = NEWN[k]
             if not ls or not top:
-                continue
-            ds = sorted(FD[k]); fd = INN("firstSessionDate", ds); memo = {}
+                return None
+            ds = sorted(FD[k]); fd = INN("firstSessionDate", ds); memo = _Once()
 
             def ex(lv):
                 if lv <= ls[0]:
                     return top
                 if not reach(lv).get((k, "new"), {}).get("n", 0):
                     return 0
-                if lv not in memo:
-                    memo[lv] = _fun1(s, [AND(fil, fd, L1, NO_CT), AND(fil, fd, GE(lv), NO_CT)], D(ds[0]).isoformat(), today.isoformat())[1]
-                return memo[lv]
+                return memo.ask(lv, lambda: _fun1(s, [AND(fil, fd, L1, NO_CT), AND(fil, fd, GE(lv), NO_CT)], D(ds[0]).isoformat(), today.isoformat())[1])
             lo, hi = 0, len(ls)
             while hi - lo > 1:
                 m = (lo + hi) // 2
@@ -845,8 +887,10 @@ def fetch(keys_dir, today):
                 m = (t0 + t1) // 2
                 if ex(ls[m]) > 0: t0 = m
                 else: t1 = m
-            half[(k, "new")] = [ls[lo], top, ls[t0]]
-            grp[(k, "new")] = [ex(x) if x <= ls[t0] else 0 for x in GB]
+            return [ls[lo], top, ls[t0]], _side([lambda x=x: ex(x) if x <= ls[t0] else 0 for x in GB])
+        for k, x in zip(_pk, _side([lambda k=k: _hnew(k) for k in _pk])):
+            if x:
+                half[(k, "new")], grp[(k, "new")] = x
         def _ft(t, sk):   # Guy, Dec 5: [won first try (first_try 1, help 0), tries that say first_try, skips left out]
             w = sum(n for x, n in t.items() if x == "1|0")
             # Guy, Dec 16 ("% won should be regardless of attempts"): + [levels won on any try, levels started]. lv_left = one per try of a frontier
