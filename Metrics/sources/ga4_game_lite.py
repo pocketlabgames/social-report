@@ -139,6 +139,42 @@ def _trim(x, last):
     if isinstance(x, list):
         return [_trim(i, last) for i in x]
     return x
+def _simp(f):
+    """Fingerprint only: a question about certain versions, without the rules about OTHER versions (they can't match any of its events).
+    Dec 28: the 1.8.13 test build reached Google at ~3 AM, "leave out 1.8.13" went into every question, every fingerprint changed and the 3:10 run
+    reused 0 answers. The same happened on every release day (the version list and each version's test days sit in every question)."""
+    V = _vset(f)
+    if V is None:
+        return f
+    out = []
+    def lone(x):   # (values) of a plain "version is ..." filter
+        g = x.get("filter") or x.get("funnelFieldFilter") or {}
+        return _vset(x) if g.get("fieldName") == "appVersion" else None
+    def go(x):
+        if "andGroup" in x:
+            for y in x["andGroup"].get("expressions") or []: go(y)
+            return
+        if lone(x) is not None:
+            return   # V already says it
+        n = x.get("notExpression")
+        if isinstance(n, dict):
+            w = lone(n)
+            if w is not None and not w & V:
+                return
+            if "orGroup" in n:
+                alts = [a for a in n["orGroup"].get("expressions") or [] if (lambda w: w is None or w & V)(_vset(a))]
+                if not alts:
+                    return
+                x = {"notExpression": {"orGroup": {"expressions": alts}}}
+        out.append(x)
+    go(f)
+    return {"andGroup": {"expressions": [{"versions": sorted(V)}] + out}}
+def _simp_body(b):
+    b = dict(b)
+    if b.get("requests"): b["requests"] = [_simp_body(x) for x in b["requests"]]
+    if b.get("dimensionFilter"): b["dimensionFilter"] = _simp(b["dimensionFilter"])
+    if b.get("funnel"): b["funnel"] = {**b["funnel"], "steps": [{**x, "filterExpression": _simp(x["filterExpression"])} if x.get("filterExpression") else x for x in b["funnel"]["steps"]]}
+    return b
 def _hk(kind, body):
     from . import raw_eastern   # Dec 12: answers from the Eastern raw events get their own keys (old saved GA4 answers were on the UTC-4 clock)
     kind = kind + ("E" if raw_eastern.handles(body) else "")
@@ -147,7 +183,7 @@ def _hk(kind, body):
     ends = [r.get("endDate", "") for b in [body] + list(body.get("requests") or []) for r in b.get("dateRanges") or []]
     if any(not (len(e) == 10 and e[4] == "-") or e >= "2026-12-13" for e in ends):
         kind += "D"
-    c = _canon(body)
+    c = _canon(_simp_body(body) if "dateRanges" in body or "requests" in body else body)
     # Guy, Dec 24 ("Fix the game stats pull"): PROVEN from the saved game stats of Dec 23-24: a version with no release day yet (1.3.14,
     # 1.3.15: never 5 players in a day) gets "today" as its release day, so its list of test days grew by one day every midnight, the
     # fingerprint of nearly every question changed and all ~1,400 saved answers were asked again (22:32 -> 3:54 run: kept 0). A day after a

@@ -34,6 +34,8 @@ jobs:
         env:
           KEYS_TGZ: ${{ secrets.KEYS_TGZ }}
         run: mkdir -p "Private Keys" && echo "$KEYS_TGZ" | base64 -d | tar xz -C "Private Keys"
+      - name: Saved answers survive a new version (Dec 28)
+        run: python tests/saved_answers_test.py || echo "::warning::saved_answers_test failed"
       - name: Game stats
         working-directory: Metrics
         env:
