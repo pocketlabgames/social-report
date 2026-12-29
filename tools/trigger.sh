@@ -43,5 +43,6 @@ for i in {1..50}; do
 done
 busy=$($GH run list -R $R -w report.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
 if [[ "$busy" != "0" && -n "$busy" ]]; then echo "$(date '+%F %T') still busy after 25 min; skipping this slot"; exit 0; fi
+echo "$(date '+%F %T') $(/usr/bin/python3 "$(dirname "$0")/sim-builds.py" 2>&1 | tail -1)"   # Guy, Dec 29: new simulators on this Mac are left out of today's players from their first open
 echo "$(date '+%F %T') starting"
 $GH workflow run report.yml -R $R -f source=mac -f game=$GAME && sleep 5 && $GH run list -R $R -w report.yml -L 1 --json url --jq '.[0].url'

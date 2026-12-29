@@ -81,7 +81,11 @@ def sim_builds(cs):
     seen = {}
     for c in cs:
         seen.setdefault(_build(c), []).append(c.get("last_seen_country"))
-    return SIM_BUILDS | {b for b, x in seen.items() if b and len(x) >= SIM_AUTO and set(x) == {"US"}}
+    try:   # Guy, Dec 29 ("close that gap too"): every simulator on this Mac, sent by tools/sim-builds.py before each refresh
+        saved = set(json.load(open(os.path.join(os.path.dirname(RELTIMES), "sim-builds.json"))))
+    except Exception:
+        saved = set()
+    return SIM_BUILDS | saved | {b for b, x in seen.items() if b and len(x) >= SIM_AUTO and set(x) == {"US"}}
 
 
 def _customers(key, keys_dir, start):
