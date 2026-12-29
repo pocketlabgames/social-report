@@ -745,7 +745,8 @@ def fetch(keys_dir, today):
         def _try(f):
             try: return f()
             except Exception: return None
-        _p0 = _side([plays] + [lambda a=a: _try(lambda: q(*a)) for a in (
+        F_US = {"filter": {"fieldName": "country", "stringFilter": {"value": "United States"}}}
+        _p0 = _side([plays, lambda: _try(lambda: plays(F_US))] + [lambda a=a: _try(lambda: q(*a)) for a in (
             ([], ["sessions", "userEngagementDuration", "activeUsers"]), ([_o], _e, ev("lv_left")), ([_k], _e, ev("ad_shown")), (["eventName"], _e, _sf), ([], _u, _sf), (["eventName", _k], _e, _sf),
             (["eventName", "customEvent:placement"], _e, INN("eventName", ["rewarded_offer_shown", "rewarded_watched", "rewarded_unavailable"])), ([], ["totalUsers"], ev("rewarded_watched")),
             (["customEvent:placement"], _e, ev("ad_revenue"), _rwk), ([_k], _e, ev("share_done")), ([], ["totalUsers"], ev("share_done")), (["customEvent:a"], _e, ev("pack_pill")),
@@ -753,6 +754,7 @@ def fetch(keys_dir, today):
             (["eventName", _o], _e, INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst"])), ([_k], _e, ev("bonus_skip")), (["customEvent:key", _o], _e, ev("lv_left")),
             (["customEvent:first_try", "customEvent:help"], _e, ev("lv_left")), (["customEvent:first_try"], _e, ev("lv_left"), _skp), ([_k], _e, ev("ad_revenue")), (["customUser:max_level"], _u))])
         players = _p0[0]
+        usp = _p0[1]   # Guy, Dec 29 ("add a US players card to the social report"): active players in the United States, each counted once, same test-device rules as every card
         # Guy, Dec 8: "Can some of these empty cards fallback on firebase": sessions + foreground time for the Apple cards on days Apple hasn't posted (Today/Yesterday)
         ses = {}; _g1 = {"today": {}, "yest": {}}   # _g1 = Google Analytics' own rows for today and yesterday, by first day
         for d, v in q([], ["sessions", "userEngagementDuration", "activeUsers"]):
@@ -940,6 +942,7 @@ def fetch(keys_dir, today):
                 g = lambda o: o.get((k, who), {})
                 S[k + "|" + who] = {"ses": ses.get((k, who), [0, 0, 0]), "players": g(players).get("n", 0) if who == "all" else NEWN[k], "other": NEWN[k] if who == "all" else players.get((k, "all"), {}).get("n", 0),
                                     "back": max(0, players.get((k, "all"), {}).get("n", 0) - players.get((k, "new"), {}).get("n", 0)),   # Guy, Dec 28: returning players = active now, first day before these days (any event; "new" here = every first day, level 1 or not)
+                                    "us": [usp.get((k, "all"), {}).get("n", 0), max(0, usp.get((k, "all"), {}).get("n", 0) - usp.get((k, "new"), {}).get("n", 0))] if usp is not None else None,   # Dec 29: [US players, of them returning (same rule as "back")]
                                     "outcome": {x: n for x, n in g(outc).items() if x not in ("", "(not set)")},
                                     "kind": {**{x: n for x, n in g(kind).items() if x not in ("", "(not set)", "rewarded")}, "rewarded": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|"))}, "stir": g(sup).get("super_stir", 0), "solve": g(sup).get("super_solve", 0), "superu": g(supu).get("n", 0),
                                     "offers": sum(n for x, n in g(mv).items() if x.startswith("rewarded_offer_shown|")), "watched": sum(n for x, n in g(mv).items() if x.startswith("rewarded_watched|")), "missed": sum(n for x, n in g(mv).items() if x.startswith("rewarded_unavailable|")), "watchu": g(mvu).get("n", 0),
