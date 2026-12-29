@@ -520,7 +520,9 @@ def _check_game(C, page, keys, today, G, on_sale):
         PB = G.get("pre")
         C.true("Before 1.3.11 option in the version filter", bool(PB) == ("<option value='pre'>" in page), "drop-down option and data disagree")
         _o = re.findall(r"<select id='gsel'.*?</select>", page)
-        C.true("Version filter order: All, Before 1.3.11, 1.3.11 to 1.3.17, 1.3.18 to 1.3.23, 1.4.0+ once live", bool(_o) and re.findall(r"value='(\w+)'", _o[0]) == (["all", "pre", "vf"] if PB else ["all", "vf"]) + list((G.get("vx") or {}).keys()), f"order is {re.findall(r'value=.(\w+).', _o[0]) if _o else 'missing'}")
+        C.true("Version filter options: All, then every version group newest first", bool(_o) and re.findall(r"value='(\w+)'", _o[0]) == ["all"] + list((G.get("vx") or {}).keys())[::-1] + (["vf", "pre"] if PB else ["vf"]), f"order is {re.findall(r'value=.(\w+).', _o[0]) if _o else 'missing'}")
+        _vo = [tuple(int(y) for y in x.split(".")) for x in re.findall(r"<option[^>]*>(?:Before )?(\d+\.\d+\.\d+)", _o[0])] if _o else []
+        C.true("Version filter: All versions first, then newest to oldest", bool(_vo) and _vo == sorted(_vo, reverse=True) and re.search(r"<option[^>]*>([^<]*)", _o[0])[1] == "All versions", f"{_vo}")   # Guy, Dec 29: "this drop down should be in descending order"
         C.true("Version filter opens on the saved default, else All versions", "go(o ? o.value : 'all')" in page and "id='gdef'" in page and "getItem('gsel')" not in page,
                "missing Set as default button, or the filter remembers the last choice instead of the set default")   # Guy, Nov 19 + Nov 20 (Set as default)
         for k, BX in (G.get("vx") or {}).items():   # Guy, Nov 19: 1.3.18+ once live
