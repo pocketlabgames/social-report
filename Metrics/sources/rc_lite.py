@@ -67,6 +67,23 @@ def _release_times(keys_dir):
     return out
 
 
+# Guy, Dec 29 2026 ("are you sure we already have 61 players today?"): 15 of them were this Mac's iPhone simulators running 1.8.13 after it went
+# live, so the version rule kept them. A simulator reports its own iOS build (xcrun simctl list runtimes), always from the US.
+SIM_BUILDS = {"24A434", "24A94232", "24B91016", "24B91016s", "24B8117"}
+SIM_AUTO = 5   # a build on this many first opens in 21 days, every one in the US, is a new simulator too (real iPhones: about 1 in 20 players is in the US)
+
+
+def _build(c):
+    return str(c.get("last_seen_platform_version") or "").split("Build ")[-1].rstrip(")")
+
+
+def sim_builds(cs):
+    seen = {}
+    for c in cs:
+        seen.setdefault(_build(c), []).append(c.get("last_seen_country"))
+    return SIM_BUILDS | {b for b, x in seen.items() if b and len(x) >= SIM_AUTO and set(x) == {"US"}}
+
+
 def _customers(key, keys_dir, start):
     """({Eastern date: new customers}, {Eastern date: first opens on a build newer than the live App Store version})
     since start, from RevenueCat's customer list. Guy, Nov 22: the chart counts UTC days, so "today" began at 7 PM ET
@@ -78,6 +95,7 @@ def _customers(key, keys_dir, start):
     live = g._live(keys_dir)[0]
     rel = _release_times(keys_dir)   # Guy, Dec 17: an Apple reviewer opened 1.7.9 at 1:47 AM, 6 min before it went live, and counted as an install
     t0 = pd.Timestamp(start, tz=ET).timestamp() * 1000
+    kept = []
     url, new, tests = f"{API}/v2/projects/{PROJECT}/customers?limit=1000", {}, {}
     for _ in range(50):
         r = requests.get(url, headers={"Authorization": "Bearer " + key}, timeout=60)
@@ -89,13 +107,16 @@ def _customers(key, keys_dir, start):
         j = r.json()
         for c in j.get("items") or []:
             if c.get("first_seen_at", 0) >= t0:
+                kept.append(c)
+        nxt = j.get("next_page")
+        if not nxt:
+            sims = sim_builds(kept)
+            for c in kept:
                 d = pd.Timestamp(c["first_seen_at"], unit="ms", tz="UTC").tz_convert(ET).strftime("%Y-%m-%d")
                 new[d] = new.get(d, 0) + 1
                 v = c.get("last_seen_app_version")
-                if _ver(v) > live or (v in rel and c["first_seen_at"] < rel[v]):
+                if _ver(v) > live or (v in rel and c["first_seen_at"] < rel[v]) or (c.get("last_seen_country") == "US" and _build(c) in sims):
                     tests[d] = tests.get(d, 0) + 1
-        nxt = j.get("next_page")
-        if not nxt:
             return new, tests
         url = nxt if nxt.startswith("http") else API + nxt
     raise RuntimeError("RevenueCat customers: too many pages")

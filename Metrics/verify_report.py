@@ -1282,6 +1282,17 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
         C.same(f"New players on {d4:%m/%d}: GA4 = Google's raw export", gn, rn, max(4, round(rn * 0.12)))
     except Exception as e:
         C.fails.append(f"GA4 vs raw export check could not run: {type(e).__name__}: {e}"[:240])
+    try:   # Guy, Dec 29 ("are you sure we already have 61 players today?"): 15 were this Mac's simulators, added as "not in Firebase yet", and the
+        # other checks leave that part out. Today's card, that part included, can't be above the devices in Google's live raw events.
+        _m = re.search(r"id='gst-all-today-all'>.*?<b>([\d,]+)</b><span>Active players", page, re.S)
+        if _m:
+            q = ("SELECT COUNT(DISTINCT user_pseudo_id) FROM `beaker-lab.analytics_558070583.events_*` "
+                 f"WHERE ENDS_WITH(_TABLE_SUFFIX, '{today:%Y%m%d}') AND IFNULL(device.mobile_os_hardware_model, '') != 'arm64'")
+            b = _ses("data-token.json").post("https://bigquery.googleapis.com/bigquery/v2/projects/beaker-lab/queries", json={"query": q, "useLegacySql": False, "timeoutMs": 60000}, timeout=90).json()
+            rt, pt = int(b["rows"][0]["f"][0]["v"]), int(_m.group(1).replace(",", ""))
+            C.true("Active players today isn't above the devices in Google's raw events", pt <= rt + max(6, round(rt * 0.12)), f"card {pt}, raw events {rt}")
+    except Exception as e:
+        C.fails.append(f"Today vs raw events check could not run: {type(e).__name__}: {e}"[:240])
     # Guy, Nov 19: every date pop-up header starts with the day ("Sun. 11/15")
     fulls = [x for arr in re.findall(r'"p?full": \[([^\]]*)\]', page) for x in re.findall(r'"([^"]*)"', arr)]
     C.true("Pop-up dates read 'Sun. 11/15'", bool(fulls) and all(re.fullmatch(r"(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\. \d{1,2}/\d{1,2}", x) for x in fulls), f"{len(fulls)} dates, e.g. {[x for x in fulls if not re.fullmatch(r'(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\. \d{1,2}/\d{1,2}', x)][:2]}")
