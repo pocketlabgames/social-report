@@ -1284,7 +1284,7 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
         C.fails.append(f"GA4 vs raw export check could not run: {type(e).__name__}: {e}"[:240])
     try:   # Guy, Dec 29 ("are you sure we already have 61 players today?"): 15 were this Mac's simulators, added as "not in Firebase yet", and the
         # other checks leave that part out. Today's card, that part included, can't be above the devices in Google's live raw events.
-        _m = re.search(r"id='gst-all-today-all'>.*?<b>([\d,]+)</b><span>Active players", page, re.S)
+        _m = re.search(r"id='gst-all-today-all'[^>]*>.*?<b>([\d,]+)</b><span>Active players", page, re.S)
         if _m:
             q = ("SELECT COUNT(DISTINCT user_pseudo_id) FROM `beaker-lab.analytics_558070583.events_*` "
                  f"WHERE ENDS_WITH(_TABLE_SUFFIX, '{today:%Y%m%d}') AND IFNULL(device.mobile_os_hardware_model, '') != 'arm64'")
