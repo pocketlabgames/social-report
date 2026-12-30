@@ -9,6 +9,9 @@ from zoneinfo import ZoneInfo
 
 from . import ga4_countries as G
 
+# Guy, Dec 30 ("remove the 5 possible Apple reviewers from California"): on this map only, a device in an Apple-area city that never got past level 1
+# is out, player by player (the report's own list works by device type and leaves Palo Alto out)
+APPLE = set(G.T.APPLE_CITIES) | {"Palo Alto"}
 CACHE = os.path.join(G.HERE, "us-states-cache.json")
 
 
@@ -21,7 +24,8 @@ def read(keys_dir):
         c.refresh(Request())
     s = AuthorizedSession(c)
     sql = ("SELECT geo.region, geo.city, device.mobile_os_hardware_model, device.operating_system_version, app_info.version, user_pseudo_id, MIN(event_timestamp), "
-           "DATE(TIMESTAMP_MICROS(event_timestamp), 'America/New_York'), COUNT(*) "
+           "DATE(TIMESTAMP_MICROS(event_timestamp), 'America/New_York'), COUNT(*), "
+           "MAX((SELECT SAFE_CAST(COALESCE(CAST(value.int_value AS STRING), CAST(value.double_value AS STRING), value.string_value) AS FLOAT64) FROM UNNEST(event_params) WHERE key = 'level')) "
            f"FROM `beaker-lab.analytics_558070583.events_*` WHERE _TABLE_SUFFIX >= '{G.SINCE}' AND geo.country = 'United States' AND user_pseudo_id IS NOT NULL GROUP BY 1,2,3,4,5,6,8")
     r = s.post("https://bigquery.googleapis.com/bigquery/v2/projects/beaker-lab/queries",
                json={"query": sql, "useLegacySql": False, "timeoutMs": 60000, "maxResults": 100000}, timeout=90).json()
@@ -30,10 +34,13 @@ def read(keys_dir):
     dev = set(map(tuple, json.load(open(os.path.join(G.HERE, "test-devices.json"))).get("devices", [])))
     new = {f["filter"]["stringFilter"]["value"] for e in G.T.NO_CT["andGroup"]["expressions"] if "notExpression" in e
            for f in [e["notExpression"]] if "filter" in f and f["filter"]["fieldName"] == "appVersion"}   # versions not on the App Store yet
-    rows = []; flags = {}
+    rows = []; flags = {}; top = {}; apple = set()
     for row in r["rows"]:
-        rg, ci, m, o, v, u, ts, day, n = [x.get("v") for x in row["f"]]
+        rg, ci, m, o, v, u, ts, day, n, lv = [x.get("v") for x in row["f"]]
         o = (o or "").replace("iOS ", "") or "(not set)"
+        top[u] = max(top.get(u, 0), float(lv or 0))
+        if rg == "California" and ci in APPLE:
+            apple.add(u)
         t = G._test(rg or "(not set)", ci or "(not set)", m or "(not set)", o, v or "", dev) or v in new
         rows.append((t, rg, u, int(ts), day, int(n))); flags.setdefault(u, []).append(t)
     st, seen, first = {}, set(), None
@@ -41,7 +48,7 @@ def read(keys_dir):
     for t, rg, u, ts, day, n in rows:
         # Guy's own phone is a test device only inside New Haven, so a day trip put it on the map as a Connecticut player: a phone that is a test
         # device in most of its records is left out everywhere
-        if t or sum(flags[u]) * 2 > len(flags[u]):
+        if t or sum(flags[u]) * 2 > len(flags[u]) or (u in apple and top[u] < 2):
             continue
         seen.add(u); first = min(first or ts, ts)
         if rg and rg != "(not set)":
