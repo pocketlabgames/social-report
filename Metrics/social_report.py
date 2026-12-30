@@ -48,6 +48,7 @@ MONEY = {}      # {date: {"ads": usd, "iap": usd}} (filled by fetch(); empty if 
 ASCR = {}       # App Store Connect app numbers for the Retention card (asc_ret_lite; Guy, Oct 26)
 ASC_D1_ON = False   # flip to True once ASC Analytics > Retention shows data (Guy wants Apple numbers when reliable)
 FBC = {}        # Guy, Dec 12 2026: countries with no App Store, from Firebase first opens {code: [players, first day]} (sources/ga4_countries.py)
+USST = {}       # Guy, Dec 30 2026: players by US state {"states": {state: players}, "unknown", "first"} (sources/us_states.py)
 GAME = {}       # Firebase / GA4 game stats, builds 1.3.1+ (ga4_game_lite; Guy, Nov 2)
 RET = {}        # {"d1": %, "d1_n": players, "d7": %, "d7_n": players} from Firebase / GA4 (ga4_lite)
 GADS = {}       # {date: Google Ads spend in USD} (gads_lite; empty if keys are missing)
@@ -2268,7 +2269,9 @@ CMAP_CSS = """
 .cmleg i{display:block;width:140px;height:9px;border-radius:5px}
 .cmreg{border-top:1px solid var(--line);padding:10px 0 6px}
 .cmrh{display:inline-flex;gap:8px;align-items:baseline;font-weight:700;font-size:16px}
-#cmsvg path[data-n]{cursor:pointer}
+#cmsvg path[data-n],#cmus path{cursor:pointer}
+#cmus{width:100%;height:auto;display:block;margin:8px auto 4px;max-width:820px} #cmus path{stroke:#8a8a8a;stroke-width:1;pointer-events:all} #cmus line{stroke:#8a8a8a;stroke-width:1;pointer-events:none} #cmus text{font-weight:600;pointer-events:none} #cmus .o{fill:var(--ink)}
+.usn{display:block;color:var(--muted);font-size:12px;margin:4px 0 8px} .usleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px} .usleg span{display:flex;align-items:center;gap:5px} .usleg i{width:13px;height:13px;border-radius:3px;box-sizing:border-box;border:1px solid #8a8a8a}
 .cmrh small{color:var(--muted);font-weight:500;font-size:13px}
 .cmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px;margin-top:6px;font-size:14px}
 .cmg div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--line)}
@@ -2356,6 +2359,24 @@ CMAP_JS = """
       svg.addEventListener('click', e => { e.stopPropagation(); const d = e.target.dataset; d && d.n ? show(cTip(d), e.clientX, e.clientY) : hide(); });
     } catch (e) { svg.outerHTML = '<p style="color:var(--muted)">Map could not load (no connection?). The list below has every country.</p>'; }
   };
+  // Guy, Dec 30 ("add this map to the social report, below the world map and the new countries section"): players by US state. No players = no fill, so it matches the background;
+  // yellow, orange, red, dark red = more, the same colors in light and dark mode; every state with players shows its number
+  let usDrawn = false;
+  const usDraw = async () => { const sv = document.getElementById('cmus'); if (!sv || usDrawn) return; usDrawn = true;
+    try {
+      const u = await fetch('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json').then(r => r.json()), path = d3.geoPath(d3.geoAlbersUsa().scale(1100).translate([425, 280]));
+      const F = topojson.feature(u, u.objects.states).features.filter(x => path(x)), V = x => CM_US[x.properties.name] || 0, fill = v => v >= 10 ? '#8c0f1c' : v >= 5 ? '#dc3a22' : v >= 2 ? '#fb8c2e' : '#ffd84d';
+      const fs = sv.clientWidth < 560 ? 25 : 17, OUT = {'Rhode Island': ['RI', 236], 'Massachusetts': ['MA', 168], 'Connecticut': ['CT', 202], 'New Jersey': ['NJ', 270], 'Delaware': ['DE', 304], 'Maryland': ['MD', 338], 'District of Columbia': ['DC', 372]}, NUDGE = {Florida: [14, 0], Alaska: [0, -6], Louisiana: [-12, 0], Michigan: [14, 26]};
+      sv.innerHTML = F.map(x => `<path d="${path(x)}" fill="${V(x) ? fill(V(x)) : 'transparent'}" data-n="${x.properties.name}" data-v="${V(x)}"></path>`).join('') + F.filter(V).map(x => { const n = x.properties.name, v = V(x), [a, b] = path.centroid(x), o = OUT[n], d = NUDGE[n] || [0, 0];
+        if (n === 'Hawaii') return `<text x="${a}" y="${b + 46}" font-size="${fs}" text-anchor="middle" class="o">HI ${v}</text>`;
+        if (o) return `<line x1="${a}" y1="${b}" x2="${892 - fs * 2.9}" y2="${o[1] - 5}"></line><text x="896" y="${o[1]}" font-size="${fs}" text-anchor="end" class="o">${o[0]} ${v}</text>`;
+        return `<text x="${a + d[0]}" y="${b + d[1] + fs * .35}" font-size="${fs}" text-anchor="middle" fill="${v >= 5 ? '#fff' : '#3a1400'}">${v}</text>`; }).join('');
+      const tip = d => `<h4>${d.n}</h4>` + (+d.v ? `<div><span>Players</span><b>${fmt(+d.v)}</b></div>` : 'No players yet');
+      sv.addEventListener('mousemove', e => { const d = e.target.dataset; d && d.n ? show(tip(d), e.clientX, e.clientY) : hide(); });
+      sv.addEventListener('mouseleave', hide);
+      sv.addEventListener('click', e => { e.stopPropagation(); const d = e.target.dataset; d && d.n ? show(tip(d), e.clientX, e.clientY) : hide(); });
+    } catch (e) { sv.outerHTML = '<p class="cmne">US map could not load (no connection?).</p>'; }
+  };
   // Guy, Dec 1: downloads by month / week / day (default month) with a dashed average line; the period still running is lighter and left out of the average
   const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const grp = (w, d) => { const [y, m, dd] = d.split('-').map(Number); if (w === 'm') return d.slice(0, 7); if (w === 'd') return d;
@@ -2391,7 +2412,7 @@ CMAP_JS = """
   db.addEventListener('click', () => { try { localStorage.setItem(DK, sp.value + '|' + sr.value); } catch (e) {} dmark(); });
   sp.addEventListener('change', () => { dlDraw(sp.value); dmark(); });
   sr.addEventListener('change', () => { dlDraw(sp.value); dmark(); }); dmark();
-  window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw(); if (!dlc) dlDraw(document.getElementById('cmdlp').value); };
+  window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw().then(usDraw); if (!dlc) dlDraw(document.getElementById('cmdlp').value); };
   const close = () => { ov.hidden = true; hide(); document.body.style.overflow = ''; };
   document.getElementById('cmx').onclick = close;
   ov.addEventListener('click', e => { if (e.target === ov) close(); else hide(); });
@@ -2443,6 +2464,16 @@ def _reached():
     return r
 
 
+def us_map():
+    """US map in the countries pop-up, below New countries (Guy, Dec 30)."""
+    if not USST.get("states"):
+        return ""
+    f = dt.date.fromisoformat(USST["first"]); k = USST.get("unknown", 0)
+    leg = "".join(f"<span><i style='background:{c}'></i>{t}</span>" for t, c in (("No players", "transparent"), ("1", "#ffd84d"), ("2–4", "#fb8c2e"), ("5–9", "#dc3a22"), ("10+", "#8c0f1c")))
+    return (f"<div class='cmreg' id='cmusb'><span class='cmrh'>US players by state <small>since {f:%b} {f.day}</small></span>"
+            f"<div class='usleg'>{leg}</div><svg id='cmus' viewBox='0 0 900 560' role='img' aria-label='US map of players by state'></svg><small class='usn'>" + (f"{k} more with no state recorded. " if k else "") + "A player seen in two states counts in both.</small></div>")
+
+
 def cmap_html():
     """Overlay + data + script for the countries map (empty without country data)."""
     if not COUNTRIES:
@@ -2463,8 +2494,8 @@ def cmap_html():
             f"<div class='cmh'><h2>{nc:,} countries</h2><small>{tot:,} iPhone + iPad first downloads since launch{xtra}</small></div>"
             f"<svg id='cmsvg' viewBox='0 0 960 470' role='img' aria-label='World map of downloads'></svg>"
             f"<div class='cmleg'>1<i style='background:linear-gradient(90deg,{lo},{hi})'></i>{max(COUNTRIES.values()):,} downloads</div>"
-            f"<div id='cmnew'></div><div class='cmreg' id='cmct'><span class='cmrh'>Downloads by country <small id='cmcts'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px'><select id='cmctp' class='psel' style='margin-left:0' aria-label='Dates'><option value='t'>Today</option><option value='y'>Yesterday</option><option value='3'>Last 3 days</option><option value='7'>Last 7 days</option><option value='lm'>Last month</option><option value='tm'>This month</option></select><button id='cmctd' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div id='cmctb'></div></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
-            f"<script>const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_FB = {json.dumps({c: v[0] for c, v in sorted(fb.items())})}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())}; const CM_DC = {json.dumps({d: CDC[d] for d in sorted(CDC) if d >= (dt.date.today() - dt.timedelta(days=70)).isoformat()}, sort_keys=True)};{CMAP_JS}</script>")
+            f"<div id='cmnew'></div>{us_map()}<div class='cmreg' id='cmct'><span class='cmrh'>Downloads by country <small id='cmcts'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px'><select id='cmctp' class='psel' style='margin-left:0' aria-label='Dates'><option value='t'>Today</option><option value='y'>Yesterday</option><option value='3'>Last 3 days</option><option value='7'>Last 7 days</option><option value='lm'>Last month</option><option value='tm'>This month</option></select><button id='cmctd' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div id='cmctb'></div></div><div class='cmreg' id='cmdl'><span class='cmrh'>Downloads <small id='cmdls'></small></span><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px'><select id='cmdlp' class='psel' aria-label='Group by'><option value='m'>By month</option><option value='w'>By week</option><option value='d'>By day</option></select> <select id='cmdlr' class='psel' aria-label='Dates'><option value='all'>All</option><option value='ty'>This year</option><option value='ly'>Last year</option><option value='tm'>This month</option><option value='lm'>Last month</option><option value='l3'>Last 3 months</option></select><button id='cmdld' type='button' class='gdef' style='margin-left:0'>Set as default</button></div><div style='position:relative;height:220px'><canvas id='cmdlc' role='img' aria-label='App Store first downloads per period with the average'></canvas></div></div><div id='cmlist'></div></div></div><div class='cmtt' id='cmtt' hidden></div>"
+            f"<script>const CM_US = {json.dumps(USST.get('states') or {}, sort_keys=True)}; const CM = {json.dumps(COUNTRIES, sort_keys=True)}; const CM_NEW = {json.dumps(new)}; const CM_YDAY = {json.dumps((dt.date.today() - dt.timedelta(days=1)).isoformat())}; const CM_GEO = {json.dumps(GEO)}; const CM_FB = {json.dumps({c: v[0] for c, v in sorted(fb.items())})}; const CM_DAY = {json.dumps({d: n for d, n in sorted(CDAY.items())})}; const CM_TODAY = {json.dumps(dt.date.today().isoformat())}; const CM_DC = {json.dumps({d: CDC[d] for d in sorted(CDC) if d >= (dt.date.today() - dt.timedelta(days=70)).isoformat()}, sort_keys=True)};{CMAP_JS}</script>")
 
 
 EARN_CSS = """
@@ -3209,6 +3240,10 @@ def main():
         from sources import ga4_countries; FBC.clear(); FBC.update(ga4_countries.fetch(KEYS))
     except Exception as e:
         print(f"FIREBASE COUNTRIES: not read ({type(e).__name__}: {str(e)[:150]})", flush=True)
+    try:   # Guy, Dec 30: players by US state (map pop-up)
+        from sources import us_states; USST.clear(); USST.update(us_states.fetch(KEYS))
+    except Exception as e:
+        print(f"US STATES: not read ({type(e).__name__}: {str(e)[:150]})", flush=True)
     print(f"TIMING all sources: {time.time() - T0:.0f}s", flush=True)
     try:
         from sources import ga4quota; print(ga4quota.line("report pull (game stats + retention)"), flush=True)

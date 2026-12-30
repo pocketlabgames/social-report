@@ -130,7 +130,14 @@ def _check_store(C, page, keys, today):
     C.true("Map pop-up: Downloads by country table with its 6 periods and a Default button", "id='cmct'" in page and re.findall(r"<option value='(\w+)'>", (re.findall(r"<select id='cmctp'.*?</select>", page) or [""])[0]) == ["t", "y", "3", "7", "lm", "tm"] and "id='cmctd'" in page, "missing")
     C.true("Map pop-up: Downloads by country 4 wide on desktop, 3 on phones", ".cmcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))" in page and "@media (max-width:700px){.cmcg{grid-template-columns:repeat(3,minmax(0,1fr))" in page, "grid style missing")   # Guy, Dec 2
     C.true("Map pop-up: New countries uses the same 4 / 3 wide grid", '`<div class="cmcg">${L.map(([c, n, d])' in page, "New countries is not the grid")   # Guy, Dec 2: "do the same for the New countries list"
-    C.true("Map pop-up: Downloads by country table sits right below New countries", page.find("<div id='cmnew'></div><div class='cmreg' id='cmct'>") >= 0, "moved")
+    # Guy, Dec 30 ("below the world map and the new countries section"): US players by state sits right below New countries, then Downloads by country
+    C.true("Map pop-up: US map sits right below New countries, Downloads by country right after it", bool(re.search(r"<div id='cmnew'></div><div class='cmreg' id='cmusb'>(?:(?!class='cmreg').)*</svg>(?:(?!class='cmreg').)*</div><div class='cmreg' id='cmct'>", page, re.S)), "missing or moved")
+    try:
+        from sources import us_states
+        _us = json.loads(re.search(r"const CM_US = (\{.*?\});", page).group(1)); _uo = us_states.read(keys)["states"]
+        C.true("Map pop-up: players by US state match Google's raw events", set(_us) <= set(_uo) and all(abs(_uo[k] - _us.get(k, 0)) <= 2 for k in _uo), f"page {sorted(_us.items())[:6]} vs raw {sorted(_uo.items())[:6]}")   # 2 = players who came in while the report was being built
+    except Exception as _x:
+        C.true("Map pop-up: players by US state could be checked", False, f"{type(_x).__name__}: {str(_x)[:120]}")
     if _dc and _dd:
         _DC, _DD = json.loads(_dc.group(1)), json.loads(_dd.group(1))
         _bad = [d for d, cs in _DC.items() if sum(cs.values()) != _DD.get(d, 0)]
