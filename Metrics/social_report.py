@@ -2470,8 +2470,8 @@ def us_map():
         return ""
     f = dt.date.fromisoformat(USST["first"]); k = USST.get("unknown", 0)
     leg = "".join(f"<span><i style='background:{c}'></i>{t}</span>" for t, c in (("No players", "transparent"), ("1", "#ffd84d"), ("2–4", "#fb8c2e"), ("5–9", "#dc3a22"), ("10+", "#8c0f1c")))
-    return (f"<div class='cmreg' id='cmusb'><span class='cmrh'>US players by state <small>since {f:%b} {f.day}</small></span>"
-            f"<div class='usleg'>{leg}</div><svg id='cmus' viewBox='0 0 900 560' role='img' aria-label='US map of players by state'></svg><small class='usn'>" + (f"{k} more with no state recorded. " if k else "") + "A player seen in two states counts in both.</small></div>")
+    return (f"<div class='cmreg' id='cmusb'><span class='cmrh'>US players by state <small>{sum(USST['states'].values()):,} players since {f:%b} {f.day}</small></span>"
+            f"<div class='usleg'>{leg}</div><svg id='cmus' viewBox='0 0 900 560' role='img' aria-label='US map of players by state'></svg><small class='usn'>" + (f"{k} more with no state recorded" if k else "") + "</small></div>")
 
 
 def cmap_html():

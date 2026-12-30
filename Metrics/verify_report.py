@@ -135,6 +135,7 @@ def _check_store(C, page, keys, today):
     try:
         from sources import us_states
         _us = json.loads(re.search(r"const CM_US = (\{.*?\});", page).group(1)); _uo = us_states.read(keys)["states"]
+        C.same("Map pop-up: US players by state add up to the total above the map", _num(r"US players by state <small>([\d,]+) players since", page, int), sum(_us.values()))
         C.true("Map pop-up: players by US state match Google's raw events", set(_us) <= set(_uo) and all(abs(_uo[k] - _us.get(k, 0)) <= 2 for k in _uo), f"page {sorted(_us.items())[:6]} vs raw {sorted(_uo.items())[:6]}")   # 2 = players who came in while the report was being built
     except Exception as _x:
         C.true("Map pop-up: players by US state could be checked", False, f"{type(_x).__name__}: {str(_x)[:120]}")

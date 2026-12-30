@@ -1,6 +1,7 @@
 """Guy, Dec 30 2026 ("add this map to the social report, below the world map and the new countries section"): players in each US state.
 Counted from Google's raw event export (BigQuery, first day with events Nov 21 2026), with the same test-device rules as the countries note
-(ga4_countries._test) and every other Firebase number. A player counts once in each state they played in. Cached in Metrics/us-states-cache.json."""
+(ga4_countries._test) and every other Firebase number. A player counts once, in the state they
+played in on the most days (Guy, Dec 30: "should only count for the state they appear more often in"); a tie goes to the state with more activity. Cached in Metrics/us-states-cache.json."""
 import datetime as dt
 import json
 import os
@@ -19,8 +20,9 @@ def read(keys_dir):
     if not c.valid and c.refresh_token:
         c.refresh(Request())
     s = AuthorizedSession(c)
-    sql = ("SELECT geo.region, geo.city, device.mobile_os_hardware_model, device.operating_system_version, app_info.version, user_pseudo_id, MIN(event_timestamp) "
-           f"FROM `beaker-lab.analytics_558070583.events_*` WHERE _TABLE_SUFFIX >= '{G.SINCE}' AND geo.country = 'United States' AND user_pseudo_id IS NOT NULL GROUP BY 1,2,3,4,5,6")
+    sql = ("SELECT geo.region, geo.city, device.mobile_os_hardware_model, device.operating_system_version, app_info.version, user_pseudo_id, MIN(event_timestamp), "
+           "DATE(TIMESTAMP_MICROS(event_timestamp), 'America/New_York'), COUNT(*) "
+           f"FROM `beaker-lab.analytics_558070583.events_*` WHERE _TABLE_SUFFIX >= '{G.SINCE}' AND geo.country = 'United States' AND user_pseudo_id IS NOT NULL GROUP BY 1,2,3,4,5,6,8")
     r = s.post("https://bigquery.googleapis.com/bigquery/v2/projects/beaker-lab/queries",
                json={"query": sql, "useLegacySql": False, "timeoutMs": 60000, "maxResults": 100000}, timeout=90).json()
     if not r.get("jobComplete") or not r.get("rows") or r.get("pageToken"):
@@ -30,19 +32,22 @@ def read(keys_dir):
            for f in [e["notExpression"]] if "filter" in f and f["filter"]["fieldName"] == "appVersion"}   # versions not on the App Store yet
     rows = []; flags = {}
     for row in r["rows"]:
-        rg, ci, m, o, v, u, ts = [x.get("v") for x in row["f"]]
+        rg, ci, m, o, v, u, ts, day, n = [x.get("v") for x in row["f"]]
         o = (o or "").replace("iOS ", "") or "(not set)"
         t = G._test(rg or "(not set)", ci or "(not set)", m or "(not set)", o, v or "", dev) or v in new
-        rows.append((t, rg, u, int(ts))); flags.setdefault(u, []).append(t)
+        rows.append((t, rg, u, int(ts), day, int(n))); flags.setdefault(u, []).append(t)
     st, seen, first = {}, set(), None
-    for t, rg, u, ts in rows:
+    where = {}   # {player: {state: [days, events]}}
+    for t, rg, u, ts, day, n in rows:
         # Guy's own phone is a test device only inside New Haven, so a day trip put it on the map as a Connecticut player: a phone that is a test
         # device in most of its records is left out everywhere
         if t or sum(flags[u]) * 2 > len(flags[u]):
             continue
         seen.add(u); first = min(first or ts, ts)
         if rg and rg != "(not set)":
-            st.setdefault(rg, set()).add(u)
+            w = where.setdefault(u, {}).setdefault(rg, [set(), 0]); w[0].add(day); w[1] += n
+    for u, w in where.items():
+        st.setdefault(max(sorted(w), key=lambda k: (len(w[k][0]), w[k][1])), set()).add(u)
     if not st:
         raise RuntimeError("no states in the answer")
     return {"states": {k: len(v) for k, v in sorted(st.items())}, "unknown": len(seen - set().union(*st.values())),
