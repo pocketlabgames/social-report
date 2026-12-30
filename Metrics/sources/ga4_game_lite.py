@@ -396,6 +396,11 @@ def _fun1(s, steps, start, end, fresh=False):
 _S1, _S1L = {}, threading.Lock()   # most players seen at each funnel's step 1 this run
 
 
+def never_poured(base, poured, won1):
+    """Dec 30: per first day, new players minus those with a level 1 pour. A winner always poured, so a day's pours are never below its wins."""
+    return sum(max(0, n - max(poured.get(d, 0), won1.get(d, 0))) for d, n in base.items())
+
+
 def _fun(s, days, flt, step2, first=False):
     """Nov 27: new players of each first day d (on these versions, played level 1 that day) who then did step2(d) -> (filter, last date).
     first=True: step2's event comes BEFORE the level-1 event (the quiet-reminder status is sent at launch, before the first pour)."""
@@ -1032,9 +1037,16 @@ def fetch(keys_dir, today):
         WPD(); L10()   # first pass sets the most step-1 players seen per day; the second re-asks any funnel that came back short (answers kept this run)
         wpd, l10 = WPD(), L10()
         won = {k: sum(v.values()) for k, v in wpd.items()}
+        # Guy, Dec 30 ("Show them separately"): new players who opened level 1 but never made a pour that day, shown under Won level 1; the win rate itself is unchanged.
+        # lv1_move = a pour in level 1 (sent from 1.3.20 on; older rows stay without the count). Same funnel as the wins; the A/B sub-rows skip it (saves Google calls)
+        np = None
+        if all(_ver(v) >= (1, 3, 20) for v in vs) and (extra is None or extra is ABANY):
+            pd_ = sorted(d for d in base if base[d])
+            po = _fun(s, pd_, fil, lambda d: ({"andGroup": {"expressions": [on("eventName", "lv1_move"), on("date", d)]}}, D0(d)))
+            np = never_poured(base, po, wpd["1"])
         if b >= today:   # Dec 5: per-day detail in the log (data check said 1.6.0+ won level 2 was 18, the report 25-27)
             print(f"QUIET REPORT {min(vs, key=_ver)}+{' (group)' if extra else ''}: new players by day {base}; won by day {wpd}", flush=True)
-        return {"n": sum(base.values()), "l10": l10, "w": won,
+        return {"n": sum(base.values()), "l10": l10, "w": won, "np": np,
                 "back": [sum(min(bk[d], base[d]) for d in nx), sum(base[d] for d in nx)], "a": a.isoformat(), "b": b.isoformat()}
 
     def quiet24(vs):   # Nov 24 from 10:13 AM: the players whose first open was in those hours (funnel step 1), then what they did
