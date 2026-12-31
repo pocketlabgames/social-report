@@ -427,7 +427,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _qn = [(m[1], re.findall(r"<td[^>]*>(.*?)</td>", m[2])) for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         _qd = dict(_qn); _qsum = 0
         # Guy, Dec 5: "highlight the highest metric in each column": each share column's highlighted cell(s) = its highest % among version rows (any size; 20+ rule dropped Dec 5)
-        _pc6 = lambda c: (lambda x: (x[1] or "", x[2], x[3], x[4]) if x else None)(re.match(r"<td( class='[^']*')?>(\d+)%<small>([\d,]+) of ([\d,]+)</small></td>", c))
+        _pc6 = lambda c: (lambda x: (x[1] or "", x[2], x[3], x[4]) if x else None)(re.match(r"<td( class='[^']*')?>(\d+)%<small>([\d,]+) of ([\d,]+)</small>(?:<small>[\d,]+ never poured</small>)?</td>", c))   # Dec 31: cells with the never-poured line were skipped
         # Dec 8 (run 48206436486): each of the 6 share cells read on its own; a row with a "—" cell (1.6.8+ had no "came back next day" yet) used to be skipped whole
         _qr = [[_pc6(c) for c in re.findall(r"<td(?: class='[^']*')?>.*?</td>", m[2])[1:7]] for m in re.finditer(r"<tr[^>]*><td><b>(.*?)</b><small>.*?</small></td>(.*?)</tr>", _qh)]
         for _ci, _cn in enumerate(["Won level 1", "Won level 2", "Won level 3", "Won level 7 same day", "Reached level 10 on day one", "Came back next day"]):
@@ -486,6 +486,9 @@ def _check_game(C, page, keys, today, G, on_sale):
                 print(f"QUIET DETAIL {_lab}: new players by day {_days}; funnel [step1, won] by day {_pd}", flush=True)
             _cl = _qd.get(_lab) or []
             C.true(f"Quiet start {_lab}: row with 7 numbers", len(_cl) == 7, f"{len(_cl)} cells")
+            if len(_cl) == 7 and "%" in _cl[1]:   # Guy, Dec 31: "exclude non starters" on levels 1-3
+                _want = max((n1(_cl[0], r"([\d,]+)") or 0) - (n1(_cl[1], r"([\d,]+) never poured") or 0), n1(_cl[1], r"<small>([\d,]+) of") or 0)
+                C.true(f"First levels {_lab}: levels 1-3 leave out players who never poured", all(n1(x, r"of ([\d,]+)<") == _want for x in _cl[1:4]), f"want of {_want}: {_cl[:4]}")
             if len(_cl) == 7:
                 C.same(f"Quiet start {_lab}: new players", n1(_cl[0], r"([\d,]+)"), _nn, 1, grown(_nn))
                 C.true(f"Quiet start {_lab}: no column above 100% (of new players)", all((n1(x, r"<small>([\d,]+) of") or 0) <= (n1(x, r"of ([\d,]+)<") or 0) for x in _cl[1:] if "%" in x), str(_cl[1:]))   # Guy, Dec 18: "113% ... That's impossible"

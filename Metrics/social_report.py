@@ -1944,7 +1944,8 @@ def game_section():
             return ""
         def parts(q):   # the 6 share columns as (count, out of)
             n, w = q.get("n", 0), q.get("w") or {}
-            return [(w.get("1", 0), n), (w.get("2", 0), n), (w.get("3", 0), n), (w.get("7", 0), n), (q.get("l10", 0), n), tuple(q.get("back") or (0, 0))]
+            p = max(n - (q.get("np") or 0), w.get("1", 0))   # Guy, Dec 31: levels 1-3 leave out players who never poured on level 1 (their count stays under Won level 1); no count before 1.3.20 or on A/B rows
+            return [(w.get("1", 0), p), (w.get("2", 0), p), (w.get("3", 0), p), (w.get("7", 0), n), (q.get("l10", 0), n), tuple(q.get("back") or (0, 0))]
         HEAD = "<tr><th></th><th>New<br>players</th><th>Won<br>level 1</th><th>Won<br>level 2</th><th>Won<br>level 3</th><th>Won level 7<br>same day</th><th>Reached level 10<br>on day one</th><th>Came back<br>next day<br><small style='font-weight:400'>finished days only</small></th></tr>"
         BEST = [None] * 6   # Guy, Dec 5: "highlight the highest metric in each column" (version rows only; ties all highlighted; same rounded % as shown)
         def cells(q, top=False):
@@ -1972,7 +1973,7 @@ def game_section():
                 ".qsw{overflow-x:auto} .qs .qsw table{width:100%;border-collapse:collapse;background:none} .qs th{font-size:11px;font-weight:500;color:var(--muted);text-align:right;vertical-align:bottom;padding:4px 6px;line-height:1.2} .qs td{text-align:right;padding:8px 6px;border-top:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap} .qs td:first-child{text-align:left;padding-left:0} .qs td small{display:block;font-weight:400;font-size:11px;color:var(--muted)} .qs td.m{color:#12A4A4} .qs td.hi{background:rgba(18,164,164,.16);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bg)} .qs tr.qv td{font-weight:400;border-top:1px dashed var(--line)} .qs tr.qv td:first-child{padding-left:22px} .qs tr.w td{color:var(--muted)} .qs tr.w td:first-child b{color:var(--ink)}</style>"
                 f"<div class='qs' id='quiet'><h3 class='sh3'>First levels by version</h3>"
                 f"<div class='qsw'><table>{HEAD}"
-                f"{body}</table></div>{few_btn('quiet', keep)}<p class='dvk'>Best 3 = highest average of the 6 percentages. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
+                f"{body}</table></div>{few_btn('quiet', keep)}<p class='dvk'>Levels 1–3 leave out players who never poured (1.3.11 to 1.3.17, 1.3.20 to 1.3.23 and the A/B group rows have no count, so they include everyone). Best 3 = highest average of the 6 percentages. Google runs about 4 hours behind. Ads, spare moves, Super cards and the glow/finger also changed Nov 24; forced moves and the finger on 1–3 came back Nov 25, 8:51 AM.</p></div>")
     quiet_html = quiet_card()
     # Guy, Dec 5: A/B groups start folded; clicking the version (1.6.0+) opens or closes them (Day-1 by version and First levels)
     quiet_html += ("<style>.dva>.dvh,#quiet tr[data-ab] td:first-child b{cursor:pointer} .dva>.dvh::after,#quiet tr[data-ab] td:first-child b::after{content:' \\25B8';color:var(--muted);font-weight:400}"
