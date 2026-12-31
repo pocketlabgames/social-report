@@ -2824,7 +2824,7 @@ body.editing #g{{display:none}} body:not(.editing) .tw{{display:none}} #m{{displ
 <div class="bar">{preview_pill.pill("preview.html" if SITE else "Preview.html", "New site preview")}<button id="refresh" class="b red" aria-label="Refresh"><span class="nf">Refresh</span><span class="ns"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span></button><a class="b gray jump" href="#sec-sources"><span class="nf">App Store Sources</span><span class="ns">Sources</span></a><a class="b gray jump" href="#sec-game"><span class="nf">Game Stats</span><span class="ns">Game</span></a><a class="b gray jump" href="#sec-videos">Videos</a><a class="b gray jump" href="#sec-history">History</a><button id="edit" class="b blue">Edit Layout</button>
 <span id="tools" hidden><select id="addc"></select><select id="addr"></select><button id="cancel" class="b gray">Cancel</button><button id="reset" class="b gray">Reset Layout</button></span>
 <span id="msg" class="note"></span></div>
-{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day<select id="vsplit" class="psel" aria-label="Split views"><option value="site">By site</option><option value="no">New vs older reels</option></select></h2>
+{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day<select id="vsplit" class="psel" aria-label="Split views"><option value="site">By site</option><option value="cmp">Site Comparison</option><option value="no">New vs older reels</option></select></h2>
 <div class="lgs" id="vlg" style="margin-top:0">{legend}</div>
 <div class="chart"><canvas id="c" role="img" aria-label="Views gained per day per platform"></canvas></div>
 <div class="rng" id="rng" hidden><canvas class="rng-c"></canvas><div class="rng-w"><i></i><i></i></div></div><div class="rng-l" id="rngl" hidden><span></span><span></span></div>
@@ -3099,7 +3099,7 @@ function mk(canvas, D) {{ if (!canvas) return;
    const rows = t.dataPoints.map((p, i) => ({{v: p.dataset.stack === 'v', c: t.labelColors[i].backgroundColor, txt: t.body[i].lines.join(' ')}}));
    let h = `<div class="ctt-h">${{t.title.join(' ')}}</div>`, sep = false;
    const di = t.dataPoints.length ? t.dataPoints[0].dataIndex + O.v : -1;   // Guy, Oct 29: today's pop-up compares with this time yesterday
-   if (D.ysame != null && di === D.labels.length - 1) {{ const tv = t.dataPoints.filter(p => p.dataset.stack === 'v').reduce((a, p) => a + (p.parsed.y || 0), 0), dd = tv - D.ysame, pc = D.ysame ? Math.round(dd / D.ysame * 100) : null;
+   if (D.ysame != null && di === D.labels.length - 1) {{ const tv = t.dataPoints.filter(p => p.dataset.stack === 'v' || p.dataset.cmp === 'Total').reduce((a, p) => a + (p.parsed.y || 0), 0), dd = tv - D.ysame, pc = D.ysame ? Math.round(dd / D.ysame * 100) : null;
      h += `<div class="ctt-y">This time yesterday: ${{D.ysame.toLocaleString()}}` + (pc == null ? '' : ' ' + ARW(pc)) + '</div>'; }}
    rows.forEach(r => {{ if (!r.v && !sep && rows.some(x => x.v)) {{ h += '<div class="ctt-sep"></div>'; sep = true; }} h += `<div class="ctt-r"><i style="background:${{r.c}}"></i><span>${{r.txt}}</span></div>`; }});
    el.innerHTML = h; el.style.opacity = 1;
@@ -3108,7 +3108,7 @@ function mk(canvas, D) {{ if (!canvas) return;
    let y = Math.max(0, Math.min(t.caretY - hh / 2, ch.canvas.clientHeight - hh));
    el.style.left = x + 'px'; el.style.top = y + 'px'; }};
  const LASTV = Object.keys(D.series).length - 1;   // index of the last view dataset (views are added first)
- const TTR = c => c.dataset.stack === 'v' ? c.datasetIndex : ({{Installs:100, Earned:101}}[c.dataset.label] ?? 102);   // tooltip: views first, then installs, earned, ad spend
+ const TTR = c => c.dataset.cmp ? c.datasetIndex : c.dataset.stack === 'v' ? c.datasetIndex : ({{Installs:100, Earned:101}}[c.dataset.label] ?? 102);   // tooltip: views first, then installs, earned, ad spend
  const SEP = {{id:'ttsep', afterTooltipDraw(ch, args) {{ const t = args.tooltip; if (!t.opacity) return; const o = t.options, H = Chart.helpers, pad = H.toPadding(o.padding);
    const k = t.dataPoints.filter(p => p.dataset.stack === 'v').length; if (!k || k === t.dataPoints.length) return;
    const tf = H.toFont(o.titleFont), bf = H.toFont(o.bodyFont), nt = t.title.length;
@@ -3117,33 +3117,42 @@ function mk(canvas, D) {{ if (!canvas) return;
  const ARW = pc => `(<span style="color:${{pc >= 0 ? '#34c759' : '#ff453a'}}">${{pc >= 0 ? '▲' : '▼'}}</span>${{pc >= 0 ? '+' : '−'}}${{Math.abs(pc)}}%)`;   // Guy, Oct 31: percent only, green up / red down arrow
 const VSP = (a, i) => {{ const c = a && a[i], p = a && i > 0 ? a[i - 1] : null; return c == null || !p ? '' : ' ' + ARW(Math.round((c - p) / p * 100)); }};   // installs/earned vs the day before
 const YDL = {{id:'ysame', afterDatasetsDraw(ch) {{   // Guy, Oct 29: medium pale gray line left of today's bar = views at this time yesterday
-   if (D.ysame == null) return; const li = ch.data.labels.length - 1; if (O.v + li !== D.labels.length - 1) return;
+   if (D.ysame == null || (document.getElementById('vsplit') || {{}}).value === 'cmp') return; const li = ch.data.labels.length - 1; if (O.v + li !== D.labels.length - 1) return;
    const el = ch.getDatasetMeta(0).data[li]; if (!el) return; const y = ch.scales.y.getPixelForValue(D.ysame), y0 = ch.scales.y.getPixelForValue(0), w = el.width || 20, bw = 5;   // Guy, Oct 29: 5 px wide
    const x = ch.ctx; x.save(); x.fillStyle = dark ? 'rgba(160,160,160,.9)' : 'rgba(60,60,60,.75)';   // Guy, Oct 29: thin vertical bar, darker gray
    x.fillRect(Math.round(el.x - w / 2 - 3 - bw), Math.round(y), bw, Math.max(1, Math.round(y0 - y))); x.restore(); }}}};
+ const CMP = (() => {{   // Guy, Dec 31: Site Comparison = one line per site + total (purple) + the day before's total (gray)
+   const S = Object.entries(D.series).map(([n, a]) => [n, a.map(v => v == null ? v : Math.max(0, v)), C[n][0]]);
+   const tot = D.labels.map((_, i) => S.some(([, a]) => a[i] != null) ? S.reduce((s, [, a]) => s + (a[i] || 0), 0) : null);
+   return [['Total', tot, '#7B4FD6'], ['Total yesterday', tot.map((_, i) => i ? tot[i - 1] : null), dark ? '#a0a09c' : '#7d7c77'], ...S]; }})();
+ const LASTD = i => i + O.v === D.labels.length - 1;
  const chart = new Chart(canvas, {{type:'bar', plugins:[YDL],
  data:{{labels:D.labels, datasets:Object.entries(D.series).map(([n, d]) => ({{label:n, data:d.map(v => v == null ? v : Math.max(0, v)), backgroundColor:C[n][0], borderRadius:3, maxBarThickness:34, stack:'v', barPercentage:0.95, order:2}}))
    .concat(Object.entries(D.newold || {{}}).map(([n, d]) => ({{label:n, data:d, backgroundColor:C[n][0], borderRadius:3, maxBarThickness:34, stack:'v', barPercentage:0.95, order:2, hidden:true, no:1}})))
    .concat(D.spend ? [{{label:'Google Ads', data:D.spend, backgroundColor:'#C9A227', borderRadius:3, maxBarThickness:17, stack:'s', barPercentage:0.475, yAxisID:D.installs ? 'y2' : 'y4', order:3}}] : [])
    .concat(D.installs ? [{{type:'line', label:'Installs', data:D.installs, borderColor:'#7B4FD6', backgroundColor:c => EST.has(c.dataIndex + O.v) ? '#fff' : '#7B4FD6', pointBorderWidth:2, yAxisID:'y2', pointRadius:c => EST.has(c.dataIndex + O.v) ? 4 : 3, segment:{{borderDash:c => EST.has(c.p1DataIndex + O.v) ? [4,3] : undefined}}, borderWidth:2, tension:0.2, spanGaps:true, order:1}}] : [])
-   .concat(D.earned ? [{{type:'line', label:'Earned', data:D.earned, borderColor:'#1E9E55', backgroundColor:c => EP.has(c.dataIndex + O.v) ? '#fff' : '#1E9E55', pointBorderWidth:2, yAxisID:'y3', pointRadius:c => EP.has(c.dataIndex + O.v) ? 4 : 3, pointStyle:'rectRot', borderWidth:2, segment:{{borderDash:c => EP.has(c.p1DataIndex + O.v) ? [4,3] : undefined}}, tension:0.2, spanGaps:true, order:0}}] : [])}},
+   .concat(D.earned ? [{{type:'line', label:'Earned', data:D.earned, borderColor:'#1E9E55', backgroundColor:c => EP.has(c.dataIndex + O.v) ? '#fff' : '#1E9E55', pointBorderWidth:2, yAxisID:'y3', pointRadius:c => EP.has(c.dataIndex + O.v) ? 4 : 3, pointStyle:'rectRot', borderWidth:2, segment:{{borderDash:c => EP.has(c.p1DataIndex + O.v) ? [4,3] : undefined}}, tension:0.2, spanGaps:true, order:0}}] : [])
+   .concat(CMP.map(([n, d, c], i) => ({{type:'line', cmp:n, label:n, data:d, borderColor:c, backgroundColor:x => LASTD(x.dataIndex) && n !== 'Total yesterday' ? '#fff' : c, pointBorderWidth:2, pointRadius:x => LASTD(x.dataIndex) ? 4 : 3, borderWidth:2, stack:'c' + i, hidden:true,
+     segment:{{borderDash:x => LASTD(x.p1DataIndex) && n !== 'Total yesterday' ? [4,3] : undefined}}, tension:0.2, spanGaps:true, order:i === 0 ? 0 : i === 1 ? 2 : 1}})))}},
  options:{{responsive:true, maintainAspectRatio:false, interaction:{{mode:'index', intersect:false}},
   plugins:{{legend:{{display:false}}, tooltip:{{enabled:false, external:TT, itemSort:(a, b) => TTR(a) - TTR(b), callbacks:{{
    labelColor: c => ({{borderColor:'rgba(0,0,0,0)', backgroundColor: c.dataset.type === 'line' ? c.dataset.borderColor : c.dataset.backgroundColor, borderWidth:1, borderRadius:2}}),
-   title: it => {{ const t = it.filter(c => c.dataset.type !== 'line' && c.dataset.stack !== 's').reduce((s, c) => s + (c.parsed.y || 0), 0); return (window.DDD ? DDD(it[0].label) : it[0].label) + ' · ' + sg(t) + ' views'; }},
-   label: c => c.dataset.stack === 's' ? 'Google Ads spend: $' + (c.parsed.y || 0).toFixed(2) : c.dataset.label === 'Earned' ? 'Earned: $' + c.parsed.y.toFixed(2) + (EP.has(c.dataIndex + O.v) ? ' (Ads only)' : '') + VSP(D.earned, c.dataIndex + O.v) : c.dataset.type === 'line' ? 'Installs: ' + (EST.has(c.dataIndex + O.v) ? '~' : '') + fmt(c.parsed.y) + (EST.has(c.dataIndex + O.v) ? ' (estimate)' : '') + VSP(D.installs, c.dataIndex + O.v) : c.dataset.label + ': ' + sg(c.parsed.y) }}}}}},
+   title: it => {{ const ct = it.find(c => c.dataset.cmp === 'Total'), t = ct ? ct.parsed.y : it.filter(c => c.dataset.type !== 'line' && c.dataset.stack !== 's').reduce((s, c) => s + (c.parsed.y || 0), 0); return (window.DDD ? DDD(it[0].label) : it[0].label) + ' · ' + sg(t) + ' views'; }},
+   label: c => c.dataset.cmp ? c.dataset.label + ': ' + sg(c.parsed.y) : c.dataset.stack === 's' ? 'Google Ads spend: $' + (c.parsed.y || 0).toFixed(2) : c.dataset.label === 'Earned' ? 'Earned: $' + c.parsed.y.toFixed(2) + (EP.has(c.dataIndex + O.v) ? ' (Ads only)' : '') + VSP(D.earned, c.dataIndex + O.v) : c.dataset.type === 'line' ? 'Installs: ' + (EST.has(c.dataIndex + O.v) ? '~' : '') + fmt(c.parsed.y) + (EST.has(c.dataIndex + O.v) ? ' (estimate)' : '') + VSP(D.installs, c.dataIndex + O.v) : c.dataset.label + ': ' + sg(c.parsed.y) }}}}}},
   scales:{{x:{{stacked:true, grid:{{display:false}}, ticks:{{color:muted, maxRotation:0, autoSkip:false, font:{{size:12}}, callback(v) {{ return TWO(this.getLabelForValue(v).split(' ')[0]); }}}}}}, y:{{stacked:true, beginAtZero:true, min:0, grid:{{color:grid}}, ticks:{{color:muted, callback:v => v.toLocaleString()}}, title:{{display:true, text:'Views gained', color:muted}}}},
    ...(D.installs ? {{y2:{{position:'right', beginAtZero:true, grid:{{display:false}}, ticks:{{color:'#7B4FD6', precision:0}}, title:{{display:true, text:'Installs', color:'#7B4FD6'}}}}}} : {{}}),
    ...(D.earned ? {{y3:{{display:false, beginAtZero:true}}}} : {{}}),
    ...(D.spend && !D.installs ? {{y4:{{display:false, beginAtZero:true, stacked:false}}}} : {{}})}}}}}}); 
  rangeSlider(chart, D, O); 
- const vsel = document.getElementById('vsplit');   // Guy, Dec 2: By site / New vs older reels
- if (vsel && D.newold) {{ const lg = document.getElementById('vlg'), lg0 = lg ? lg.innerHTML : '';
-  const apply = () => {{ const no = vsel.value === 'no'; chart.data.datasets.forEach(d => {{ if (d.stack === 'v') d.hidden = no ? !d.no : !!d.no; }}); chart.update('none');
-   if (lg) lg.innerHTML = no ? Object.keys(D.newold).map(k => `<span class='lg'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:${{C[k][0]}}'></i>${{k}}</span>`).join('') : lg0;
+ const vsel = document.getElementById('vsplit');   // Guy, Dec 2: By site / New vs older reels; Dec 31: Site Comparison
+ if (vsel && !D.newold) {{ const o = vsel.querySelector('option[value=no]'); if (o) o.remove(); }}
+ if (vsel) {{ const lg = document.getElementById('vlg'), lg0 = lg ? lg.innerHTML : '';
+  const apply = () => {{ const no = vsel.value === 'no', cmp = vsel.value === 'cmp'; chart.data.datasets.forEach(d => {{ d.hidden = d.cmp ? !cmp : cmp ? true : d.stack === 'v' ? (no ? !d.no : !!d.no) : false; }});
+   if (chart.options.scales.y2) chart.options.scales.y2.display = !cmp; chart.update('none');
+   if (lg) lg.innerHTML = no ? Object.keys(D.newold).map(k => `<span class='lg'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:${{C[k][0]}}'></i>${{k}}</span>`).join('') : cmp ? CMP.slice(0, 2).map(([k, , c]) => `<span class='lg'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;background:${{c}}'></i>${{k}}</span>`).join('') + lg0 : lg0;
    try {{ localStorage.setItem('bl_vsplit', vsel.value); }} catch (e) {{}} }};
-  try {{ const v = localStorage.getItem('bl_vsplit'); if (v) vsel.value = v; }} catch (e) {{}}
-  vsel.onchange = apply; apply(); }} else if (vsel) vsel.hidden = true;
+  try {{ const v = localStorage.getItem('bl_vsplit'); if (v && [...vsel.options].some(o => o.value === v)) vsel.value = v; }} catch (e) {{}}
+  vsel.onchange = apply; apply(); }}
  
  const hide = () => {{ if (chart.tooltip.getActiveElements().length) {{ chart.tooltip.setActiveElements([], {{x:0, y:0}}); chart.setActiveElements([]); chart.update('none'); }} const el = canvas.parentNode.querySelector('.ctt'); if (el) el.style.opacity = 0; }};   // phones: no mouse-out, so tap outside the chart or scroll to close the pop-up
  document.addEventListener('touchstart', ev => {{ if (ev.target !== canvas) hide(); }}, {{passive:true}});

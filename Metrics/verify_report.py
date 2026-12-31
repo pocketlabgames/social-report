@@ -874,6 +874,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         _ids = re.findall(r"id='(gst-[\w-]+)'", page)
         _D3 = "d3" in (G.get("periods") or {})   # Guy, Dec 28: "add Last 3 days between yesterday and last 7 days"
         C.true("Time drop-down: Today, Yesterday, Last 3 days, Last 7 days, This month, Last month", re.findall(r"<option value='(\w+)'(?: selected)?>([^<]+)</option>", (re.findall(r"<select id='tsel'.*?</select>", page) or [""])[0]) == [("today", "Today"), ("yest", "Yesterday")] + ([("d3", "Last 3 days")] if _D3 else []) + [("d7", "Last 7 days"), ("month", "This month"), ("last", "Last month")] and "bl_tsel_default" in page, "wrong or missing")
+        C.true("Views gained per day: Site Comparison option and its lines", '<option value="cmp">Site Comparison</option>' in page and "const CMP = " in page, "missing")   # Guy, Dec 31
         C.true("Players filter on the page", "id='psel'" in page and "bl_psel_default" in page, "missing")
         # Guy, Dec 13 (screenshot): in Safari the US search terms table ran past the ratings pop-up's right edge (term column width:99% + nowrap)
         # Guy, Dec 13: "the gray downloads bar (estimated) should show for yesterday too until Apple catches up"
