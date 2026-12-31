@@ -638,6 +638,16 @@ def sessions_day(flt, day):
         return []
 
 
+def player_versions(flt, a, b):
+    """Guy, Dec 31 2026 (players by the version they are on now): [(first day YYYYMMDD, [versions])] of every active player seen on two or more
+    versions in Eastern days a..b, from the raw events. None when a day of a..b isn't here."""
+    con = _db()
+    if a < FIRST or any((a + dt.timedelta(days=i)).strftime("%Y%m%d") not in _DB[1] for i in range((b - a).days + 1)):
+        return None
+    sql = (f"SELECT min(c_firstday), list(DISTINCT c_ver) FROM ev WHERE active AND {_span(a, b)} AND {cond(flt)} GROUP BY uid HAVING count(DISTINCT c_ver) > 1")
+    return [(str(r[0]), list(r[1])) for r in con.cursor().execute(sql).fetchall()]
+
+
 def handles(body):
     """True when every date range of this question (or any question of a batch) is answered here: its saved GA4 answer can't be reused."""
     try:

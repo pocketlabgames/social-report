@@ -1755,8 +1755,9 @@ def game_section():
         rwn = amv if amv is not None else kd.get("rewarded", 0)   # the Ad views card's rewarded part = the Reward videos card
         ads = sum(v for k, v in kd.items() if k != "rewarded") + rwn
         return [(f"{n:,}", "New players" if who == "new" else "Active players", (f"of {B.get('other', 0) + rcx:,} active players" if who == "new" else f"{nw:,} new") + late,
-                 tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
-                     "A player who used two versions counts under both, so the rows can add up to more than the card." + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
+                 tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("curver") or B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
+                     ("Each player counts once, under the newest version they played in these days." if B.get("curver") else   # Guy, Dec 31: "only count what version they are on now"
+                      "A player who used two versions counts under both, so the rows can add up to more than the card.") + (" New-player rows count everyone whose first day was in these days, reinstalls included." if who == "new" else "")), "Players by version"),
                 ret("d1", "Day-1 return"), ret("d7", "Day-7 return"), back_tile(), us_tile(),
                 ((pct(fa, fs), "Win rate", f"{fa:,} of {fs:,} levels won · any number of tries · 1.6.5+", win_pop(B), "Win rate by level") if fs else
                  (pct(fw, fn), "Win rate", f"{fw:,} of {fn:,} levels won first try · 1.6.5+", win_pop(B), "Win rate by level") if fn else

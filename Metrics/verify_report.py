@@ -751,9 +751,16 @@ def _check_game(C, page, keys, today, G, on_sale):
         # Players by version
         _r, _ = _pop("Players by version")
         C.true("Players by version pop-up", bool(_r), "missing")
+        _T7 = ((G.get("tiles") or {}).get("all") or {}).get("d7|all") or {}
         for (v_,), (n_,) in run(d7, ["appVersion"], ["activeUsers"], wk):
             if int(n_):
-                C.same(f"Players by version {v_}", _i((_r or {}).get(v_, ["0"])[0]), int(n_), max(1, wobble(int(n_))))
+                _pn = _i((_r or {}).get(v_, ["0"])[0])
+                if _T7.get("curver"):   # Guy, Dec 31: each player once, under their newest version, so a row is never above everyone who used that version
+                    C.true(f"Players by version {v_}: no more than used it", _pn <= int(n_) + max(1, wobble(int(n_))), f"{_pn} vs {n_}")
+                else:
+                    C.same(f"Players by version {v_}", _pn, int(n_), max(1, wobble(int(n_))))
+        if _T7.get("curver"):
+            C.same("Players by version: rows add up to the card (each player once)", sum(_i(x[0]) for x in (_r or {}).values()), _T7.get("players", 0), 0)
         # Day-1 / Day-7 / level 10 by start day: rows add up; level 10 total = the card
         for t_, card_, pat_ in (("Day-1 return by start day", "Day-1 return", None), ("Day-7 return by start day", "Day-7 return", None), ("Level 10 on day one by start day", "Reached level 10 on day one", r"^([\d,]+) of")):
             _r, _t = _pop(t_)

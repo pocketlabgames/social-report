@@ -469,6 +469,24 @@ def _side(fs, n=6):
         return [x.result() for x in [ex.submit(f) for f in fs]]
 
 
+def newest_only(order, by, total, sets):
+    """Guy, Dec 31 2026 ("only count what version they are on now"): each player once, under the newest version they played in the days (the game only
+    updates forward, so newest = the one they are on). order = versions newest first; by = {version: players} (a player on two versions is in both);
+    total = players, each once (the card); sets = the versions of every player seen on two or more (raw events, no Google Analytics questions).
+    The rows always add up to the card: if raw and Google Analytics differ by a player or two, the overlap is scaled to the card's."""
+    C, O = [0], [0]
+    for i, v in enumerate(order, 1):
+        top = set(order[:i])
+        C.append(C[-1] + by.get(v, 0)); O.append(sum(max(0, len(top & set(x)) - 1) for x in sets))
+    extra = max(0, C[-1] - total); out, last = {}, 0
+    for i, v in enumerate(order, 1):
+        u = total if i == len(order) else min(total, max(last, C[i] - (round(O[i] * extra / O[-1]) if O[-1] else 0)))
+        if u > last:
+            out[v] = u - last
+        last = u
+    return out
+
+
 class _Once(dict):
     """Each question asked once even when two threads want it at the same moment."""
     def __init__(self):
@@ -813,6 +831,20 @@ def fetch(keys_dir, today):
         tpe = _safe(lambda: add(q(["customEvent:tp", "customEvent:outcome"], ["eventCount"], ev("level_end")), lambda d: d[1] + "|" + d[2]))
         # Guy, Nov 28: "make all the cards in that area clickable": breakdowns for the card pop-ups
         byv = add(q(["appVersion"], ["activeUsers"]), lambda d: d[1])   # players by version (a player on two versions counts in both)
+        # Guy, Dec 31 ("only count what version they are on now?" -> "Yes, switch it"): All versions cards: each player once, under the newest version
+        def _cur():
+            from . import raw_eastern as _rw
+            o = {}
+            for k, a_, b_ in PER:
+                ps = _rw.player_versions(AND(fil, NO_CT), a_, b_)
+                if ps is None:   # days from before the raw export (Nov 22): the old by-version count stays
+                    continue
+                for who in ("all", "new"):
+                    n_ = players.get((k, who), {}).get("n", 0); by = {v: c for v, c in byv.get((k, who), {}).items() if c}
+                    if n_ and by:
+                        o[(k, who)] = newest_only(sorted(by, key=lambda v: _ver(v) or (0,), reverse=True), by, n_, [vs_ for d0, vs_ in ps if who == "all" or d0 in FD[k]])
+            return o
+        cur = (_try(_cur) or {}) if allv else {}
         wkd = add(q(["customEvent:kind", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])
         wty = add(q(["customEvent:type", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # Guy, Dec 9: "add recipe levels as a type in 1.7.1": lv_left type (save 837) = recipe / mystery / lock / ice / plain
         bon = add(q(["eventName", "customEvent:outcome"], ["eventCount"], INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst"])), lambda d: d[1] + "|" + d[2])   # Guy, Dec 9: "also account for bonus levels"; outcome from save 837 (1.7.1)
@@ -954,7 +986,7 @@ def fetch(keys_dir, today):
                                     "rwtype": {t: [g(mv).get("rewarded_watched|" + t, 0), g(mv).get("rewarded_offer_shown|" + t, 0), g(mvd).get(t, 0), g(mv).get("rewarded_unavailable|" + t, 0)] for t in sorted({x.split("|", 1)[1] for x in g(mv)} | set(g(mvd)))}, "shares": sum(g(sh).values()), "shareu": g(shu).get("n", 0),
                                     "half": half.get((k, who)), "grp": grp.get((k, who)), "l10": [sum(hi10.get((d, d), 0) for d in FD[k]), NEWN[k]], "d1": ret(W1[k], b1), "d7": ret(W7[k], b7), "d28": ret(W28[k], b28),
                                     "remind": [min(NEWN[k], ron[k]), NEWN[k], min(roff[k], NEWN[k] - min(NEWN[k], ron[k]))], "rfull": rfull[k],
-                                    "byver": g(byv), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh), "pack": {"taps": g(pkt), "users": g(pku), "tp": g(tpe)},
+                                    "byver": g(byv), "curver": cur.get((k, who)), "supk": g(supk), "winlv": g(wlv), "winkd": g(wkd), "winty": g(wty), "bonus": g(bon), "bonskip": g(bsk), "ft": _ft(g(ftq), g(fts)), "adcnt": dict(g(adk)), "shkind": g(sh), "pack": {"taps": g(pkt), "users": g(pku), "tp": g(tpe)},
                                     "d1d": [[d.isoformat(), base.get(key(d), 0), min(b1.get(key(d), 0), base.get(key(d), 0))] for d in W1[k]],
                                     "nd": [[f"{d[:4]}-{d[4:6]}-{d[6:]}", base.get(d, 0)] for d in sorted(FD[k])],   # Guy, Dec 16: new players (level 1 on day one) for every start day, today so far included, for the start-week table
                                     "d7d": [[d.isoformat(), base.get(key(d), 0), min(b7.get(key(d), 0), base.get(key(d), 0))] for d in W7[k]],
