@@ -227966,7 +227966,7 @@
     }
   },
   {
-    "checked_at": "2026-12-31 10:40",
+    "checked_at": "2026-12-31 10:44",
     "source": "social_report.py",
     "instagram": {
       "posts": 501,
@@ -227994,7 +227994,7 @@
     },
     "youtube": {
       "posts": 502,
-      "views": 57547,
+      "views": 57564,
       "top_views": 3163,
       "likes": 205,
       "comments": 1,
@@ -228003,7 +228003,7 @@
       "likes_per_k": 3.6,
       "views_3s": 13213,
       "public_posts": 502,
-      "public_views": 57544,
+      "public_views": 57561,
       "followers": 11
     },
     "tiktok": {
