@@ -180,13 +180,13 @@ class Cards:
         A = self.b(view, per); k, w = A.get("back"), A.get("other", 0); s = self.share(view, per)
         if k is None or s is None:
             return x[0], x[2], None, "Returning players", ""
-        pv = self.share_of(view, self.prev(per)); one = len(self.days(per)) == 1
+        pv = self.share_of(view, self.prev(per)) if view == "all" or min(self.dd[view]) <= (self.prev(per) or [""])[0] else None; one = len(self.days(per)) == 1
         cur = self.share_of(view, self.full(per))
-        t, d = moved(cur, pv, PV.get(per), lambda z: f"{z:.0f}%") if pv is not None else ("", 0)
+        t, d = moved(cur, pv, PV.get(per), lambda z: f"{z:.0f}%") if pv is not None and cur is not None else ("", 0)
         dd = self.dd[view]; end = self.days(per)[-1]; n = max(14, len(self.days(per))); q = [z for z in span(back(end, n - 1), end) if z in dd and dd[z][0]]; sel = set(self.days(per))
         o = say(f"<b>{s:.0f}% of players {'were' if one else 'on an average day are'} returning</b>{t}.")
         o += ch(t="b", r=[[self.lab(z, 14), round(self.share_of(view, [z])), f"{dd[z][0] - dd[z][1]} of {dd[z][0]}", int(z in sel)] for z in q], f="p0", ns=1)
-        o += note("Solid bars = the days you picked.") + sec("Different players, " + PH[per].replace("in the ", "")) + stk([["returning", k, TL], ["new", w, PU], ["opened it, never started level 1", max(0, A.get("players", 0) - k - w), GY]])
+        o += (note("Solid bars = the days you picked.") if any(z not in sel for z in q) else "") + sec("Different players, " + PH[per].replace("in the ", "")) + stk([["returning", k, TL], ["new", w, PU], ["opened it, never started level 1", max(0, A.get("players", 0) - k - w), GY]])
         return x[0], f"{pl(k)} came back" + ("" if one else " at least once"), (f"was {pv:.0f}%", d) if t else None, "Returning players", o
 
     def us(self, view, per, x):
@@ -345,7 +345,7 @@ class Cards:
         ref = "last" if per == "month" else "month" if per in ("yest", "d3", "d7") else None; cmp_ = None
         if ref:
             a, b = q(self.b(view, ref))[:2]
-            if b: cmp_ = (f"{pc(a, b)} {'last month' if ref == 'last' else 'for the whole month'}", moved(f / n * 100, a / b * 100, "", lambda v: f"{v:.0f}")[1])
+            if b and (a, b) != (f, n): cmp_ = (f"{pc(a, b)} {'last month' if ref == 'last' else 'for the whole month'}", moved(f / n * 100, a / b * 100, "", lambda v: f"{v:.0f}")[1])
         return x[0], x[2].rsplit(" · ", 1)[0], cmp_, "Reminders", o
 
     def apple(self, view, per, who, x, k):
@@ -375,7 +375,7 @@ class Cards:
         A, Z = add(q), add(p) if p else None; sel = set(q); dr = ([d for d in span(back(q[0], 7), back(q[0], 1)) if have(d)] if len(q) <= 7 and who != "new" else []) + q
         dsp = D(q[0]).strftime("%b %-d") + ("" if len(q) == 1 else "–" + D(q[-1]).strftime("%-d" if q[0][:7] == q[-1][:7] else "%b %-d"))
         bars = lambda f, fm, **kw: ch(t="b", r=[[self.lab(d, 14), round(f(d), 2), "", int(d in sel)] for d in dr], f=fm, **kw)
-        late = note("Solid bars = the days you picked. Apple posts 2 to 3 days late.")
+        late = note(("Solid bars = the days you picked. " if any(d not in sel for d in dr) else "") + "Apple posts 2 to 3 days late.")
         if k == "d":
             a = A[3] / len(q); b = Z[3] / len(p) if p else None; dl = sum(self.I.get(d) or 0 for d in q) if view == "all" and who != "new" else None
             o = say(f"<b>{a:.0f} deletion{'' if f'{a:.0f}' == '1' else 's'} a day</b>{moved(a, b, PV[per], lambda v: f'{v:.0f}')[0] if p else ''}." + (f" Downloads: {dl / len(q):.0f} a day." if dl else "")) + sec("Deletions per day") + bars(lambda d: one(d)[3], "n", c=PU, h=100)
