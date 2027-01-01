@@ -1616,7 +1616,7 @@ def game_section():
         top += ("<p class='cmsec'>Special levels</p>" + tbl(["Type", "Wins", "Tries", "Win rate"], [row(n, x) for n, x in tg.items() if n in TN.values()],
                 ["Total (1.7.1+)", f"{sum(x[0] for n, x in tg.items() if n in TN.values()):,}", f"{_t17:,}", P_(sum(x[0] for n, x in tg.items() if n in TN.values()), _t17)],
                 "Type = the special level the player got (each is also in its difficulty row above). Sent from 1.7.1 on" + (f"; {tg.get('Not sent (before 1.7.1)', [0, 0])[1]:,} tries on older versions have no type." if tg.get("Not sent (before 1.7.1)", [0, 0])[1] else ".")))
-        BN = {"speed_round": "Beaker Blitz", "cork_frenzy": "Cork Frenzy", "slide_round": "Slide &amp; Solve", "bubble_burst": "Bubble Burst"}
+        BN = {"speed_round": "Beaker Blitz", "cork_frenzy": "Cork Frenzy", "slide_round": "Slide &amp; Solve", "bubble_burst": "Bubble Burst", "scratch_ticket": "Scratch-Off"}   # Guy, Jan 1 2027: "this section should include scratch off bonuses" (every ticket pays a prize, so always a win)
         bg = {n: [0, 0, 0] for n in BN.values()}   # wins, rounds with a result (1.7.1+), all rounds
         for k, c in (B.get("bonus") or {}).items():
             en, oc = (k.split("|") + [""])[:2]
@@ -1630,9 +1630,9 @@ def game_section():
         for k, c in (B.get("bonskip") or {}).items():
             sk[SK.get(k, "Beaker Blitz")] = sk.get(SK.get(k, "Beaker Blitz"), 0) + c
         bt = [sum(x[i] for x in bg.values()) for i in range(3)]
-        top += ("<p class='cmsec'>Bonus rounds</p>" + tbl(["Round", "Played", "Skipped", "Wins", "Win rate"], [[n, f"{x[2]:,}", f"{sk.get(n, 0):,}" if n != "Bubble Burst" else "—", f"{x[0]:,}" if x[1] else "—", P_(x[0], x[1])] for n, x in bg.items()],
+        top += ("<p class='cmsec'>Bonus rounds</p>" + tbl(["Round", "Played", "Skipped", "Wins", "Win rate"], [[n, f"{x[2]:,}", f"{sk.get(n, 0):,}" if n not in ("Bubble Burst", "Scratch-Off") else "—", f"{x[0]:,}" if x[1] else "—", P_(x[0], x[1])] for n, x in bg.items()],
                 ["Total", f"{bt[2]:,}", f"{sum(sk.values()):,}", f"{bt[0]:,}" if bt[1] else "—", P_(bt[0], bt[1])],
-                "The between-level mini games; not level tries, so not in the totals above. Bubble Burst has no Skip button. Win = Beaker Blitz and Slide &amp; Solve finished, Cork Frenzy and Bubble Burst earned Bucks. Wins come from 1.7.1 on (win rate counts only those rounds).")
+                "The between-level mini games; not level tries, so not in the totals above. Bubble Burst and Scratch-Off have no Skip count. Win = Beaker Blitz and Slide &amp; Solve finished, Cork Frenzy and Bubble Burst earned Bucks, Scratch-Off scratched to the prize. Wins come from 1.7.1 on (win rate counts only those rounds).")
                 + "<p class='cmsec'>Win rate by level</p>")
         rows = [[f"Levels {GN_(i)}", f"{w:,}", f"{t:,}", P_(w, t)] for i, (w, t) in enumerate(g) if t] + ([["Events and other", f"{oth[0]:,}", f"{oth[1]:,}", P_(*oth)]] if oth[1] else []) + ([["Level not sent (older versions)", f"{ns[0]:,}", f"{ns[1]:,}", P_(*ns)]] if ns[1] else [])
         tw, tt = sum(x[0] for x in g) + oth[0] + ns[0], sum(x[1] for x in g) + oth[1] + ns[1]

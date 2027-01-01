@@ -799,7 +799,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             x_ = _wk.setdefault(_KN.get(d_, "Type not sent (older versions)"), [0, 0]); x_[1] += int(n_); x_[0] += int(n_) if o_ == "win" else 0
         _tm = re.search(r"<template class='lvt' data-t='Win rate by level'>(.*?)</template>", _s0, re.S)
         _tots = re.findall(r"<tr class='rwtot'>(.*?)</tr>", _tm.group(1)) if _tm else []
-        _need = ["Easy", "Normal", "Hard", "Super Hard", "Recipe", "Mystery", "Lock", "Ice", "Beaker Blitz", "Cork Frenzy", "Slide & Solve", "Bubble Burst"]   # Guy, Dec 9: "Be thorough": every type always listed, Hard and Super Hard apart
+        _need = ["Easy", "Normal", "Hard", "Super Hard", "Recipe", "Mystery", "Lock", "Ice", "Beaker Blitz", "Cork Frenzy", "Slide & Solve", "Bubble Burst", "Scratch-Off"]   # Guy, Dec 9: "Be thorough": every type always listed, Hard and Super Hard apart
         C.true("Win rate pop-up: difficulty, special levels and bonus rounds on top; difficulty total = level table total", bool(_tm) and _tm.group(1).find("Win rate by level type") >= 0 and len(_tots) == 4 and _tots[0] == _tots[3] and all(n in (_r or {}) for n in _need),
                f"{len(_tots)} tables, missing {[n for n in _need if n not in (_r or {})]}")
         _TN = {"recipe": "Recipe", "mystery": "Mystery", "lock": "Lock", "ice": "Ice", "plain": "Plain (none of these)"}; _wt = {}
@@ -810,7 +810,7 @@ def _check_game(C, page, keys, today, G, on_sale):
         for g_, (w_, n_) in _wt.items():
             C.same(f"Win rate pop-up special {g_}: tries", _i((_r or {}).get(g_, ["0", "0"])[1]), n_, wobble(n_))
             C.same(f"Win rate pop-up special {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
-        _BN = {"speed_round": "Beaker Blitz", "cork_frenzy": "Cork Frenzy", "slide_round": "Slide & Solve", "bubble_burst": "Bubble Burst"}; _bp = {}
+        _BN = {"speed_round": "Beaker Blitz", "cork_frenzy": "Cork Frenzy", "slide_round": "Slide & Solve", "bubble_burst": "Bubble Burst", "scratch_ticket": "Scratch-Off"}; _bp = {}
         for (e_,), (n_,) in run(d7, ["eventName"], ["eventCount"], AND(wk, among("eventName", list(_BN)))):
             _bp[_BN[e_]] = _bp.get(_BN[e_], 0) + int(n_)
         for g_, n_ in _bp.items():

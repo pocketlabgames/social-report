@@ -232,8 +232,8 @@ class Cards:
         k1, k2 = [row(n, z) for n, z in tally(B.get("winkd"), KN).items() if z[1]], [row(n, z) for n, z in tally(B.get("winty"), TN).items() if z[1]]
         o += (sec("Difficulty") + hb(k1, 100) if k1 else "") + (sec("Special levels") + hb(k2, 100) if k2 else "") + ("" if k1 or k2 else note("Nothing yet."))
         o += "</section><section class='gtb' data-n='Bonus rounds'>"
-        bn = tally(B.get("bonus"), {"cork_frenzy": "Cork Frenzy", "bubble_burst": "Bubble Burst", "speed_round": "Beaker Blitz", "slide_round": "Slide & Solve"})
-        o += (hb([row(n, z, "rounds") for n, z in sorted(bn.items(), key=lambda z: -(z[1][0] / z[1][1] if z[1][1] else 0)) if z[1]], 100) if any(z[1] for z in bn.values()) else note("None played.")) + note("Bonus rounds don't count in the win rate.") + "</section>"
+        bn = tally(B.get("bonus"), {"cork_frenzy": "Cork Frenzy", "bubble_burst": "Bubble Burst", "speed_round": "Beaker Blitz", "slide_round": "Slide & Solve", "scratch_ticket": "Scratch-Off"})
+        o += hb([row(n, z, "rounds") if z[1] else [n, 0, "—", "not played yet"] for n, z in sorted(bn.items(), key=lambda z: (not z[1][1], -(z[1][0] / z[1][1] if z[1][1] else 0)))], 100) + note("Bonus rounds don't count in the win rate.") + "</section>"
         sm = x[2].split(" · ")[0]
         return x[0], (sm + " in the end" if "levels won" in sm and "first" not in sm else sm) + (f" · {pc(tw, tt)} of single tries" if "levels won" in sm else ""), None, "Win rate", o
 

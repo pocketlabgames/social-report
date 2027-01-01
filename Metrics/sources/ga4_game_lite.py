@@ -774,7 +774,7 @@ def fetch(keys_dir, today):
             (["eventName", "customEvent:placement"], _e, INN("eventName", ["rewarded_offer_shown", "rewarded_watched", "rewarded_unavailable"])), ([], ["totalUsers"], ev("rewarded_watched")),
             (["customEvent:placement"], _e, ev("ad_revenue"), _rwk), ([_k], _e, ev("share_done")), ([], ["totalUsers"], ev("share_done")), (["customEvent:a"], _e, ev("pack_pill")),
             (["customEvent:a"], ["totalUsers"], ev("pack_pill")), (["customEvent:tp", _o], _e, ev("level_end")), (["appVersion"], _u), ([_k, _o], _e, ev("lv_left")), (["customEvent:type", _o], _e, ev("lv_left")),
-            (["eventName", _o], _e, INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst"])), ([_k], _e, ev("bonus_skip")), (["customEvent:key", _o], _e, ev("lv_left")),
+            (["eventName", _o], _e, INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst", "scratch_ticket"])), ([_k], _e, ev("bonus_skip")), (["customEvent:key", _o], _e, ev("lv_left")),
             (["customEvent:first_try", "customEvent:help"], _e, ev("lv_left")), (["customEvent:first_try"], _e, ev("lv_left"), _skp), ([_k], _e, ev("ad_revenue")), (["customUser:max_level"], _u))])
         players = _p0[0]
         usp = _p0[1]   # Guy, Dec 29 ("add a US players card to the social report"): active players in the United States, each counted once, same test-device rules as every card
@@ -847,7 +847,7 @@ def fetch(keys_dir, today):
         cur = (_try(_cur) or {}) if allv else {}
         wkd = add(q(["customEvent:kind", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])
         wty = add(q(["customEvent:type", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # Guy, Dec 9: "add recipe levels as a type in 1.7.1": lv_left type (save 837) = recipe / mystery / lock / ice / plain
-        bon = add(q(["eventName", "customEvent:outcome"], ["eventCount"], INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst"])), lambda d: d[1] + "|" + d[2])   # Guy, Dec 9: "also account for bonus levels"; outcome from save 837 (1.7.1)
+        bon = add(q(["eventName", "customEvent:outcome"], ["eventCount"], INN("eventName", ["speed_round", "slide_round", "cork_frenzy", "bubble_burst", "scratch_ticket"])), lambda d: d[1] + "|" + d[2])   # Guy, Dec 9: "also account for bonus levels"; outcome from save 837 (1.7.1)
         bsk = add(q(["customEvent:kind"], ["eventCount"], ev("bonus_skip")), lambda d: d[1])   # 2 fields: level + type + outcome went past GA4's 9-field cap   # Guy, Dec 9: "Win Rate by Level Type (easy, hard, puzzle, etc)" on top of the Win rate pop-up
         wlv = add(q(["customEvent:key", "customEvent:outcome"], ["eventCount"], ev("lv_left")), lambda d: d[1] + "|" + d[2])   # tries by level and outcome (lv_left, Dec 5)
         # Guy, Dec 5: first-try win rate (first_try / help arrive as text from save 769, 1.6.5 (171)). GA4 allows 9 fields per question (filters count),
