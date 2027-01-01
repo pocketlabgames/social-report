@@ -209,8 +209,8 @@
 "dl_ads": 44,
 "dl_browse": 3,
 "dl_search": 13,
-"imp_search": 2112,
-"pv_ads": 2908,
+"imp_search": 2118,
+"pv_ads": 2958,
 "pv_browse": 102,
 "pv_other": 1,
 "pv_search": 28
@@ -219,14 +219,19 @@
 "dl_ads": 43,
 "dl_browse": 10,
 "dl_search": 8,
-"imp_search": 2072,
-"pv_ads": 2996,
-"pv_browse": 118,
-"pv_search": 24
+"imp_search": 2080,
+"pv_ads": 3439,
+"pv_browse": 131,
+"pv_search": 25
 },
 "2026-12-31": {
 "dl_ads": 46,
 "dl_browse": 9,
-"dl_search": 6
+"dl_search": 6,
+"imp_search": 1188,
+"pv_ads": 3060,
+"pv_browse": 121,
+"pv_other": 2,
+"pv_search": 14
 }
 }
