@@ -216,8 +216,8 @@ def _check_store(C, page, keys, today):
             C.true(f"Game stats {per}: all-players section found", False); continue
         sec = sec.group(0)
         rw = sum((af.get(d) or {}).get("rewarded", [0])[0] for d in ds); al = sum(sum(v[0] for v in (af.get(d) or {}).values()) for d in ds)
-        m1 = re.search(r"<template class='rwt'><table.*?class='rwtot'>(?:<td[^>]*>.*?</td>){4}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
-        m2 = re.search(r"data-t='Ads by type'><table.*?class='rwtot'>(?:<td[^>]*>.*?</td>){3}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
+        m1 = re.search(r"<template class='rwt'>(?:(?!</template>).)*?class='rwtot'>(?:<td[^>]*>.*?</td>){4}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
+        m2 = re.search(r"data-t='Ads by type'>(?:(?!</template>).)*?class='rwtot'>(?:<td[^>]*>.*?</td>){3}<td class='cmnn'>(?:\$([\d,.]+)|&lt;\$0\.01)</td>", sec, re.S)
         for nm, m, val in ((f"Reward videos by type income ({per})", m1, rw), (f"Ads by type income ({per})", m2, al)):
             if m:
                 C.same(nm + " = AdMob, every network", float((m.group(1) or "0").replace(",", "")), round(val, 2), 0.03, ADG if td in ds else 0)   # Dec 3: AdMob keeps adding to today between build and check ($0.44 -> $0.51 in 7 min)
@@ -323,7 +323,8 @@ def _check_game(C, page, keys, today, G, on_sale):
     outcome = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:outcome"], ["eventCount"], AND(wk, has("eventName", "lv_left"))) if r[0][0] not in ("(not set)", "")}   # Dec 5: win rate per try (lv_left)
     kind = {r[0][0]: int(r[1][0]) for r in run(d7, ["customEvent:kind"], ["eventCount"], AND(wk, has("eventName", "ad_shown"))) if r[0][0] not in ("(not set)", "rewarded")}
     kind["rewarded"] = one(d7, metrics=("eventCount",), flt=AND(wk, has("eventName", "rewarded_watched")))   # Guy, Nov 30: reward videos = finished
-    parse = lambda blk: {html.unescape(l): (html.unescape(v), html.unescape(n)) for v, l, n in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>(?:<em class='gcmp[^']*'>.*?</em>)?(?:<i class='gab'>.*?</i>)?</div>", blk)}   # Dec 7: 1.6.5+ cards carry a Classic/Tougher line
+    # Guy, Dec 31: cards have shorter text; the counts behind each one travel in its pop-up (data-f), and the line on the card is only used when a card has none
+    parse = lambda blk: {html.unescape(l): (html.unescape(v), html.unescape(f or n)) for v, l, n, f in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>(?:<em class='gcmp[^']*'>.*?</em>)?(?:<i class='gab'>.*?</i>)?</div>(?:<template class='(?:lvt|rwt)'[^>]*><b class='gh' data-f='([^']*)'>)?", blk)}   # Dec 7: 1.6.5+ cards carry a Classic/Tougher line
     def seg(i):   # one set of Game stats cards (view-period-players)
         x = page.find(f"id='{i}'"); y = page.find("<div class='gst'", x + 10); z = page.find("</div></div>", x)
         return "" if x < 0 else page[x:min(q for q in (y, z + 12) if q > x)]
@@ -603,14 +604,13 @@ def _check_game(C, page, keys, today, G, on_sale):
     C.same("Super Stir uses (tutorial left out)", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) Stir"), _sup["super_stir"], wobble(_sup["super_stir"]))
     C.same("Super Solve uses (tutorial left out)", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) Solve"), _sup["super_solve"], wobble(_sup["super_solve"]))
     C.same("Players who used Super Stir / Solve", n1(tile("Super Stir / Solve uses")[1], r"([\d,]+) player"), _supu, max(1, wobble(_supu)))
-    C.same("Ad views per player: between-level ads = the game's", n1(tile("Ad views per player")[1], r"([\d,]+) between"), sum(v for k, v in kind.items() if k != "rewarded"), max(2, wobble(sum(v for k, v in kind.items() if k != "rewarded"))))   # Dec 12: was ±0.3 on the ratio
+    # Dec 31: between-level ads on all versions = AdMob's count (checked below with the reward videos), like the pop-up and the day chart   # Dec 12: was ±0.3 on the ratio
     # Guy, Nov 22 audit: the tile must equal its own listed counts / its own listed players (0.7 read as 160/260 = 0.6 before)
     _at = tile("Ad views per player")
     _ap = n1(tile("Active players")[0], r"([\d,]+)")
     _ak = sum(int(x.replace(",", "")) for x in re.findall(r"([\d,]+) (?:between levels|rewarded)", _at[1]))
     C.true("Ad views per player = its listed ads / its listed players", _ap is not None and _num(r"([\d.]+)", _at[0]) == round(_ak / _ap, 1), f"tile {_at[0]}, {_ak} ads, players {_ap}")
     C.same("Rewarded ads = the Reward videos card (AdMob count on all versions)", n1(tile("Ad views per player")[1], r"([\d,]+) rewarded"), n1(tile("Reward videos watched")[0], r"([\d,]+)"), 0)   # Dec 12: one number on both cards
-    C.same("Ads between levels", n1(tile("Ad views per player")[1], r"([\d,]+) between levels"), kind.get("interstitial", 0) + kind.get("rwi", 0), wobble(kind.get("interstitial", 0) + kind.get("rwi", 0)))   # Dec 8: + rwi (rewarded between levels)
     # Guy, Nov 27: "change this card to all reward videos. clicking it shows a pop up with reward video by type, income earned" (own pulls, every placement)
     _rwt = {}
     for (e_, pl_), (n_,) in run(d7, ["eventName", "customEvent:placement"], ["eventCount"], AND(wk, among("eventName", ["rewarded_watched", "rewarded_offer_shown", "rewarded_unavailable"]))):
@@ -623,6 +623,9 @@ def _check_game(C, page, keys, today, G, on_sale):
                          for i in range((dt.date.fromisoformat(G["periods"][t][1]) - dt.date.fromisoformat(G["periods"][t][0])).days + 1))
     _afd = [(d7[0] + dt.timedelta(days=i)).isoformat() for i in range((d7[1] - d7[0]).days + 1)]
     _afs = {f: [sum((_af.get(d) or {}).get(f, [0, 0])[0] for d in _afd), sum((_af.get(d) or {}).get(f, [0, 0])[1] for d in _afd)] for f in {f for d in _afd for f in (_af.get(d) or {})}}
+    _btw = sum(v[1] for f, v in _afs.items() if f != "rewarded")   # Dec 31: own AdMob pull; AdMob still adds to today between build and check
+    _bt0 = n1(tile("Ad views per player")[1], r"([\d,]+) between levels")
+    C.true("Ads between levels = AdMob", _bt0 is not None and -max(1, _btw // 50) <= _btw - _bt0 <= max(5, round(_btw * 0.1), sum((_af.get(today.isoformat()) or {}).get(f, [0, 0])[1] for f in _afs if f != "rewarded")), f"card {_bt0}, AdMob {_btw}")
     _rwi = (_afs.get("rewarded") or [0.0, 0]); _ppa = _rwi[0] / _rwi[1] if _rwi[1] else None; _sh = sum(v[2] for v in _rwt.values())
     mw, mo = sum(v[0] for v in _rwt.values()), sum(v[1] for v in _rwt.values())
     _gsent = lambda: n1(tile("Reward videos watched")[1], r"game sent ([\d,]+)") if "AdMob count" in (tile("Reward videos watched")[1] or "") else n1(tile("Reward videos watched")[0], r"([\d,]+)")   # Dec 12: the card's number is AdMob's on all versions; the game's count is in its line
@@ -742,9 +745,9 @@ def _check_game(C, page, keys, today, G, on_sale):
             return rows, (cl(tt.group(1))[1:] if tt else None)
         _i = lambda x: int(str(x).replace(",", "").replace("$", "") or 0)
         _usd = lambda x: 0.0 if str(x).startswith("<") else float(str(x).replace("$", "").replace(",", "") or 0)
-        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 18, 0)   # Dec 29: + US players; Dec 8: 12 game cards + 3 Apple cards; Dec 12: + Free color pack; Dec 16: + Day-28 return; Dec 28: Returning players in its place
+        C.same("Every Game stats card opens a pop-up", len(re.findall(r"<template class='(?:lvt|rwt)'", _s0)), 18 if "Shares" in tiles else 17, 0)   # Dec 29: + US players; Dec 8: 12 game cards + 3 Apple cards; Dec 12: + Free color pack; Dec 16: + Day-28 return; Dec 28: Returning players in its place
         _r, _t = _pop("Super Stir / Solve by type")   # Guy, Nov 28: "By type of use"
-        C.true("Super pop-up: total = the card, rows add up", bool(_t) and _i(_t[0]) == n1(tile("Super Stir / Solve uses")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values()), f"{_t}")
+        C.true("Super pop-up: total = the card, rows add up", bool(_t) and _i(_t[0]) == sum(_i(x[0]) for x in (_r or {}).values()) and n1(tile("Super Stir / Solve uses")[0], r"([\d,]+)") == _i(_t[0]) - sum(_i(x[0]) for k, x in (_r or {}).items() if k.endswith("Magic")), f"{_t}")   # Dec 31: the card = uses players chose (Magic, given by the game, left out)
         for (e_, k_), n_ in _supk.items():
             nm_ = {"super_stir": "Super Stir", "super_solve": "Super Solve"}[e_] + " · " + ("Type not sent" if k_ in ("", "(not set)") else k_.capitalize())
             C.same(f"Super pop-up {nm_}", _i((_r or {}).get(nm_, ["0"])[0]), n_, wobble(n_))
@@ -817,13 +820,13 @@ def _check_game(C, page, keys, today, G, on_sale):
             C.same(f"Win rate pop-up type {g_}: wins", _i((_r or {}).get(g_, ["0", "0"])[0]), w_, wobble(w_))
         # Ads by type: views = the card; income own pull (ad_revenue by kind)
         _r, _t = _pop("Ads by type")
-        C.true("Ads pop-up: views add up to the card", bool(_t) and _i(_t[0]) == sum(kind.values()) or abs(_i(_t[0] if _t else 0) - sum(kind.values())) <= wobble(sum(kind.values())), f"{_t}")
+        C.true("Ads pop-up: views add up to the card", bool(_t) and _i(_t[0]) == _ak, f"{_t} vs the card's {_ak}")   # Dec 31: card and pop-up both count AdMob's ads (was 300 reward videos on the card, 186 in the pop-up)
         for k_, v_ in _afs.items():   # Guy, Dec 2: income per ad type = AdMob, every network
             nm_ = {"interstitial": "Between levels", "rewarded": "Reward videos"}.get(k_, k_.replace("_", " ").capitalize())
             C.same(f"Ads pop-up {nm_}: income (cents) = AdMob", round(_usd((_r or {}).get(nm_, ["0", "0", "0"])[2]) * 100), round(v_[0] * 100), max(2, round(v_[0] * 5)))
         # Shares by type
         _r, _t = _pop("Shares by type")
-        C.true("Shares pop-up: total = the card", (_t is None and n1(tile("Shares")[0], r"([\d,]+)") == 0) or (bool(_t) and _i(_t[0]) == n1(tile("Shares")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values())), f"{_t}")
+        C.true("Shares pop-up: total = the card", "Shares" not in tiles or (_t is None and n1(tile("Shares")[0], r"([\d,]+)") == 0) or (bool(_t) and _i(_t[0]) == n1(tile("Shares")[0], r"([\d,]+)") == sum(_i(x[0]) for x in (_r or {}).values())), f"{_t}")
         # Purchases by product: Apple sales report (money-cache) units, same days as the card
         _r, _t = _pop("Purchases by product")
         try:
@@ -894,7 +897,7 @@ def _check_game(C, page, keys, today, G, on_sale):
             except Exception as _e:
                 C.true("Downloads chart data readable for the gray-bar check", False, str(_e)[:80])
         C.true("US search terms table fits the pop-up in Safari (no 99%-wide nowrap term column)", "class='cmnt tmtab'" not in page or (".tmtab td.tmt{width:99%" not in page and ".tmtab{width:100%;table-layout:fixed}" in page and "<colgroup>" in page), "term column can push Change past the pop-up edge")
-        _NM = ["Active players", "Day-1 return", "Day-7 return", "Returning players", "US players", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Ad views per player", "Reward videos watched", "Super Stir / Solve uses", "Shares", "Purchases", "Free color pack", "Full reminders", "Sessions per device", "Avg session", "Deletions"]   # Dec 8: + 3 Apple cards
+        _NM = ["Active players", "Returning players", "US players", "Deletions", "Day-1 return", "Day-7 return", "Full reminders", "Opens per player per day", "Win rate", "Typical furthest level", "Reached level 10 on day one", "Avg session", "Super Stir / Solve uses", "Free color pack", "Ad views per player", "Reward videos watched", "Purchases"]   # Dec 31: four groups; Shares shows only when there is one
         _VW = {"all": want, **({"pre": [v for v in want if _ver(v) < (1, 3, 11)]} if G.get("pre") else {}), **({"vf": [v for v in want if (1, 3, 11) <= _ver(v) <= (1, 3, 17)]} if G.get("vf") else {}), **{k: B["vers"] for k, B in (G.get("vx") or {}).items()}}
         C.true("A card set for every version, time and player choice", sorted(_ids) == sorted(f"gst-{v}-{t}-{w}" for v in _VW for t in ("today", "yest", *(("d3",) if _D3 else ()), "d7", "month", "last") for w in ("all", "new")), f"{len(_ids)} sets")
 
@@ -935,13 +938,14 @@ def _check_game(C, page, keys, today, G, on_sale):
                     for d, x in _AU.items():
                         if not (r0 <= d <= r1): continue
                         for k, (a, b, c) in (x.get("s") or {}).items():
+                            if a and b / a > 3600: continue   # Dec 31: over an hour per open = a device left running (Dec 25: 3 opens, 22 hours)
                             ver, dl = k.split("|", 1)
                             if _ain(v, ver) and (w == "all" or r0 <= dl <= r1): S += a; T += b; U += c
                         for k, n in (x.get("d") or {}).items():
                             ver, dl = k.split("|", 1)
                             if _ain(v, ver) and (w == "all" or r0 <= dl <= r1): D += n
                     P = parse(seg(f"gst-{v}-{t}-{w}")); nm = f"{v}/{t}/{w}"
-                    sp, av, de = P.get("Sessions per device", ("", ""))[0], P.get("Avg session", ("", ""))[0], P.get("Deletions", ("", ""))[0]
+                    sp, av, de = P.get("Opens per player per day", ("", ""))[0], P.get("Avg session", ("", ""))[0], P.get("Deletions", ("", ""))[0]
                     if not (S or D):   # Dec 8: no Apple days for these players yet -> the cards use Firebase (sessions, time on screen); Deletions stays Apple-only
                         fs = (((G.get("tiles") or {}).get(v) or {}).get(t + "|" + w) or {}).get("ses") or [0, 0, 0]
                         C.true(f"{nm}: Firebase sessions per player (no Apple days)", sp == (f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—"), f"card {sp}, Firebase {fs}")
@@ -956,7 +960,7 @@ def _check_game(C, page, keys, today, G, on_sale):
                     C.true(f"{nm}: Apple deletions", de == f"{D:,}", f"card {de}, Apple {D}")
         for (v, t), (na, nn, o, kd) in _res.items():
             A, N = parse(seg(f"gst-{v}-{t}-all")), parse(seg(f"gst-{v}-{t}-new")); nm = f"{v}/{t}"
-            _pkn = lambda L: ["Free color pack" if x in ("Turned free color pack off", "Free color pack kept on") else x for x in L]   # Dec 12: the free pack card's name changes once 1.7.3 data arrives
+            _pkn = lambda L: ["Free color pack" if x == "Turned free color pack off" else x for x in L if x != "Shares"]   # Dec 12: the free pack card's name changes once 1.7.3 data arrives
             C.true(f"{nm}: the same cards in the same order", _pkn(A) == _NM and _pkn(N) == ["New players"] + _NM[1:], f"{list(A)} / {list(N)}")
             g = lambda T, l: T.get(l, ("", ""))
             mvn = lambda x: max(3, wobble(x))
@@ -990,8 +994,12 @@ def _check_game(C, page, keys, today, G, on_sale):
             if "returning" in _rp[1]:
                 _rk, _rw, _rx = n1(_rp[1], r"^([\d,]+) returning"), n1(_rp[1], r"([\d,]+) new"), n1(_rp[1], r"([\d,]+) never started") or 0
                 _ra = n1(g(A, "Active players")[0], r"([\d,]+)")
-                C.true(f"{nm}: returning + new = active players", _rk + _rw + _rx == _ra and _rw == n1(g(A, "Active players")[1], r"([\d,]+) new") and abs(_rk / _ra * 100 - float(_rp[0].rstrip("%"))) <= 0.06, f"{_rp} vs {_ra} active")
+                C.true(f"{nm}: returning + new = active players", _rk + _rw + _rx == _ra and _rw == n1(g(A, "Active players")[1], r"([\d,]+) new"), f"{_rp} vs {_ra} active")
                 C.true(f"{nm}: same Returning card for All and New players", g(N, "Returning players") == _rp, f"{_rp} / {g(N, 'Returning players')}")
+                _vd = (G.get("daily") or {}) if v == "all" else {d: {"players": x[0], "fresh": x[1]} for d, x in ((G.get("vdaily") or {}).get(v) or {}).items()}   # Dec 31: the % = an average day
+                _vs = [_vd[d] for d in _vd if G["periods"][t][0] <= d <= G["periods"][t][1] and _vd[d].get("players")]; _vn = sum(d["players"] for d in _vs)
+                if _vn:
+                    C.true(f"{nm}: Returning players % = the average day", abs((_vn - sum(d.get("fresh", 0) for d in _vs)) / _vn * 100 - float(_rp[0].rstrip("%"))) <= (3 if _tdy or t == "yest" else 1.5), f"{_rp[0]} vs {_vn} player days")
             _up = g(A, "US players")   # Guy, Dec 29: never more than the active players, same card for All and New players
             if "active players" in _up[1]:
                 C.true(f"{nm}: US players within active players", n1(_up[0], r"([\d,]+)") <= n1(g(A, "Active players")[0], r"([\d,]+)") and (n1(_up[1], r"([\d,]+) returning") or 0) <= n1(_up[0], r"([\d,]+)") and g(N, "US players") == _up, f"{_up}")
@@ -1085,7 +1093,7 @@ def _check_game(C, page, keys, today, G, on_sale):
     _rt = page[page.find("<template id='ascret'>"):page.find("</template>", page.find("<template id='ascret'>"))] if "<template id='ascret'>" in page else ""
     _rv = {html.unescape(l): html.unescape(v) for v, l in re.findall(r"<div class='at'><b>([^<]*)</b><span>([^<]*)</span>", _rt)}
     _gv = parse(seg("gst-all-d7-all"))
-    for _k in ("Sessions per device", "Avg session", "Deletions"):
+    for _k in ("Opens per player per day", "Avg session", "Deletions"):
         if _k in _rv and _k in _gv:
             C.true(f"Retention card {_k} = Game stats Last 7 days", _rv[_k] == html.unescape(_gv[_k][0]), f"{_rv[_k]} vs {_gv[_k][0]}")
     C.same("Players per day, today's 'not in Firebase yet' = the Today card's", (X.get("late") or [0])[-1] if X["labels"] else None, _tcl, 0)

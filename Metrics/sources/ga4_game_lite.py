@@ -1144,6 +1144,21 @@ def fetch(keys_dir, today):
         for _xk in ("v1_6_5", "v1_6_8"):   # Guy, Dec 5: "show the a/b group split on anything 1.6.x" (cards + pop-ups, both pages); difficulty test = 1.6.5 to 1.6.7 and 1.6.8+ cards
             if _xk in J:
                 TL.update({_xk + g: ex.submit(tiles, J[_xk][0], False, J[_xk][1], J[_xk][2], DAB_(g)) for g in ("ABC" if _xk == "v1_6_8" else "AB")})   # Guy, Dec 8: group C (SAJ) on 1.6.8+   # Guy, Dec 5: "split by difficulty group"
+        # Guy, Dec 31 (Game stats pop-ups: players per day, split into returning and first day, for every version group): one question per group, same filters as its cards
+        def vday(vs, since):
+            o = {}
+            a = max(since, min(x for _, x, _ in PER))
+            for (d, d0), (n,) in _run(s, {"dateRanges": [{"startDate": a.isoformat(), "endDate": today.isoformat()}], "dimensions": [{"name": "date"}, {"name": "firstSessionDate"}], "metrics": [{"name": "activeUsers"}],
+                                          "dimensionFilter": AND(newer, INN("appVersion", vs)), "limit": 100000}):
+                x = o.setdefault(f"{d[:4]}-{d[4:6]}-{d[6:]}", [0, 0]); x[0] += int(n); x[1] += int(n) if d == d0 else 0
+            return o
+        VD = {k: ex.submit(vday, v[0], START if k == "pre" else v[1]) for k, v in J.items()}
+    out["vdaily"] = {}
+    for k, f in VD.items():
+        try:
+            out["vdaily"][k] = f.result()
+        except Exception as x:   # the pop-ups just show no daily bars for that group
+            print(f"PLAYERS PER DAY {k} SKIPPED: {str(x)[:120]}", flush=True)
     out["quiet"] = {k: f.result() for k, f in Q.items()}
     out["d1ab"] = {g: f.result() for g, f in DAB.items()}
     out["d1dab"] = {g: f.result() for g, f in DAB65.items()}

@@ -12,6 +12,7 @@ snapshot per day from social-stats-history.json. Chart style = memory note socia
 import math
 import datetime as dt
 import html
+import gamecards   # Dec 31 (Guy): Game stats cards and pop-ups
 import preview_page as preview_pill
 import retpop   # Dec 5 (Guy): search terms in the ratings pop-up + retention pop-up on the D-1 badge
 import json
@@ -1639,12 +1640,12 @@ def game_section():
 
     def ad_pop(B, n, inc, whole):   # Dec 2: income = AdMob's earnings by ad type (every ad network), not the game's own values
         kd = B.get("kind") or {}
-        nm = {"interstitial": "Between levels", "rewarded": "Reward videos", "rwi": "Between levels (rewarded)"}
+        nm = {"interstitial": "Between levels", "rewarded": "Reward videos", "rwi": "Between levels (rewarded)", "rewarded_interstitial": "Between levels (rewarded)"}
         ks = sorted(set(kd) | set(inc), key=lambda k: -kd.get(k, 0))
         usd = lambda v: f"${v:,.2f}" if v >= 0.005 or v == 0 else "&lt;$0.01"
         rows = [[e(nm.get(k, NAME_(k))), f"{kd.get(k, 0):,}", f"{kd.get(k, 0) / n:.1f}" if n else "—", usd(inc.get(k, 0))] for k in ks if kd.get(k, 0) or inc.get(k, 0)]
         T = sum(kd.values())
-        return tbl(["Type", "Views", "Per player", "Income"], rows, ["Total", f"{T:,}", f"{T / n:.1f}" if n else "—", usd(sum(inc.values()))], "Views = sent by the game (reward videos = finished). Income = AdMob's earnings for these days (every ad network, AdMob's own day)" + (" in full." if whole else ", this group's share of the ads shown."))
+        return tbl(["Type", "Views", "Per player", "Income"], rows, ["Total", f"{T:,}", f"{T / n:.1f}" if n else "—", usd(sum(inc.values()))], ("Views = ads AdMob counted" if whole else "Views = sent by the game (reward videos = finished)") + ". Income = AdMob's earnings for these days (every ad network, AdMob's own day)" + (" in full." if whole else ", this group's share of the ads shown."))
 
     def sup_pop(B):   # Guy, Nov 28: "By type of use" = the kind the game sends with each use (free, paid, video, daily, pack)
         K = B.get("supk") or {}
@@ -1690,10 +1691,12 @@ def game_section():
                   "A free color pack level lends one locked pack for that level (from level 15, every 4 to 7 levels, Easy and Normal). "
                   "Counted from Dec 12, the day Google Analytics started keeping these fields (earlier days show 0). Won and left: 1.7.3 and newer (the game didn't record the switch at the end of a level before), "
                   "so older versions show —. Left includes skipped levels.")
-        if fn:
-            return (f"{f1 / fn * 100:.0f}%", "Free color pack kept on", f"{f1:,} of {fn:,} free pack wins had it on · {pl(us.get('off', 0))} turned it off", pop, "Free color pack levels")
         return (f"{us.get('off', 0):,}", "Turned free color pack off", f"players · {tk.get('off', 0):,} taps · {pl(us.get('on', 0))} turned it back on", pop, "Free color pack levels")
 
+    INC = {}
+    def _inview(view, ver):   # moved up for the cards (same rule as before)
+        return _INV(view, ver)
+    GCX = gamecards.Cards(G, MONEY, INSTALLS, _usage(), _inview, purch, today, late=(G.get("late") or [None, 0])[1], us_first=USST.get("first") if USST.get("states") else None)   # Guy, Dec 31: new card look and pop-ups (gamecards.py)
     def mk_tiles(view, per, who):   # Guy, Nov 25: "clean up the section to make the cards and data consistent": 12 cards, each = number, name, one short line; every card covers the same players and the same days
         B = ((G.get("tiles") or {}).get(view) or {}).get(per + "|" + who) or {}
         pl = lambda n: f"{n:,} player{'' if n == 1 else 's'}"
@@ -1720,7 +1723,8 @@ def game_section():
             if k_ is None or not a_:
                 return ("—", "Returning players", "no players yet" if k_ is not None else "loads with the next game stats", tbl([], []), "Returning and new players")
             x_ = max(0, a_ - k_ - w_)   # first day in these days, but never started level 1: not on the "new" count
-            return (f"{k_ / a_ * 100:.1f}%", "Returning players", f"{k_:,} returning · {w_:,} new" + (f" · {x_:,} never started level 1" if x_ else ""),
+            s_ = GCX.share(view, per)   # Guy, Dec 31: share on an average day (was returning / everyone in the period, which drops just because a longer range is picked)
+            return (f"{s_:.0f}%" if s_ is not None else f"{k_ / a_ * 100:.1f}%", "Returning players", f"{k_:,} returning · {w_:,} new" + (f" · {x_:,} never started level 1" if x_ else ""),
                     tbl(["Players", "Count", "%"], [["Returning", f"{k_:,}", P1_(k_, a_)], ["New", f"{w_:,}", P1_(w_, a_)]] + ([["New, never started level 1", f"{x_:,}", P1_(x_, a_)]] if x_ else []), ["Active players", f"{a_:,}", "100%"],
                         "Returning = active in these days and first opened the game before them. New = first opened it in these days."), "Returning and new players")
         def us_tile():   # Guy, Dec 29: "add a US players card to the social report"
@@ -1747,13 +1751,15 @@ def game_section():
                     x = af.setdefault(f, [0.0, 0]); x[0] += u; x[1] += c
         ac, aa = B.get("adcnt") or {}, ALLB_.get("adcnt") or {}
         inc = {f: v[0] * (1 if B is ALLB_ else (ac.get(f, 0) / aa[f] if aa.get(f) else 0)) for f, v in af.items()}   # a version / new players: their share of the ads the game saw
-        whole = B is ALLB_
+        whole = B is ALLB_; INC[(view, per, who)] = inc
         rwa = af.get("rewarded") or [0.0, 0]; per_ad = rwa[0] / rwa[1] if rwa[1] else None
         # Guy, Dec 5: "86 active players today and only 6 videos watched" -> Today/Yesterday, all versions + all players: AdMob's videos shown (every network, near real time); GA4's watched events arrive a day or two late
         # Guy, Dec 12 ("review every metric"): every period, not just Today/Yesterday, so the card = the Rewarded videos per day chart = the preview pill
         amv = int(rwa[1]) if whole and who != "new" and r and any(r[0] <= d <= r[1] for d in MONEY) else None
         rwn = amv if amv is not None else kd.get("rewarded", 0)   # the Ad views card's rewarded part = the Reward videos card
-        ads = sum(v for k, v in kd.items() if k != "rewarded") + rwn
+        # Guy, Dec 31 (card 300 reward videos, its pop-up 186): all versions, all players: card, pop-up and day chart all count ads the way AdMob does, both types
+        kd = {**{k: v for k, v in kd.items() if k != "rewarded"}, "rewarded": rwn} if amv is None else {f: int(v[1]) for f, v in af.items()}
+        ads = sum(kd.values()); B = {**B, "kind": kd}
         return [(f"{n:,}", "New players" if who == "new" else "Active players", (f"of {B.get('other', 0) + rcx:,} active players" if who == "new" else f"{nw:,} new") + late,
                  tbl(["Version", "Players"], [[e(k), f"{c:,}"] for k, c in sorted((B.get("curver") or B.get("byver") or {}).items(), key=lambda x: [int(p) if p.isdigit() else 0 for p in x[0].split(".")], reverse=True) if c], None,
                      ("Each player counts once, under the newest version they played in these days." if B.get("curver") else   # Guy, Dec 31: "only count what version they are on now"
@@ -1767,7 +1773,7 @@ def game_section():
                 (f"{ads / n:.1f}" if n else "—", "Ad views per player", f"{ads - rwn:,} between levels · {rwn:,} rewarded" if n else "no players yet", ad_pop(B, n, inc, whole), "Ads by type"),
                 ((f"{amv:,}", "Reward videos watched", f"AdMob count · game sent {B.get('watched', 0):,} so far · of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad, amv)) if amv is not None else
                  (f"{B.get('watched', 0):,}", "Reward videos watched", f"of {B.get('offers', 0):,} offers · {B.get('missed', 0):,} missed · {pl(B.get('watchu', 0))}", rw_pop(B, inc.get("rewarded", 0.0), per_ad))),
-                (f"{B.get('stir', 0) + B.get('solve', 0):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
+                (f"{B.get('stir', 0) + B.get('solve', 0) - sum(c for k, c in (B.get('supk') or {}).items() if k.endswith('|magic')):,}", "Super Stir / Solve uses", f"{B.get('stir', 0):,} Stir · {B.get('solve', 0):,} Solve · {pl(B.get('superu', 0))}", sup_pop(B), "Super Stir / Solve by type"),
                 (f"{B.get('shares', 0):,}", "Shares", f"by {pl(B.get('shareu', 0))}", tbl(["What was shared", "Shares"], [[e(NAME_(k)), f"{c:,}"] for k, c in sorted((B.get("shkind") or {}).items(), key=lambda x: -x[1]) if c], ["Total", f"{B.get('shares', 0):,}"]), "Shares by type"),
                 (f"{buy:,}" if (RCTX or MONEY) else "—", "Purchases", "all versions and players" if (RCTX or MONEY) else "App Store and RevenueCat not loaded", buy_pop(r), "Purchases by product"),
                 pack_tile(B),
@@ -1806,14 +1812,14 @@ def game_section():
             line = "<i class='gab'>" + " · ".join(f"{NM[g]} {e(Y[g][0])}" for g in GS) + "</i>"
             tab = ("<table class='cmnt abtab'><tr class='rwh'><td>Difficulty</td><td>" + e(x[1]) + "</td><td></td></tr>"
                    + "".join(f"<tr><td class='cmnm'>{g} · {NM[g]}</td><td><b>{e(Y[g][0])}</b></td><td>{e(Y[g][2])}</td></tr>" for g in GS)
-                   + "</table><p class='cmne'>Difficulty test: A · Classic = existing difficulty, B · Tougher = increased difficulty" + (", C · SAJ = SAJ economy" if "C" in GS else "") + ". Players with no group are only in the main number.</p>")
+                   + "</table><p class='cmne'>Difficulty test: A · Classic = existing difficulty, B · Tougher = increased difficulty" + (", C · SAJ = SAJ economy" if "C" in GS else "") + ". Players with no group are only in the main number.</p><!--ab-->")
             out.append((x[0], x[1], x[2], line) + ((tab + x[3],) + tuple(x[4:]) if len(x) > 3 else (tab,)))
         return out
 
     AU = _usage()
     _vt = lambda x: tuple(int(p) if p.isdigit() else 0 for p in str(x).split("."))
     _vf_lo = min((_vt(x) for x in ((G.get("vf") or {}).get("vers") or [])), default=None)
-    def _inview(view, ver):   # the same version groups as the drop-down
+    def _INV(view, ver):   # the same version groups as the drop-down
         if view == "all":
             return True
         if not ver:
@@ -1836,7 +1842,7 @@ def game_section():
             s_ = t_ = u_ = d_ = 0
             for k, (a, b, c) in (AU[d].get("s") or {}).items():
                 v, dl = k.split("|", 1)
-                if _inview(view, v) and (who != "new" or (dl and r[0] <= dl <= r[1])):
+                if gamecards.ok_open(a, b) and _inview(view, v) and (who != "new" or (dl and r[0] <= dl <= r[1])):
                     s_ += a; t_ += b; u_ += c
             for k, n in (AU[d].get("d") or {}).items():
                 v, dl = k.split("|", 1)
@@ -1851,7 +1857,7 @@ def game_section():
         md = lambda d: dt.date.fromisoformat(d).strftime("%b %-d")
         span = (md(days[0]) + ("" if days[0] == days[-1] else "–" + dt.date.fromisoformat(days[-1]).strftime("%-d" if days[0][:7] == days[-1][:7] else "%b %-d"))) if days else ""
         nw = " · downloaded in these days" if who == "new" else ""
-        pop = tbl(["Day", "Sessions per device", "Avg session (min)", "Deletions"], rows,
+        pop = tbl(["Day", "Opens per player per day", "Avg session (min)", "Deletions"], rows,
                   ["Total", f"{S / U:.1f}" if U else "—", f"{T / S / 60:.1f}" if S else "—", f"{D:,}"] if rows else None,
                   "From Apple's App Analytics (only devices that share analytics with developers), 2–3 days late, so the newest days are missing. Version = the version that was open or deleted."
                   + (" New = devices that downloaded the game in these days." if who == "new" else ""))
@@ -1860,26 +1866,27 @@ def game_section():
             fsrc = "Firebase " + ("today" if per == "today" else "yesterday" if per == "yest" else "these days") + ("; Apple posts 2–3 days late" if per in ("today", "yest", "d3") else "")
             fpop = tbl(["Source", "Sessions", "Players", "Foreground time"], [["Firebase", f"{fs[0]:,}", f"{fs[2]:,}", f"{fs[1] / 60:,.0f} min"]] if fs[0] else [],
                        None, "Apple hasn't posted these days yet (2–3 days late), so these two cards use Firebase: a session = the game in use, ending after 30 minutes away; time = time on screen. Apple counts each app open, so its numbers run a little different. Deletions: only Apple sees them; Firebase can't on iPhone.")
-            return [(f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—", "Sessions per device", (f"sessions per player · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
+            return [(f"{fs[0] / fs[2]:.1f}" if fs[2] and fs[0] else "—", "Opens per player per day", (f"sessions per player · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
                     (f"{fs[1] / fs[0] / 60:.1f} min" if fs[0] else "—", "Avg session", (f"time on screen per session · {fsrc}" if fs[0] else late) + (" · new players" if who == "new" else ""), fpop, "Sessions and time on Firebase"),
                     ("—", "Deletions", "only Apple counts deletions, 2–3 days late; none of these days yet", pop, "Apple app use by day")]
-        out = [(f"{S / U:.1f}" if U else "—", "Sessions per device", f"app opens per active device per day · Apple, {span}{nw}", pop, "Apple app use by day"),
+        out = [(f"{S / U:.1f}" if U else "—", "Opens per player per day", f"app opens per active device per day · Apple, {span}{nw}", pop, "Apple app use by day"),
                (f"{T / S / 60:.1f} min" if S else "—", "Avg session", f"time per app open · Apple, {span}{nw}", pop, "Apple app use by day"),
                (f"{D:,}", "Deletions", f"Apple's count, {span}; misses many devices{nw}", pop, "Apple app use by day")]
         if (view, per, who) == ("all", "d7", "all"):
             APPLE7.update({x[1]: x[:3] for x in out})
         return out
-    tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (grid(ab_tiles(v, t, w) + apple_tiles(v, t, w)) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
-    tiles_html += (f"<style>{CMAP_CSS} .gt.rwc{{cursor:pointer}} .gt .gab{{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}} .abtab{{margin-bottom:6px}} .gt.rwc span{{text-decoration:underline dotted;text-underline-offset:3px}} .rwtab td{{white-space:nowrap}} .rwtab tr.rwh td{{color:var(--muted);font-size:13px}} .rwtot td{{font-weight:600}} #rwbody{{overflow-x:auto}} .rwtab td.cmnm{{white-space:normal}} @media (max-width:500px){{.rwtab td{{padding-left:5px;padding-right:5px;font-size:13px}} .lvb{{width:60px!important}}}} .lvb{{width:90px}} .lvb i{{display:block;height:10px;border-radius:3px;background:#12A4A4;min-width:2px}}</style>"
+    tiles_html = "".join(f"<div class='gst' id='gst-{v}-{t}-{w}'{'' if (v, t, w) == ('all', 'd7', 'all') else ' hidden'}>" + (GCX.draw(v, t, w, ab_tiles(v, t, w) + apple_tiles(v, t, w), INC.get((v, t, w)) or {}) if t in RGS else "<p class='sub gempty'>Game stats start Nov 1, 2026.</p>") + "</div>" for v in VIEWS for t, _ in PERS for w in ("all", "new"))
+    tiles_html += (f"<style>{CMAP_CSS} {gamecards.CSS} .gt.rwc{{cursor:pointer}} .gt .gab{{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}} .abtab{{margin-bottom:6px}} .gt.rwc span{{text-decoration:underline dotted;text-underline-offset:3px}} .rwtab td{{white-space:nowrap}} .rwtab tr.rwh td{{color:var(--muted);font-size:13px}} .rwtot td{{font-weight:600}} #rwbody{{overflow-x:auto}} .rwtab td.cmnm{{white-space:normal}} @media (max-width:500px){{.rwtab td{{padding-left:5px;padding-right:5px;font-size:13px}} .lvb{{width:60px!important}}}} .lvb{{width:90px}} .lvb i{{display:block;height:10px;border-radius:3px;background:#12A4A4;min-width:2px}}</style>"
                    "<div class='cmo' id='rwpop' hidden><div class='cmc' style='max-width:560px'><button class='cmx' id='rwx' aria-label='Close'>×</button><div class='cmh'><h2 id='rwh2'>Reward videos by type</h2><small id='rwsub'></small></div><div id='rwbody'></div></div></div>"
+                   "<script>" + gamecards.JS + "</script>"
                    """<script>(() => { const ov = document.getElementById('rwpop'); if (!ov) return;
   const close = () => { ov.hidden = true; document.body.style.overflow = ''; };
   document.getElementById('rwx').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) close(); });
   document.querySelectorAll('template.rwt, template.lvt').forEach(t => { const c = t.previousElementSibling; if (!c) return; c.classList.add('rwc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
-    const open = () => { const g = c.closest('.gst'); document.getElementById('rwbody').innerHTML = t.innerHTML; document.getElementById('rwh2').textContent = t.dataset.t || 'Reward videos by type';
+    const open = () => { const g = c.closest('.gst'); document.getElementById('rwbody').innerHTML = t.innerHTML; const h = document.querySelector('#rwbody .gh'); document.getElementById('rwh2').textContent = h ? h.textContent : t.dataset.t || 'Reward videos by type';
       const f = [...document.querySelectorAll("select[aria-label='App versions'], #psel, #tsel")].filter(x => x.offsetParent && x.closest('.gcard')).map(x => x.options[x.selectedIndex].text);
-      document.getElementById('rwsub').textContent = f.join(' · '); ov.hidden = false; document.body.style.overflow = 'hidden'; };
+      document.getElementById('rwsub').textContent = f.join(' · '); ov.hidden = false; document.body.style.overflow = 'hidden'; GCDRAW(document.getElementById('rwbody')); };
     c.addEventListener('click', open); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); }); })();</script>""")
     def few_btn(box, keep):   # Guy, Dec 26: version sections show the best 3 + the newest; the button opens the full list. In the short view the highlight goes to the best of the rows on screen
         return f"<button type='button' class='vall' data-box='{box}' data-keep='{html.escape(json.dumps(keep), quote=True)}' aria-expanded='false'>Show all</button>"
@@ -2087,7 +2094,8 @@ def game_section():
     data["wait"] = bool(G.get("_dayold"))   # Guy, Dec 25: today's bar has no game stats yet
     data["late"] = [D[d].get("late", 0) for d in days]
     # Guy, Dec 12: ad views per day = between-level ads (game) + reward videos from AdMob, the same mix as the Ad views and Reward videos cards
-    data["ads"] = [D[d].get("ads", 0) - D[d].get("rwatched", 0) + ((MONEY.get(d) or {}).get("rwd") if (MONEY.get(d) or {}).get("rwd") is not None else D[d].get("rwatched", 0)) for d in days]   # Guy, Dec 12: today's RevenueCat first opens, already in "players" (set at load)
+    _adm = lambda d: int(sum(v[1] for v in ((MONEY.get(d) or {}).get("adf") or {}).values()))   # Guy, Dec 31: AdMob's count of both ad types, like the card
+    data["ads"] = [_adm(d) if (MONEY.get(d) or {}).get("adf") else D[d].get("ads", 0) - D[d].get("rwatched", 0) + ((MONEY.get(d) or {}).get("rwd") if (MONEY.get(d) or {}).get("rwd") is not None else D[d].get("rwatched", 0)) for d in days]   # Guy, Dec 12: today's RevenueCat first opens, already in "players" (set at load)
     funnel = ("<div class='chart' style='height:260px'><canvas id='gfun' role='img' aria-label='How far players get: players who reached each level, split into still playing and quit, with players lost between levels in red'></canvas></div>" if steps else
               f"<p class='sub gempty'>No furthest-level data yet. Bars show once players on released versions send it (Google Analytics needs up to a day).</p>")
     legend = ("<div class='lgs' style='margin-top:6px'><span class='gk'><i style='background:#12A4A4'></i>Still playing</span> <span class='gk'><i style='background:var(--gleft)'></i>Quit (9+ days away)</span></div>" if playing and steps else "")
@@ -2272,8 +2280,8 @@ CMAP_CSS = """
 .cmleg i{display:block;width:140px;height:9px;border-radius:5px}
 .cmreg{border-top:1px solid var(--line);padding:10px 0 6px}
 .cmrh{display:inline-flex;gap:8px;align-items:baseline;font-weight:700;font-size:16px}
-#cmsvg path[data-n],#cmus path{cursor:pointer}
-#cmus{width:100%;height:auto;display:block;margin:8px auto 4px;max-width:820px} #cmus path{stroke:#8a8a8a;stroke-width:1;pointer-events:all} #cmus line{stroke:#8a8a8a;stroke-width:1;pointer-events:none} #cmus text{font-weight:600;pointer-events:none} #cmus .o{fill:var(--ink)}
+#cmsvg path[data-n],.usm path{cursor:pointer}
+.usm{width:100%;height:auto;display:block;margin:8px auto 4px;max-width:820px} .usm path{stroke:#8a8a8a;stroke-width:1;pointer-events:all} .usm line{stroke:#8a8a8a;stroke-width:1;pointer-events:none} .usm text{font-weight:600;pointer-events:none} .usm .o{fill:var(--ink)}
 .usn{display:block;color:var(--muted);font-size:12px;margin:4px 0 8px} .usleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px} .usleg span{display:flex;align-items:center;gap:5px} .usleg i{width:13px;height:13px;border-radius:3px;box-sizing:border-box;border:1px solid #8a8a8a}
 .cmrh small{color:var(--muted);font-weight:500;font-size:13px}
 .cmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px;margin-top:6px;font-size:14px}
@@ -2364,9 +2372,10 @@ CMAP_JS = """
   };
   // Guy, Dec 30 ("add this map to the social report, below the world map and the new countries section"): players by US state. No players = no fill, so it matches the background;
   // yellow, orange, red, dark red = more, the same colors in light and dark mode; every state with players shows its number
-  let usDrawn = false;
-  const usDraw = async () => { const sv = document.getElementById('cmus'); if (!sv || usDrawn) return; usDrawn = true;
+  const usDraw = async sv => { sv = sv && sv.tagName ? sv : document.getElementById('cmus'); if (!sv || sv.dataset.d) return; sv.dataset.d = 1;   // Guy, Dec 31: also drawn in the US players card's pop-up
     try {
+      if (!window.d3) await load('https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js');
+      if (!window.topojson) await load('https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js');
       const u = await fetch('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json').then(r => r.json()), path = d3.geoPath(d3.geoAlbersUsa().scale(1100).translate([425, 280]));
       const F = topojson.feature(u, u.objects.states).features.filter(x => path(x)), V = x => CM_US[x.properties.name] || 0, fill = v => v >= 10 ? '#8c0f1c' : v >= 5 ? '#dc3a22' : v >= 2 ? '#fb8c2e' : '#ffd84d';
       const fs = sv.clientWidth < 560 ? 25 : 17, OUT = {'Rhode Island': ['RI', 236], 'Massachusetts': ['MA', 168], 'Connecticut': ['CT', 202], 'New Jersey': ['NJ', 270], 'Delaware': ['DE', 304], 'Maryland': ['MD', 338], 'District of Columbia': ['DC', 372]}, NUDGE = {Florida: [14, 0], Alaska: [0, -6], Louisiana: [-12, 0], Michigan: [14, 26]};
@@ -2415,6 +2424,7 @@ CMAP_JS = """
   db.addEventListener('click', () => { try { localStorage.setItem(DK, sp.value + '|' + sr.value); } catch (e) {} dmark(); });
   sp.addEventListener('change', () => { dlDraw(sp.value); dmark(); });
   sr.addEventListener('change', () => { dlDraw(sp.value); dmark(); }); dmark();
+  window.USMAP = usDraw;
   window.openCMap = () => { ov.hidden = false; document.body.style.overflow = 'hidden'; draw().then(usDraw); if (!dlc) dlDraw(document.getElementById('cmdlp').value); };
   const close = () => { ov.hidden = true; hide(); document.body.style.overflow = ''; };
   document.getElementById('cmx').onclick = close;
@@ -2474,7 +2484,7 @@ def us_map():
     f = dt.date.fromisoformat(USST["first"]); k = USST.get("unknown", 0)
     leg = "".join(f"<span><i style='background:{c}'></i>{t}</span>" for t, c in (("No players", "transparent"), ("1", "#ffd84d"), ("2–4", "#fb8c2e"), ("5–9", "#dc3a22"), ("10+", "#8c0f1c")))
     return (f"<div class='cmreg' id='cmusb'><span class='cmrh'>US players by state <small>{sum(USST['states'].values()):,} players since {f:%b} {f.day}</small></span>"
-            f"<div class='usleg'>{leg}</div><svg id='cmus' viewBox='0 0 900 560' role='img' aria-label='US map of players by state'></svg><small class='usn'>" + (f"{k} more with no state recorded" if k else "") + "</small></div>")
+            f"<div class='usleg'>{leg}</div><svg id='cmus' class='usm' viewBox='0 0 900 560' role='img' aria-label='US map of players by state'></svg><small class='usn'>" + (f"{k} more with no state recorded" if k else "") + "</small></div>")
 
 
 def cmap_html():
@@ -2597,9 +2607,9 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         if RET.get("d28") is not None:   # Guy, Dec 16: Day-28 return (came back on day 28 itself), same method as Day-1 / Day-7
             tiles.append((f"{RET['d28']:.1f}%", "Day-28 return", f"of {int(RET.get('d28_n') or 0):,} new players came back on day 28 (Firebase) · {WIL_(round(RET['d28'] * (RET.get('d28_n') or 0) / 100), RET.get('d28_n') or 0)}"))
         if APPLE7:   # Guy, Dec 12 ("review every metric"): the same three numbers as Game stats, All versions, Last 7 days
-            tiles += [APPLE7[k] for k in ("Sessions per device", "Avg session", "Deletions") if k in APPLE7]
+            tiles += [APPLE7[k] for k in ("Opens per player per day", "Avg session", "Deletions") if k in APPLE7]
         elif ASCR.get("spd") is not None:
-            tiles.append((f"{ASCR['spd']:.1f}", "Sessions per device", f"app opens per active device per day (Apple, {wk})"))
+            tiles.append((f"{ASCR['spd']:.1f}", "Opens per player per day", f"app opens per active device per day (Apple, {wk})"))
         if not APPLE7 and ASCR.get("mins") is not None:
             tiles.append((f"{ASCR['mins']:.1f} min", "Avg session", f"time per app open (Apple, {wk})"))
         if not APPLE7 and ASCR.get("deletes") is not None:
