@@ -1258,18 +1258,15 @@ def run(html_path, keys, G, snap, prev, stale, errors, plats, today=None):
         except Exception as e:
             msg = re.sub(r"(token|key|secret)=[^&\s'\"]+", r"\1=***", f"{type(e).__name__}: {e}", flags=re.I)
             C.fails.append(f"{name} check could not run: {msg}"[:240])
-    try:   # Guy, Dec 3: "new site preview": same page rearranged, so same charts, same D-1, and the pill on the main page
-        pv = open(os.path.join(os.path.dirname(html_path), "Preview.html"), encoding="utf-8").read()
-        C.true("Main page has the New site preview pill", "New site preview</a>" in page, "pill missing")
-        tiles = re.findall(r"<(?:a|div) class='t[^']*'[^>]*><b>([^<]*)</b><span>([^<]*)</span>", pv)
-        C.true("Preview: summary cards", len(tiles) >= 5, f"{tiles}"[:240])
-        d1 = next((v for v, lab in tiles if lab == "Day-1 return"), None)
-        main_d1 = _num(r"([\d.]+)% <small><span class='nf'>day-1 retention", page)
-        C.same("Preview Day-1 card = main page D-1 badge", float(d1.rstrip("%")) if d1 else None, main_d1, 0)
-        cv = lambda h: sorted(set(re.findall(r"<canvas id=[\'\"](\w+)", h)))
-        C.true("Preview has every chart of the main page", cv(pv) == cv(page), f"missing {sorted(set(cv(page)) - set(cv(pv)))}"[:240])
+    try:   # Guy, Jan 1 2027: preview page removed; Game stats under the top card; the pinned card's players = the Today card; visit tracking on the site
+        C.true("No New site preview button", "New site preview" not in page, "still there")
+        _at = [page.find(f"id='{x}'") if f"id='{x}'" in page else page.find(f'id="{x}"') for x in ("sec-game", "sec-ret", "sec-sources", "sec-search", "sec-gained", "sec-videos", "sec-history")]
+        C.true("Sections in the same order as the jump buttons", -1 not in _at and _at == sorted(_at), f"{_at}")
+        _pg, _tg = re.search(r"class='dayp dayg'>Players: <b>([^<]*)</b>", page), re.search(r"id='gst-all-today-all'[^>]*>.*?<b>([^<]*)</b><span>Active players", page, re.S)
+        C.true("Top card players = Today's Active players card", bool(_tg) and (_pg[1] if _pg else "—") == _tg[1], f"{_pg and _pg[1]} vs {_tg and _tg[1]}")
+        if os.environ.get("REPORT_SITE") == "1" or "const MID = " in page: C.true("Visit tracking is on the page", "report_leave" in page, "missing")
     except Exception as e:
-        C.fails.append(f"Preview check could not run: {type(e).__name__}: {e}"[:240])
+        C.fails.append(f"Layout check could not run: {type(e).__name__}: {e}"[:240])
     try:   # Guy, Nov 19: US rating count must match the most common of 5 fresh Apple lookups (Apple's servers disagreed 3 vs 2)
         import collections, time as _t, requests as _rq
         got = []

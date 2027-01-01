@@ -13,7 +13,7 @@ import math
 import datetime as dt
 import html
 import gamecards   # Dec 31 (Guy): Game stats cards and pop-ups
-import preview_page as preview_pill
+import usetrack
 import retpop   # Dec 5 (Guy): search terms in the ratings pop-up + retention pop-up on the D-1 badge
 import json
 import os
@@ -2204,7 +2204,7 @@ def game_section():
             f".gt{{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:1px}} .gt b{{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}} "
             f".gctl{{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;vertical-align:middle}} .gctl>*{{margin:0!important}} @media(max-width:640px){{.gctl{{display:flex;margin-top:8px}}}}"
             f".gdef{{font:inherit;font-size:14px;padding:5px 12px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;vertical-align:middle}} .gdef:disabled{{color:var(--muted);cursor:default}} .gcard{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}} @media (max-width:700px){{.gcard{{padding:14px 12px}}}} .gcard .gt{{background:var(--bg);border-color:transparent}} .gst[hidden]{{display:none}} .dv{{margin:4px 0 18px}} .dvg{{margin:10px 0 4px}} .dvh{{font-weight:600;font-size:14px;margin-bottom:3px}} .dvs .dvh{{font-weight:400;padding-left:22px}} .dvr{{display:grid;grid-template-columns:120px 1fr 84px;align-items:center;gap:8px;margin:3px 0}} @media (max-width:700px){{.dvr{{grid-template-columns:92px 1fr 74px}}}} .dvl{{font-size:12px;color:var(--ink2)}} .dvt{{position:relative;height:16px;background:var(--bg);border-radius:4px}} .dvcut{{position:absolute;right:-7px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--ink);line-height:1}} .dvc.open:after{{display:none}} .dvb{{height:100%;border-radius:4px}} .dvb.few{{opacity:.35}} .dvc{{position:absolute;top:7px;height:2px;background:var(--ink)}} .dvc:before,.dvc:after{{content:'';position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}} .dvc:before{{left:0}} .dvc:after{{right:0}} .dvv{{font-weight:600;font-size:14px;line-height:1.1}} .dvv small{{display:block;font-weight:400;font-size:10px;color:var(--muted);white-space:nowrap}} .dve{{position:absolute;left:6px;top:1px;font-size:11px;color:var(--muted)}} .dvx{{position:relative;height:14px;margin:6px 92px 0 128px;font-size:10px;color:var(--muted)}} @media (max-width:700px){{.dvx{{margin:6px 82px 0 100px}} .dvx .dvo{{display:none}}}} .dvx span{{position:absolute;transform:translateX(-50%)}} .dvk{{font-size:11px;color:var(--muted);margin:10px 0 0}} .gsel,.psel{{margin-left:8px;font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}} .gt span{{font-size:13px;color:var(--ink2)}} .gt small{{font-size:11px;color:var(--muted);line-height:1.3}} .gcmp{{font-style:normal;font-size:11px;font-weight:600;margin-top:3px}} .gcmp.up{{color:#1a8f4a}} .gcmp.down{{color:#c0392b}} .gcmp.same{{color:var(--muted)}} :root{{--gleft:#c9c7bd}} @media (prefers-color-scheme:dark){{:root{{--gleft:#55544f}}}} .gk{{font-size:12px;color:var(--muted);margin-right:12px;white-space:normal}} .gk i{{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}} @media (max-width:700px){{.gst{{grid-template-columns:1fr 1fr}} .gt b{{font-size:18px}}}}</style>"
-            f"<h2 class='sh' id='sec-game'>Game Analytics</h2><section class='gcard'>{stale_note}<p class='sub' style='margin-top:0'>From Firebase (Google Analytics). <span class='gctl'>{gsel_html}</span></p><h3 class='sh3'>Game stats</h3>{tiles_html}{quiet_html}{d1v_html}"   # Guy, Nov 16: one header, one note, one filter for all game charts; no descriptions under chart titles
+            f"<h2 class='sh' id='sec-game'>Game Analytics</h2><section class='gcard'>{stale_note}<p class='sub' style='margin-top:0'>From Firebase (Google Analytics). <span class='gctl'>{gsel_html}</span></p><h3 class='sh3'>Game stats</h3>{tiles_html}{quiet_html}<span id='sec-ret'></span>{d1v_html}"   # Guy, Nov 16: one header, one note, one filter for all game charts; no descriptions under chart titles
             f"<h3 class='sh3'>How far players get</h3><p class='sub'>Every player since Nov 1 (or since the version came out). Follows the version drop-down only; the Typical furthest level card covers the chosen days.</p>{legend}{funnel}{rewarded}{winrate}"   # Guy, Dec 2: "Did 1.3.20+ help?" removed ("has always and will always look like this")
             f"<h3 class='sh3'>Players per day</h3>"
             f"<div class='chart' style='height:260px'><canvas id='gday' role='img' aria-label='Active players per day on all versions'></canvas></div>{RNG('rngg')}</section>{js}{GSEL_JS if VB else ''}")
@@ -2575,7 +2575,7 @@ def earn_html(money_daily):
             f"<script>const EM = {json.dumps(em, sort_keys=True)};{EARN_JS}</script>")
 
 
-def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist=(), stale=None, day=None, old=None, dry=False, posts_html="", src_html="", week_html="", installs=None, today=None, day_base=None, money=None, money_daily=None, est=None):
+def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist=(), stale=None, day=None, old=None, dry=False, posts_html="", src_html="", game_html="", week_html="", installs=None, today=None, day_base=None, money=None, money_daily=None, est=None):
     e = html.escape
     cols = [{"id": "label", "label": stamp}] + [{"id": p, "label": NAME[p]} for p in PLAT] + [
         {"id": "total", "label": "Total"}, {"id": "best", "label": "Best for ads"}]   # Reddit column paused (Guy, Oct 22)
@@ -2746,7 +2746,13 @@ def write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist
         v3b = {p: (day_base.get(p) or {}).get("views_3s") for p in PLAT} if day_base else {}
         v3parts = " · ".join(f"<span style='color:{COLOR[p]}'>●</span> <span class='nf'>{NAME[p]}</span><span class='ns'>{SHORT[p]}</span> {v3now[p]:,}" + (f" <small>(+{v3now[p] - v3b[p]:,} 24 h)</small>" if v3b.get(p) is not None and v3now[p] - v3b[p] >= 0 else "") for p in sorted(PLAT, key=lambda q: -(v3now[q] or 0)) if v3now[p] is not None)   # most to least
         v3line = f"<div class='dayp day3'>3-second views: {v3parts}</div>" if v3parts else ""
-        inst = v3line + inst
+        _gs = (re.search(r"id='gst-all-today-all'.*?(?=<div class='gst' id=|$)", game_html, re.S) or [""])[0]   # Guy, Jan 1 2027: players in the pinned card, read from Game stats' own Today cards so the two always agree
+        _gc = {n: (v, sm) for v, n, sm in re.findall(r"<div class='gt'><b>(.*?)</b><span>(.*?)</span><small>(.*?)</small>", _gs)}
+        _ga, _gr = _gc.get("Active players", ("—", "")), _gc.get("Returning players", ("—", ""))
+        _gk = re.match(r"([\d,]+) ", _gr[1])
+        gline = "" if _ga[0] == "—" else (f"<div class='dayp dayg'>Players: <b>{_ga[0]}</b> active today" + (f" · <b>{_gk[1]}</b> returning ({_gr[0]})" if _gk and _gr[0] != "—" else "")
+                                          + (f"<span class='pin1'> · <b>{RET['d1']:.1f}%</b> back next day (7 days)</span>" if RET.get("d1") is not None else "") + "</div>")
+        inst = v3line + gline + inst
         updated = re.sub(r",? \d{4} · ", ", ", stamp)   # Guy, Nov 7: moved here from the page title line
         day_html = (f"<div class='day'><div class='dayl'>{head}</div><div class='dayv'>{big} <small>views</small> <small class='sub2'>(last updated: {e(updated)})</small>{sub}</div>"
                     f"<div class='dayr'>{right}</div><div class='dayp dayps'>{parts}</div>{inst}</div>" + PIN_JS)
@@ -2778,10 +2784,10 @@ th{{font-weight:500;color:var(--ink2)}} th.rl{{text-align:left}} thead th{{borde
 @media (max-width:700px){{main{{padding:16px 14px}} h1{{font-size:24px}} .sub{{font-size:14px}} .tw,.ptw,#edit{{display:none}} #m{{display:block}} table.vt th,table.vt td{{padding:5px 3px;font-size:12px}}
 
  table.vt .aw{{display:none}} .vch{{flex-wrap:wrap}} .hs{{display:none}} .hist th,.hist td{{padding:8px 6px}} .chart{{height:260px}} .note{{font-size:12px}} .lgs{{gap:10px 16px}} h2.ph{{margin-top:32px}}}}
-.day{{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l r" "v r" "p r" "t r" "i r" "m r";align-items:start;column-gap:16px;row-gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}}
+.day{{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l r" "v r" "p r" "t r" "g r" "i r" "m r";align-items:start;column-gap:16px;row-gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}}
 .dayv .sub2{{display:block;font-size:13px}} .dayt{{font-size:26px;font-weight:600;color:#5f5e5a;font-variant-numeric:tabular-nums;margin-top:6px;text-align:right}} .dayt small{{font-size:14px;color:var(--muted);font-weight:400}}
-@media (prefers-color-scheme: dark){{.dayt{{color:#a9a89f}}}} .day{{position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.14)}} .day .dayr{{max-height:240px;transition:opacity .2s ease}} .day.pinned .dayr{{max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;border-top-color:transparent}} .day.pinned .dayps,.day.pinned .day3{{display:none}} @media (max-width:700px){{.day .dayps,.day .day3{{display:none}} .day .dayr{{max-height:240px;transition:opacity .2s ease}} .day.pinned .dayr{{max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;border-top-color:transparent}}}} .dayl{{color:var(--ink2);font-weight:500}} .dayl small{{color:var(--muted);font-weight:400;font-size:12px}} .dayl{{grid-area:l}} .dayv{{grid-area:v;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;text-align:left;margin-top:2px;line-height:1.15}}
-.dayr{{grid-area:r;text-align:right;margin-top:2px;align-self:start}} .day .dayp.dayps{{grid-area:p}} .day .dayp.dayi{{grid-area:i}} .day .dayp.day3{{grid-area:t}} .day .dayp.daym{{grid-area:m}} .dayr .dayt{{margin-top:0;line-height:1.15}} .dayr .dayt small{{display:block;font-size:13px}} .dayr .dayt+.dayt{{margin-top:8px}} .day .dayp{{grid-column:auto}} .dayv small{{font-size:14px;color:var(--muted);font-weight:400}}
+@media (prefers-color-scheme: dark){{.dayt{{color:#a9a89f}}}} .day{{position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.14)}} .day .dayr{{max-height:400px;transition:opacity .2s ease}} .day.pinned .dayr{{max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;border-top-color:transparent}} .day.pinned .dayps,.day.pinned .day3{{display:none}} @media (max-width:700px){{.day .dayps,.day .day3{{display:none}} .day .dayr{{max-height:400px;transition:opacity .2s ease}} .day.pinned .dayr{{max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;border-top-color:transparent}}}} .dayl{{color:var(--ink2);font-weight:500}} .dayl small{{color:var(--muted);font-weight:400;font-size:12px}} .dayl{{grid-area:l}} .dayv{{grid-area:v;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;text-align:left;margin-top:2px;line-height:1.15}}
+.dayr{{grid-area:r;text-align:right;margin-top:2px;align-self:start}} .day .dayp.dayps{{grid-area:p}} .day .dayp.dayi{{grid-area:i}} .day .dayp.dayg{{grid-area:g}} .pin1{{display:none}} .day.pinned .pin1{{display:inline}} .day .dayp.day3{{grid-area:t}} .day .dayp.daym{{grid-area:m}} .dayr .dayt{{margin-top:0;line-height:1.15}} .dayr .dayt small{{display:block;font-size:13px}} .dayr .dayt+.dayt{{margin-top:8px}} .day .dayp{{grid-column:auto}} .dayv small{{font-size:14px;color:var(--muted);font-weight:400}}
 .dayp{{grid-column:1/-1;font-size:13px;color:var(--ink2)}} .d3{{color:#a3a29a}} @media (prefers-color-scheme: dark){{.d3{{color:#77766f}}}} a.tp{{color:inherit;text-decoration:underline;text-decoration-color:#2A78D6;text-underline-offset:3px}}
 h2.sh{{font-size:18px;font-weight:500;margin:36px 0 10px}} .dot{{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}}
 .old{{display:none}} .showold .old{{display:revert}} .vgrid{{display:grid;grid-template-columns:1fr 1fr;gap:12px}} @media (max-width:900px){{.vgrid{{grid-template-columns:1fr}}}}
@@ -2794,7 +2800,7 @@ table.vt tr.lead td,table.vt tr.lead th{{background:rgba(42,120,214,.10)}} table
 .weekh{{color:var(--ink2);font-weight:500;margin-bottom:6px}} .weekh small{{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}}
  .week ul{{margin:0;padding-left:18px;color:var(--ink)}} .week li{{margin:3px 0;line-height:1.4}} tr.bestrow th,tr.bestrow td{{background:rgba(42,120,214,.12)}} table.slots small{{color:var(--muted);font-weight:400}}
 @media (max-width:700px){{.hsn{{display:none}} table.slots th,table.slots td{{padding:8px 5px;font-size:13px}} table.slots small{{display:block;font-size:11px}}
-.day{{grid-template-columns:1fr;grid-template-areas:"l" "v" "p" "t" "i" "m" "r"}} .day .dayp{{grid-column:1/-1}}
+.day{{grid-template-columns:1fr;grid-template-areas:"l" "v" "p" "t" "g" "i" "m" "r"}} .day .dayp{{grid-column:1/-1}}
 .dayr{{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}} .dayr .dayt{{font-size:19px}} .dayr .dayt small{{font-size:12px}} .dayr .dayt{{margin:0 !important;text-align:center !important}}}}
 tr.pick td{{text-align:left}} .warn{{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#FFF4CC;color:#5c4a00;font-size:14px}} .hist td,.hist th{{color:var(--ink2);font-size:14px}} .dl{{color:var(--muted);font-size:12px}} b{{font-weight:600}}
 .lgs{{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0 8px;font-size:12px;color:var(--ink2)}} .lg{{display:flex;align-items:center;gap:6px}}
@@ -2832,10 +2838,10 @@ h2.ph{{font-size:18px;font-weight:500;margin:48px 0 4px;padding-top:20px;border-
 body.editing #g{{display:none}} body:not(.editing) .tw{{display:none}} #m{{display:none !important}}
 @media (max-width:700px){{#g .nf{{display:none}} #g .ns{{display:inline}} #g th,#g td{{padding:7px 3px;font-size:14px}} #g td.lab{{font-size:13px;width:25%}} #g th:first-child{{width:25%}} #g small{{display:block;font-size:11px}} #g .cv{{display:block}} #g .cv>small{{text-align:right}} #g .card{{padding:14px 12px}}}}
 </style></head><body><main>
-<div class="bar">{preview_pill.pill("preview.html" if SITE else "Preview.html", "New site preview")}<button id="refresh" class="b red" aria-label="Refresh"><span class="nf">Refresh</span><span class="ns"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span></button><a class="b gray jump" href="#sec-sources"><span class="nf">App Store Sources</span><span class="ns">Sources</span></a><a class="b gray jump" href="#sec-game"><span class="nf">Game Stats</span><span class="ns">Game</span></a><a class="b gray jump" href="#sec-videos">Videos</a><a class="b gray jump" href="#sec-history">History</a><button id="edit" class="b blue">Edit Layout</button>
+<div class="bar"><button id="refresh" class="b red" aria-label="Refresh"><span class="nf">Refresh</span><span class="ns"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span></button><a class="b gray jump" href="#sec-game"><span class="nf">Game Stats</span><span class="ns">Game</span></a><a class="b gray jump" href="#sec-ret">Retention</a><a class="b gray jump" href="#sec-sources"><span class="nf">App Store Sources</span><span class="ns">Sources</span></a><a class="b gray jump" href="#sec-search">Search</a><a class="b gray jump" href="#sec-gained">Views</a><a class="b gray jump" href="#sec-videos">Videos</a><a class="b gray jump" href="#sec-history">History</a><button id="edit" class="b blue">Edit Layout</button>
 <span id="tools" hidden><select id="addc"></select><select id="addr"></select><button id="cancel" class="b gray">Cancel</button><button id="reset" class="b gray">Reset Layout</button></span>
 <span id="msg" class="note"></span></div>
-{HELPERS_JS}{day_html}{src_html}<h2 class="sh" style="margin-top:4px">Views gained per day<select id="vsplit" class="psel" aria-label="Split views"><option value="site">By site</option><option value="cmp">Site Comparison</option><option value="no">New vs older reels</option></select></h2>
+{HELPERS_JS}{day_html}{game_html}{src_html}<h2 class="sh" id="sec-gained" style="margin-top:36px">Views gained per day<select id="vsplit" class="psel" aria-label="Split views"><option value="site">By site</option><option value="cmp">Site Comparison</option><option value="no">New vs older reels</option></select></h2>
 <div class="lgs" id="vlg" style="margin-top:0">{legend}</div>
 <div class="chart"><canvas id="c" role="img" aria-label="Views gained per day per platform"></canvas></div>
 <div class="rng" id="rng" hidden><canvas class="rng-c"></canvas><div class="rng-w"><i></i><i></i></div></div><div class="rng-l" id="rngl" hidden><span></span><span></span></div>
@@ -3068,7 +3074,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; scroll
 L = load(SAVED); render(); renderPrev(); renderM(); renderG();
 (() => {{   // Guy, Oct 26: views gained since this browser last opened the report (kept per device)
   const el = $('slv'); if (!el) return; const tot = +el.dataset.total, stamp = el.dataset.stamp || document.title; let v = null;
-  try {{ v = JSON.parse(localStorage.getItem('bl_lastview') || 'null'); }} catch (e) {{}}
+  try {{ window.__lv0 = localStorage.getItem('bl_lastview'); v = JSON.parse(__lv0 || 'null'); }} catch (e) {{}}
   // same report reloaded: keep the earlier baseline; new report: the last report seen becomes the baseline
   const base = v ? (v.stamp === stamp ? v.base : {{total: v.total, at: v.at}}) : null;
   if (base && base.total != null) {{ const d = tot - base.total, t = new Date(base.at);
@@ -3193,15 +3199,8 @@ if (window.SRCCHART) SRCCHART();
 if (window.SRCHCHART) SRCHCHART();   // Guy, Nov 17: App Store search chart
 if (window.VIEWSCHART) VIEWSCHART();   // Guy, Dec 14: App Store views chart
 if (window.GAMECHART) GAMECHART();   // Guy, Nov 2: Firebase game stats charts   // Guy, Oct 29: App Store sources chart
-</script>{cmap_html()}{rmap_html()}{retpop.ret_html(RET, GAME)}{earn_html(money_daily)}</body></html>"""
+</script>{cmap_html()}{rmap_html()}{retpop.ret_html(RET, GAME)}{earn_html(money_daily)}{usetrack.html(SITE)}</body></html>"""
     open(OUT_HTML, "w").write(doc)
-    if not dry:   # Guy, Dec 3: "new site preview": the same page, streamlined (preview_page.py)
-        try:
-            tiles = preview_pill.summary(money_daily, installs, RET, GAME, labels, series, PLAT, dt.date.today(), est, (money or {}).get("t"))
-            pv = preview_pill.build(doc.replace(preview_pill.pill("preview.html" if SITE else "Preview.html", "New site preview"), ""), tiles, stamp, "index.html" if SITE else "Social Report.html")
-            open(os.path.join(HERE, "Preview.html"), "w").write(pv)
-        except Exception as x:
-            print("ERROR preview page:", type(x).__name__, x)
     return {"stamp": stamp, "table": {"cols": cols, "rows": trows}, "legend": legend,
             "data": {"labels": labels, "series": {NAME[p]: series[p] for p in PLAT}}}
 
@@ -3326,7 +3325,7 @@ def main():
                              blabels, bser, "history file", [], (), None, None, None, dry=True)
     phist = json.load(open(POSTS_HIST)) if os.path.exists(POSTS_HIST) else []
     src_html = sources_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now)) + search_section(dl_estimate(dict(INSTALLS), dict(RCNEW), now), now.date()) + views_section()   # Guy, Dec 14: App Store views chart under search   # Guy, Nov 17: search chart under it; Guy, Nov 16: downloads + earnings chart at the top, above the views chart
-    posts_html = game_section() + posts_section(POSTS, phist, now)
+    game_html, posts_html = game_section(), posts_section(POSTS, phist, now)   # Guy, Jan 1 2027: Game Analytics right under the top card (was after Views gained per day)
     if complete and POSTS:
         phist.append({"checked_at": now.strftime("%Y-%m-%d %H:%M"), "posts": {**CARRY, **{r["id"]: r["views"] for r in POSTS}}})
         phist = thin_posts_hist(phist, now)   # Guy, Dec 23: the file hit GitHub's 100 MB limit and every push failed
@@ -3336,7 +3335,7 @@ def main():
         if r["label"] == "Top post views":
             r["olds"] = {p: ((base or {}).get(p) or {}).get("top_views") for p in PLAT}
     week_html = week_box(snap, before, POSTS, phist[:-1] if (complete and POSTS) else phist, INSTALLS, now)
-    write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist, stale, day, old, posts_html=posts_html, src_html=src_html,
+    write_html(stamp, rows, rd, snap, prev, labels, series, source, errors, hist, stale, day, old, posts_html=posts_html, src_html=src_html, game_html=game_html,
                week_html=week_html, installs=dict(INSTALLS) or None, today=today,
                day_base=base,
                money=money_bits(dict(MONEY), now), money_daily=dict(MONEY), est=dl_estimate(dict(INSTALLS), dict(RCNEW), now))
