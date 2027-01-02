@@ -1,6 +1,6 @@
 {
-"at": "Jan 2, 1:13 PM ET",
-"prev_at": "Jan 2, 12:13 PM",
+"at": "Jan 2, 2:13 PM ET",
+"prev_at": "Jan 2, 1:13 PM",
 "rows": [
 [
 "beaker lab",
@@ -144,7 +144,7 @@ null
 ],
 [
 "mixing puzzle",
-29,
+25,
 29
 ],
 [
@@ -180,7 +180,7 @@ null
 [
 "potion",
 216,
-217
+216
 ],
 [
 "rainbow puzzle",
@@ -305,7 +305,7 @@ null
 [
 "tube lab",
 50,
-51
+50
 ],
 [
 "blend lab",
@@ -319,7 +319,7 @@ null
 ],
 [
 "colour lab",
-219,
+218,
 219
 ],
 [
@@ -345,7 +345,7 @@ null
 [
 "potion mix",
 185,
-184
+185
 ],
 [
 "relaxing lab",
@@ -435,7 +435,7 @@ null
 [
 "blend game",
 230,
-229
+230
 ],
 [
 "rainbow pour puzzle",
@@ -610,7 +610,7 @@ null
 [
 "logic lab",
 208,
-209
+208
 ],
 [
 "logic mix",
@@ -719,8 +719,8 @@ null
 ],
 [
 "test tube",
-192,
-195
+194,
+192
 ],
 [
 "test tube game",
